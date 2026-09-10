@@ -1,2 +1,7 @@
 import { OrderDetails } from "@/components/OrderPages";
-export default async function Page({params}:{params:Promise<{id:string}>}){const {id}=await params;return <OrderDetails id={id}/>;}
+import { requireSection } from "@/lib/authz";
+export default async function Page({params}:{params:Promise<{id:string}>}){
+  await requireSection("orders");
+  const {id}=await params;
+  return <OrderDetails id={id}/>;
+}

@@ -8,6 +8,7 @@ export type CurrentUser = {
   id: string;
   name: string;
   email: string;
+  phone: string;
   role: Role;
   demo: boolean;
   aal: AssuranceLevel;
@@ -19,8 +20,9 @@ export async function getCurrentUser(): Promise<CurrentUser> {
   if (isDemoMode()) {
     return {
       id: "demo-owner",
-      name: "Demo Owner",
-      email: "owner@demo.local",
+      name: "Shop Owner",
+      email: "owner@example.invalid",
+      phone: "",
       role: "owner",
       demo: true,
       aal: "aal2",
@@ -28,7 +30,7 @@ export async function getCurrentUser(): Promise<CurrentUser> {
   }
 
   const supabase = await createClient();
-  if (!supabase) redirect("/auth?error=Supabase%20is%20not%20configured");
+  if (!supabase) redirect("/auth?error=Service%20temporarily%20unavailable");
 
   const { data: claimsData, error: claimsError } = await supabase.auth.getClaims();
   const claims = claimsData?.claims;
@@ -37,11 +39,11 @@ export async function getCurrentUser(): Promise<CurrentUser> {
 
   const { data: profile, error: profileError } = await supabase
     .from("profiles")
-    .select("display_name, role")
+    .select("display_name, phone, role")
     .eq("id", userId)
     .maybeSingle();
 
-  if (profileError) throw new Error(`Unable to load account profile: ${profileError.message}`);
+  if (profileError) throw new Error("We could not load your account profile. Please try again.");
 
   const role = roles.includes(profile?.role as Role)
     ? (profile?.role as Role)
@@ -53,6 +55,7 @@ export async function getCurrentUser(): Promise<CurrentUser> {
     id: userId,
     name: profile?.display_name || email.split("@")[0] || "User",
     email,
+    phone: profile?.phone || "",
     role,
     demo: false,
     aal,

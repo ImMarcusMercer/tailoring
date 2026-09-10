@@ -20,7 +20,7 @@ export async function updateSession(request: NextRequest) {
     if (isPublicRoute) return NextResponse.next({ request });
     const login = request.nextUrl.clone();
     login.pathname = "/auth";
-    login.searchParams.set("error", "Supabase is not configured");
+    login.searchParams.set("error", "Sign-in service is temporarily unavailable");
     return NextResponse.redirect(login);
   }
 

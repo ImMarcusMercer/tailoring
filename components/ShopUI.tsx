@@ -1,4 +1,5 @@
 "use client";
+
 import {
   useEffect,
   useId,
@@ -25,6 +26,10 @@ type FieldProps = {
   pattern?: string;
   autoComplete?: string;
 };
+
+export function LoadingSpinner({ label = "Loading" }: { label?: string }) {
+  return <span className="loading-spinner" role="img" aria-label={label} />;
+}
 
 export function Field({
   label,
@@ -60,11 +65,7 @@ export function Field({
     <div className="input-group">
       <label htmlFor={id}>{label}</label>
       {children ? (
-        <select
-          {...common}
-          className="select"
-          defaultValue={value}
-        >
+        <select {...common} className="select" defaultValue={value}>
           {children}
         </select>
       ) : type === "textarea" ? (
@@ -93,6 +94,19 @@ export function Field({
   );
 }
 
+function progressLabel(button: string) {
+  const verb = button.trim().split(/\s+/)[0]?.toLowerCase();
+  if (verb === "place") return "Placing order…";
+  if (verb === "send") return "Sending…";
+  if (verb === "post") return "Posting…";
+  if (verb === "update") return "Updating…";
+  if (verb === "record") return "Recording…";
+  if (verb === "create") return "Creating…";
+  if (verb === "verify") return "Verifying…";
+  if (verb === "request") return "Sending request…";
+  return "Saving changes…";
+}
+
 export function SaveForm({
   children,
   onSave,
@@ -106,19 +120,13 @@ export function SaveForm({
 }) {
   const { busy } = useShop();
   const request = useRef<string | null>(null);
-  const formRef = useRef<HTMLFormElement>(null);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const [valid, setValid] = useState(true);
 
-  useEffect(() => {
-    setValid(formRef.current?.checkValidity() ?? true);
-  }, [children]);
-
   return (
     <form
-      ref={formRef}
       noValidate
       onInput={(e) => setValid(e.currentTarget.checkValidity())}
       onChange={(e) => setValid(e.currentTarget.checkValidity())}
@@ -127,12 +135,13 @@ export function SaveForm({
         const form = e.currentTarget;
         if (!form.checkValidity()) {
           setValid(false);
-          setError("Review the highlighted fields before continuing.");
+          setError("Please review the highlighted fields before continuing.");
           const firstInvalid = form.querySelector<HTMLElement>(":invalid");
           firstInvalid?.focus();
           firstInvalid?.dispatchEvent(new Event("blur", { bubbles: true }));
           return;
         }
+
         setError("");
         setSaved(false);
         setSaving(true);
@@ -145,26 +154,28 @@ export function SaveForm({
           setSaved(true);
           onDone?.();
         } catch (err) {
-          setError(err instanceof Error ? err.message : "Unable to save.");
+          setError(err instanceof Error ? err.message : "We could not save your changes. Please try again.");
         } finally {
           setSaving(false);
         }
       }}
     >
-      <fieldset disabled={busy || saving} className="form-fields">
+      <fieldset disabled={busy || saving} className="form-fields" aria-busy={saving}>
         {children}
         <div className="form-actions">
-          <button className="btn btn-accent" type="submit" disabled={!valid || busy || saving}>
-            {saving ? `${button.replace(/^(Save|Send|Post|Update|Record|Create|Place)/, "$1")}…` : saved ? "Saved ✓" : button}
+          <button className="btn btn-accent submit-button" type="submit" disabled={!valid || busy || saving}>
+            {saving && <LoadingSpinner label="Saving" />}
+            <span>{saving ? progressLabel(button) : saved ? "Saved ✓" : button}</span>
           </button>
         </div>
       </fieldset>
-      {error && (
-        <p className="field-error" role="alert">
-          {error}
+      {saving && (
+        <p className="form-progress" role="status" aria-live="polite">
+          <LoadingSpinner label="Processing" /> Please keep this page open while we finish.
         </p>
       )}
-      {saved && <p role="status">Saved successfully.</p>}
+      {error && <p className="field-error" role="alert">{error}</p>}
+      {saved && <p className="success-message" role="status">Your changes were saved successfully.</p>}
     </form>
   );
 }
@@ -182,7 +193,7 @@ export function Action({
   const [error, setError] = useState("");
   const [running, setRunning] = useState(false);
   return (
-    <span>
+    <span className="action-wrap">
       <button
         className={`btn ${danger ? "btn-danger" : "btn-ghost"}`}
         disabled={busy || running}
@@ -193,20 +204,67 @@ export function Action({
           try {
             await run();
           } catch (e) {
-            setError(e instanceof Error ? e.message : "Action failed.");
+            setError(e instanceof Error ? e.message : "We could not complete that action. Please try again.");
           } finally {
             setRunning(false);
           }
         }}
       >
+        {running && <LoadingSpinner label="Working" />}
         {running ? "Working…" : children}
       </button>
-      {error && (
-        <span role="alert" className="field-error">
-          {error}
-        </span>
-      )}
+      {error && <span role="alert" className="field-error">{error}</span>}
     </span>
+  );
+}
+
+export function LiquidDialog({
+  open,
+  onClose,
+  title,
+  children,
+  className = "",
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
+  return (
+    <dialog
+      ref={ref}
+      className={`native-dialog liquid-dialog floating-glass ${className}`.trim()}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClose={onClose}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      aria-label={title}
+    >
+      {children}
+    </dialog>
   );
 }
 
@@ -223,14 +281,10 @@ export function Table({
     <div className="glass table-wrap">
       <table>
         <thead>
-          <tr>
-            {headings.map((h) => <th key={h}>{h}</th>)}
-          </tr>
+          <tr>{headings.map((h) => <th key={h}>{h}</th>)}</tr>
         </thead>
         <tbody>
-          {empty ? (
-            <tr><td colSpan={headings.length}>No records found.</td></tr>
-          ) : children}
+          {empty ? <tr><td colSpan={headings.length}>No records found.</td></tr> : children}
         </tbody>
       </table>
     </div>

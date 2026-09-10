@@ -1,50 +1,54 @@
 "use client";
+
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { useShop } from "./ShopProvider";
 import { balance, isAdmin, isStaff } from "@/lib/shop";
+import { canAccess, type AppSection } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/client";
+
+type NavItem = { name: string; href: string; section: AppSection };
+
+const staffLinks: NavItem[] = [
+  { name: "Dashboard", href: "/dashboard", section: "dashboard" },
+  { name: "Designs", href: "/designs", section: "designs" },
+  { name: "Orders", href: "/orders", section: "orders" },
+  { name: "Customers", href: "/customers", section: "customers" },
+  { name: "Measurements", href: "/measurements", section: "measurements" },
+  { name: "Inventory", href: "/inventory", section: "inventory" },
+  { name: "Suppliers", href: "/suppliers", section: "suppliers" },
+  { name: "Fittings", href: "/fittings", section: "fittings" },
+  { name: "Payments", href: "/payments", section: "payments" },
+  { name: "Reports", href: "/reports", section: "reports" },
+  { name: "Audit logs", href: "/audit", section: "audit" },
+  { name: "Settings", href: "/settings", section: "settings" },
+];
+
+const customerLinks: NavItem[] = [
+  { name: "Home", href: "/dashboard", section: "dashboard" },
+  { name: "Browse designs", href: "/designs", section: "designs" },
+  { name: "My orders", href: "/orders", section: "orders" },
+  { name: "My measurements", href: "/measurements", section: "measurements" },
+  { name: "My fittings", href: "/fittings", section: "fittings" },
+  { name: "My payments", href: "/payments", section: "payments" },
+  { name: "Profile & security", href: "/settings", section: "settings" },
+];
 
 export function Navigation() {
   const { user } = useShop();
   const path = usePathname();
-  const links = [
-    ["Dashboard", "/dashboard"],
-    ["Designs", "/designs"],
-    ["Orders", "/orders"],
-    ["Customers", "/customers"],
-    ["Measurements", "/measurements"],
-    ["Inventory", "/inventory"],
-    ["Suppliers", "/suppliers"],
-    ["Fittings", "/fittings"],
-    ["Payments", "/payments"],
-    ["Reports", "/reports"],
-    ["Audit logs", "/audit"],
-    ["Settings", "/settings"],
-  ];
+  const links = user.role === "customer" ? customerLinks : staffLinks;
+
   return (
-    <nav className="nav">
+    <nav className="nav" aria-label="Main navigation">
       {links
-        .filter(
-          ([, href]) =>
-            isStaff(user.role) ||
-            [
-              "/dashboard",
-              "/designs",
-              "/orders",
-              "/measurements",
-              "/fittings",
-              "/payments",
-              "/settings",
-            ].includes(href),
-        )
-        .filter(([, href]) => href !== "/audit" || isAdmin(user.role))
-        .map(([name, href]) => (
+        .filter((link) => canAccess(user.role, link.section))
+        .map(({ name, href }) => (
           <Link
             key={href}
             href={href}
-            aria-current={path === href ? "page" : undefined}
+            aria-current={path === href || (href !== "/dashboard" && path.startsWith(`${href}/`)) ? "page" : undefined}
           >
             {name}
           </Link>
@@ -52,6 +56,7 @@ export function Navigation() {
     </nav>
   );
 }
+
 export function ShopTopbar() {
   const { state, user } = useShop();
   const router = useRouter();
@@ -59,29 +64,29 @@ export function ShopTopbar() {
   const [show, setShow] = useState(false);
   const [menu, setMenu] = useState(false);
   const [error, setError] = useState("");
-  const low = state.inventory_items.filter(
-    (i) => i.is_active && balance(state, i.id).available < i.reorder_level,
-  );
+
+  const low = isStaff(user.role)
+    ? state.inventory_items.filter(
+        (i) => i.is_active && balance(state, i.id).available < i.reorder_level,
+      )
+    : [];
   const due = state.orders.filter(
     (o) =>
       !["completed", "cancelled"].includes(o.status) &&
       o.due_date <= new Date().toISOString().slice(0, 10),
   );
+
+  const searchableCustomers = isStaff(user.role) ? state.customers : [];
   const matches = search.trim()
     ? [
-        ...state.customers.map((c) => ({
-          name: c.full_name,
-          href: "/customers",
-        })),
-        ...state.orders.map((o) => ({
-          name: o.order_number,
-          href: `/orders/${o.id}`,
-        })),
-        ...state.designs.map((d) => ({ name: d.name, href: "/designs" })),
+        ...searchableCustomers.map((c) => ({ name: c.full_name, href: "/customers" })),
+        ...state.orders.map((o) => ({ name: o.order_number, href: `/orders/${o.id}` })),
+        ...state.designs.filter((d) => d.is_published || isAdmin(user.role)).map((d) => ({ name: d.name, href: "/designs" })),
       ]
         .filter((x) => x.name.toLowerCase().includes(search.toLowerCase()))
         .slice(0, 10)
     : [];
+
   return (
     <>
       <header className="topbar">
@@ -95,13 +100,13 @@ export function ShopTopbar() {
         <div className="search-box">
           <input
             className="input"
-            aria-label="Search shop"
-            placeholder="Search orders, customers, designs…"
+            aria-label="Search Salapang Tailors"
+            placeholder={user.role === "customer" ? "Search designs or my orders…" : "Search orders, customers, designs…"}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
           {search && (
-            <div className="search-results glass">
+            <div className="search-results glass floating-glass">
               {matches.length ? (
                 matches.map((m) => (
                   <Link
@@ -113,7 +118,7 @@ export function ShopTopbar() {
                   </Link>
                 ))
               ) : (
-                <p>No matches.</p>
+                <p>No matches found.</p>
               )}
             </div>
           )}
@@ -127,16 +132,19 @@ export function ShopTopbar() {
             Alerts ({low.length + due.length})
           </button>
           <Link className="btn btn-primary" href="/designs">
-            New order
+            Place order
           </Link>
           {!user.demo && (
             <button
               className="btn btn-ghost"
               onClick={async () => {
                 const sb = createClient();
-                if (!sb) { setError("Supabase is not configured."); return; }
-                const { error } = await sb.auth.signOut({ scope: "local" });
-                if (error) setError(error.message);
+                if (!sb) {
+                  setError("Sign out is temporarily unavailable. Please refresh and try again.");
+                  return;
+                }
+                const { error: signOutError } = await sb.auth.signOut({ scope: "local" });
+                if (signOutError) setError("We could not sign you out. Please try again.");
                 else {
                   router.replace("/auth");
                   router.refresh();
@@ -148,14 +156,19 @@ export function ShopTopbar() {
           )}
         </div>
       </header>
+
       {menu && (
-        <div className="mobile-navigation">
+        <div className="mobile-navigation floating-glass">
           <Navigation />
         </div>
       )}
+
       {show && (
-        <section className="glass card alert-panel">
-          <h2>Notifications</h2>
+        <section className="glass card alert-panel floating-glass" aria-live="polite">
+          <div className="dialog-top">
+            <h2>Notifications</h2>
+            <button className="btn btn-ghost" onClick={() => setShow(false)}>Close</button>
+          </div>
           {!low.length && !due.length && <p>You’re up to date.</p>}
           {low.map((i) => (
             <p key={i.id}>
@@ -164,14 +177,12 @@ export function ShopTopbar() {
           ))}
           {due.map((o) => (
             <p key={o.id}>
-              <Link href={`/orders/${o.id}`}>
-                {o.order_number} is due {o.due_date}
-              </Link>
+              <Link href={`/orders/${o.id}`}>{o.order_number} is due {o.due_date}</Link>
             </p>
           ))}
         </section>
       )}
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert" className="topbar-error">{error}</p>}
     </>
   );
 }

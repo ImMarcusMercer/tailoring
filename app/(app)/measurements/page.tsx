@@ -1,2 +1,3 @@
 import { Measurements } from "@/components/Operations";
-export default Measurements;
+import { requireSection } from "@/lib/authz";
+export default async function Page() { await requireSection("measurements"); return <Measurements />; }

@@ -1,2 +1,3 @@
 import { Settings } from "@/components/Insights";
-export default Settings;
+import { requireSection } from "@/lib/authz";
+export default async function Page() { await requireSection("settings"); return <Settings />; }

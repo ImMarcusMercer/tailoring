@@ -22,7 +22,7 @@ import {
   type ShopState,
 } from "@/lib/shop";
 
-const storageKey = "atelier-shop-v2";
+const storageKey = "salapang-tailors-shop-v3";
 type Context = {
   state: ShopState;
   user: CurrentUser;
@@ -69,7 +69,7 @@ export default function ShopProvider({
         const sb = createClient();
         if (!sb)
           throw new Error(
-            "Supabase is not configured. Add credentials and disable demo mode.",
+            "We could not connect to the shop service. Please try again shortly.",
           );
         const next = emptyState();
         await Promise.all(
@@ -152,12 +152,12 @@ export default function ShopProvider({
         else await commit();
       } else {
         const sb = createClient();
-        if (!sb) throw new Error("Supabase is not configured.");
+        if (!sb) throw new Error("The shop service is temporarily unavailable. Please try again.");
         const { error } = await sb.rpc("atelier_mutate", { command });
         if (error)
           throw new Error(
             error.message.includes("atelier_mutate")
-              ? "Apply the functionality migration in Supabase before saving."
+              ? "This action is not available yet. Please contact the shop administrator."
               : error.message,
           );
         if (!await refresh()) throw new Error("Your change was saved, but updated data could not be loaded. Retry loading before continuing.");
@@ -181,7 +181,7 @@ export default function ShopProvider({
         ? children
         : !error && (
             <div className="glass card" role="status">
-              Loading shop data…
+              Loading your workspace…
             </div>
           )}
     </ShopContext.Provider>

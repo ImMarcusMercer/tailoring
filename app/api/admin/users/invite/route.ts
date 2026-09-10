@@ -19,10 +19,10 @@ function originAllowed(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!originAllowed(request)) return NextResponse.json({ error: "Origin rejected." }, { status: 403 });
+  if (!originAllowed(request)) return NextResponse.json({ error: "This request could not be verified." }, { status: 403 });
 
   const supabase = await createClient();
-  if (!supabase) return NextResponse.json({ error: "Supabase is not configured." }, { status: 503 });
+  if (!supabase) return NextResponse.json({ error: "The account service is temporarily unavailable." }, { status: 503 });
   const { data: claimsData } = await supabase.auth.getClaims();
   const claims = claimsData?.claims;
   const actor = typeof claims?.sub === "string" ? claims.sub : "";
@@ -40,7 +40,7 @@ export async function POST(request: Request) {
   }
 
   const admin = createAdminClient();
-  if (!admin) return NextResponse.json({ error: "A Supabase server secret/service-role key is not configured on the server." }, { status: 503 });
+  if (!admin) return NextResponse.json({ error: "User invitations are not available right now. Please contact the site administrator." }, { status: 503 });
 
   const redirectBase = getConfiguredAppUrl() || new URL(request.url).origin;
   const { data, error } = await admin.auth.admin.inviteUserByEmail(input.email, {

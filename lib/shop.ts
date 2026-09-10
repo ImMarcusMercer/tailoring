@@ -617,6 +617,7 @@ export function applyCommand(
       break;
     case "order.create": {
       if (s.orders.some((o) => o.id === c.id)) return previous;
+      if (c.custom) assert(admin, "Custom design orders are currently available to administrators only.");
       assert(
         c.due_date >= now.slice(0, 10),
         "Requested due date is in the past.",

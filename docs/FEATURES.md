@@ -1,60 +1,29 @@
-# v1.2 implemented functionality
+# Salapang Tailors v1.3 features
 
-## Authentication and authorization
+## Customer experience
 
-- Supabase SSR-compatible email/password sessions and verified JWT claims.
-- Customer registration, email-confirmation callback, login, recovery, password update, local/global sign-out.
-- `owner`, `admin`, `staff`, `customer` roles with server route guards and database RLS.
-- TOTP authenticator MFA with AAL2 enforcement for privileged owner/admin mutations.
-- Owner-only user invitations through a server-only elevated Supabase client.
-- Profile self-service limited to display name and phone; users cannot self-promote roles.
-- Same-origin protected invitation endpoint and hardened relative redirect sanitizer.
+Customers can browse published designs, inspect the 3D preview, select XS–XXL sizes, read/post design ratings and comments, place an order, track their own order workflow, view their own measurements/fittings/payments, and edit their account profile and security settings.
 
-## Tailoring and orders
+Customer custom-design submission is intentionally disabled in v1.3.
 
-- Customers and linked Auth accounts.
-- Reusable measurement profiles.
-- Design catalog, size selection and screenshot-inspired Liquid Glass design dialog.
-- XS–XXL proportion changes in the 3D preview.
-- Custom front/back artwork flow.
-- Order creation, customer/measurement linking, due dates, tailor assignment and printable order detail.
-- Controlled production transitions, immutable history, cancellation/completion cleanup and order tracking.
-- Fitting schedules, conflict protection, status and alteration notes.
+## Shop operations
 
-## Designs and reviews
+Staff can manage customers, measurements, orders, production status, fittings, recorded payments and inventory movements. Owner/admin users receive additional management capabilities according to role.
 
-- Admin design creation/editing/publishing.
-- Front/back image assets and optional GLB models.
-- Private Supabase Storage with short-lived signed asset URLs.
-- Ratings/comments, one review per account/design and owner/admin moderation.
+## Design management
 
-## Inventory and suppliers
+Owner/admin flow:
 
-- Supplier management.
-- Inventory master data.
-- Stock purchase, reserve, release, consume, return and adjustments.
-- Separate on-hand, reserved and available balances.
-- Per-order reservation integrity and automatic remaining-reservation release when orders close.
-- Low-stock monitoring and transaction ledger.
+1. Open Designs → Create design.
+2. Enter name, category, fabric, price and description.
+3. Upload front/back artwork and optionally a GLB garment.
+4. Select available sizes.
+5. Publish or archive.
+6. Save to Supabase.
+7. Published designs appear in the customer Designs catalog.
 
-## Payments, reports and audit
+One-off custom designs open in a Liquid Glass dialog and are restricted to owner/admin accounts.
 
-- Manual receipt, refund and failed-attempt records.
-- Overpayment/refund guards and payment-gated workflow stages.
-- Optional database-controlled connected-demo digital payment simulation; secure default is disabled.
-- Dashboard KPIs, due alerts, low-stock alerts and global search.
-- Date-filtered reports and CSV export with spreadsheet-formula injection mitigation.
-- Append-only application audit view for privileged users.
+## Interface
 
-## UI/UX
-
-- Liquid Glass-inspired translucent surfaces without decorative gradients.
-- Responsive desktop/mobile navigation.
-- Inline native validity feedback.
-- Dynamic save/action button states and duplicate-submit prevention.
-- Loading, empty and error states.
-- Accessible dialog, form labels and keyboard/browser validation behavior.
-
-## Deliberate limits
-
-The system does not move real money. Automatic physically accurate 3D reconstruction from front/back photographs, arbitrary uploaded-model UV generation and photorealistic cloth simulation are not part of v1.2. SMTP reliability, a live Supabase project and production Storage behavior must be validated against the deployment's own Supabase configuration.
+The interface uses translucent solid surfaces, backdrop blur, borders, depth and motion to evoke a Liquid Glass concept without decorative CSS gradients. Forms include inline validation, busy states, animated progress indicators and double-submission prevention.

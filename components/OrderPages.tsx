@@ -27,7 +27,7 @@ import {
 } from "@/lib/shop";
 
 
-const CUSTOM_DRAFT_KEY = "atelier-custom-draft";
+const CUSTOM_DRAFT_KEY = "salapang-custom-draft";
 const SERVER_DRAFT_SENTINEL = "__server_draft_pending__";
 
 function subscribeCustomDraft(onStoreChange: () => void) {
@@ -238,13 +238,13 @@ export function Checkout({
           )}
           <p>
             {user.demo
-              ? "This order is saved in this browser."
+              ? "This order is saved for this session."
               : "This order is saved to your account."}
           </p>
         </section>
         <section className="glass card">
           <SaveForm
-            button={user.demo ? "Place demo order" : "Place order"}
+            button="Place order"
             onSave={async (f) => {
               await execute({
                 type: "order.create",

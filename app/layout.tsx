@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "AtelierOS — Tailoring Shop",
-  description: "Tailoring shop and inventory management demo"
+  title: "Salapang Tailors",
+  description: "Tailoring shop, ordering and inventory management",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

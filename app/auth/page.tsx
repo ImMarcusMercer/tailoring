@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useMemo, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { safeNextPath } from "@/lib/safe-redirect";
 import { passwordIssue } from "@/lib/password";
-
+import { LoadingSpinner } from "@/components/ShopUI";
 
 function AuthPageContent() {
   const router = useRouter();
@@ -16,6 +15,18 @@ function AuthPageContent() {
   const [message, setMessage] = useState(params.get("error") || "");
   const [loading, setLoading] = useState(false);
   const [passwordError, setPasswordError] = useState("");
+  const [confirmError, setConfirmError] = useState("");
+  const [signupPassword, setSignupPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  function switchMode(nextMode: "login" | "signup" | "reset") {
+    setMode(nextMode);
+    setMessage("");
+    setPasswordError("");
+    setConfirmError("");
+    setSignupPassword("");
+    setConfirmPassword("");
+  }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -23,14 +34,26 @@ function AuthPageContent() {
     const data = new FormData(form);
     const email = String(data.get("email") || "").trim().toLowerCase();
     const password = String(data.get("password") || "");
+    const confirmation = String(data.get("confirm_password") || "");
     const displayName = String(data.get("name") || "").trim();
+
+    if (!form.checkValidity()) {
+      form.reportValidity();
+      return;
+    }
 
     setMessage("");
     setPasswordError("");
+    setConfirmError("");
+
     if (mode === "signup") {
       const issue = passwordIssue(password);
       if (issue) {
         setPasswordError(issue);
+        return;
+      }
+      if (password !== confirmation) {
+        setConfirmError("Passwords do not match.");
         return;
       }
     }
@@ -38,7 +61,7 @@ function AuthPageContent() {
     setLoading(true);
     try {
       const sb = createClient();
-      if (!sb) throw new Error("Supabase authentication is not configured.");
+      if (!sb) throw new Error("Sign-in service is temporarily unavailable. Please try again shortly.");
 
       if (mode === "reset") {
         const { error } = await sb.auth.resetPasswordForEmail(email, {
@@ -60,7 +83,7 @@ function AuthPageContent() {
         });
         if (error) throw error;
         if (!result.session) {
-          setMessage("Account created. Check your email to confirm the address before signing in.");
+          setMessage("Account created. Check your email to confirm your address before signing in.");
           return;
         }
       } else {
@@ -76,23 +99,32 @@ function AuthPageContent() {
       }
       router.refresh();
     } catch (err) {
-      setMessage(err instanceof Error ? err.message : "Authentication failed.");
+      const raw = err instanceof Error ? err.message : "We could not complete your request.";
+      const friendly = /invalid login credentials/i.test(raw)
+        ? "Email or password is incorrect."
+        : /email not confirmed/i.test(raw)
+          ? "Please confirm your email address before signing in."
+          : raw;
+      setMessage(friendly);
     } finally {
       setLoading(false);
     }
   }
 
+  const submitText = mode === "login" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link";
+  const loadingText = mode === "login" ? "Signing in…" : mode === "signup" ? "Creating account…" : "Sending link…";
+
   return (
     <main className="auth-shell">
       <section className="glass auth-card">
-        <div className="brand-mark">A</div>
+        <div className="brand-mark">ST</div>
         <h1>{mode === "login" ? "Welcome back" : mode === "signup" ? "Create account" : "Reset password"}</h1>
         <p className="muted">
           {mode === "signup"
-            ? "New registrations are created as customers. Staff roles are granted only by an owner."
+            ? "Create your Salapang Tailors customer account to place and track orders."
             : mode === "reset"
-              ? "We will send a recovery link without revealing whether the address exists."
-              : "Sign in to your AtelierOS account."}
+              ? "Enter your email and we’ll send you a secure recovery link."
+              : "Sign in to your Salapang Tailors account."}
         </p>
 
         <form onSubmit={onSubmit} noValidate>
@@ -117,25 +149,58 @@ function AuthPageContent() {
                 maxLength={128}
                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
                 aria-describedby={passwordError ? "password-error" : undefined}
-                onChange={(e) => mode === "signup" && setPasswordError(passwordIssue(e.target.value) || "")}
+                value={mode === "signup" ? signupPassword : undefined}
+                onChange={mode === "signup" ? (e) => {
+                  setSignupPassword(e.target.value);
+                  setPasswordError(passwordIssue(e.target.value) || "");
+                  if (confirmPassword) setConfirmError(e.target.value === confirmPassword ? "" : "Passwords do not match.");
+                } : undefined}
                 required
               />
-              {mode === "signup" && !passwordError && <small>12+ characters with uppercase, lowercase, number and symbol.</small>}
+              {mode === "signup" && !passwordError && <small>Use 12+ characters with uppercase, lowercase, a number and a symbol.</small>}
               {passwordError && <small id="password-error" className="field-error">{passwordError}</small>}
             </label>
           )}
-          <button className="btn btn-primary" style={{ width: "100%", marginTop: 18 }} disabled={loading}>
-            {loading ? "Please wait…" : mode === "login" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset link"}
+          {mode === "signup" && (
+            <label className="input-group">
+              <span>Confirm password</span>
+              <input
+                name="confirm_password"
+                className="input"
+                type="password"
+                minLength={12}
+                maxLength={128}
+                autoComplete="new-password"
+                value={confirmPassword}
+                aria-invalid={confirmError ? true : undefined}
+                aria-describedby={confirmError ? "confirm-password-error" : undefined}
+                onChange={(e) => {
+                  setConfirmPassword(e.target.value);
+                  setConfirmError(e.target.value && e.target.value !== signupPassword ? "Passwords do not match." : "");
+                }}
+                required
+              />
+              {confirmError && <small id="confirm-password-error" className="field-error">{confirmError}</small>}
+            </label>
+          )}
+          <button className="btn btn-primary auth-submit" disabled={loading || (mode === "signup" && Boolean(passwordError || confirmError))}>
+            {loading && <LoadingSpinner label={loadingText} />}
+            <span>{loading ? loadingText : submitText}</span>
           </button>
+          {loading && (
+            <div className="submission-progress" role="status" aria-live="polite">
+              <span className="submission-progress-bar" aria-hidden="true" />
+              <span>Please wait while we finish securely.</span>
+            </div>
+          )}
         </form>
 
-        {message && <p role="status" className={message.toLowerCase().includes("failed") || message.toLowerCase().includes("error") ? "field-error" : ""}>{message}</p>}
+        {message && <p role="status" className={/incorrect|unavailable|error|failed/i.test(message) ? "field-error" : ""}>{message}</p>}
         <div className="kpi-row editor">
-          {mode !== "login" && <button className="btn btn-ghost" onClick={() => { setMode("login"); setMessage(""); }}>Sign in</button>}
-          {mode !== "signup" && <button className="btn btn-ghost" onClick={() => { setMode("signup"); setMessage(""); }}>Create account</button>}
-          {mode !== "reset" && <button className="btn btn-ghost" onClick={() => { setMode("reset"); setMessage(""); }}>Forgot password</button>}
+          {mode !== "login" && <button className="btn btn-ghost" onClick={() => switchMode("login")}>Sign in</button>}
+          {mode !== "signup" && <button className="btn btn-ghost" onClick={() => switchMode("signup")}>Create account</button>}
+          {mode !== "reset" && <button className="btn btn-ghost" onClick={() => switchMode("reset")}>Forgot password</button>}
         </div>
-        {process.env.NEXT_PUBLIC_DEMO_MODE === "true" && <Link className="btn btn-ghost" href="/dashboard">Open browser demo</Link>}
       </section>
     </main>
   );
@@ -143,7 +208,7 @@ function AuthPageContent() {
 
 export default function AuthPage() {
   return (
-    <Suspense fallback={<main className="auth-shell"><section className="glass auth-card"><p>Loading authentication…</p></section></main>}>
+    <Suspense fallback={<main className="auth-shell"><section className="glass auth-card"><div className="page-loading"><LoadingSpinner label="Loading" /><p>Preparing sign in…</p></div></section></main>}>
       <AuthPageContent />
     </Suspense>
   );

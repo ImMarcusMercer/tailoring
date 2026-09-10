@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import PageHeader from "./PageHeader";
 import { useShop } from "./ShopProvider";
@@ -8,15 +8,102 @@ import { exportCSV, Field, SaveForm, Table, value } from "./ShopUI";
 import { AccountSecurity, InviteUser } from "./AccountSecurity";
 
 export function Dashboard() {
-  const { state } = useShop();
+  const { state, user } = useShop();
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   const active = state.orders.filter(
     (o) => !["completed", "cancelled"].includes(o.status),
   );
+  const revenue = state.orders.reduce((sum, o) => sum + paid(state, o.id), 0);
+  const completed = state.orders.filter((o) => o.status === "completed").length;
+  const upcomingFittings = state.fittings
+    .filter((f) => f.status === "scheduled" && new Date(f.scheduled_at).getTime() >= now)
+    .sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at));
+
+  if (user.role === "customer") {
+    return (
+      <>
+        <PageHeader
+          title={`Welcome, ${user.name.split(" ")[0] || "Customer"}`}
+          subtitle="Track your orders, payments, measurements and fitting appointments in one place."
+          action={<Link className="btn btn-primary" href="/designs">Browse designs</Link>}
+        />
+        <div className="grid-4">
+          {[
+            ["Active orders", active.length],
+            ["Amount paid", currency(revenue)],
+            ["Upcoming fittings", upcomingFittings.length],
+            ["Completed orders", completed],
+          ].map(([name, v]) => (
+            <section className="glass card stat" key={name}>
+              <h3>{name}</h3>
+              <div className="stat-value">{v}</div>
+            </section>
+          ))}
+        </div>
+        <div className="grid-2 editor">
+          <section className="glass card">
+            <div className="section-row">
+              <h2>My orders</h2>
+              <Link className="btn btn-ghost" href="/orders">View all</Link>
+            </div>
+            {!state.orders.length && (
+              <div className="empty-state">
+                <h3>No orders yet</h3>
+                <p>Browse the design catalog and choose a style to place your first order.</p>
+                <Link className="btn btn-accent" href="/designs">Browse designs</Link>
+              </div>
+            )}
+            {[...state.orders]
+              .sort((a, b) => b.created_at.localeCompare(a.created_at))
+              .slice(0, 5)
+              .map((o) => (
+                <Link className="mini-row" href={`/orders/${o.id}`} key={o.id}>
+                  <div>
+                    <b>{o.order_number}</b>
+                    <p>Due {o.due_date} · {currency(o.total - paid(state, o.id))} balance</p>
+                  </div>
+                  <span className="badge">{label(o.status)}</span>
+                </Link>
+              ))}
+          </section>
+          <section className="glass card">
+            <div className="section-row">
+              <h2>Upcoming fittings</h2>
+              <Link className="btn btn-ghost" href="/fittings">View schedule</Link>
+            </div>
+            {upcomingFittings.slice(0, 5).map((f) => (
+              <Link className="mini-row" href={`/orders/${f.order_id}`} key={f.id}>
+                <div>
+                  <b>{state.orders.find((o) => o.id === f.order_id)?.order_number || "Order"}</b>
+                  <p>{new Date(f.scheduled_at).toLocaleString()}</p>
+                </div>
+                <span className="badge">Scheduled</span>
+              </Link>
+            ))}
+            {!upcomingFittings.length && <p>No upcoming fittings.</p>}
+          </section>
+        </div>
+        <section className="glass card customer-shortcuts">
+          <h2>Quick access</h2>
+          <div className="kpi-row">
+            <Link className="btn btn-ghost" href="/measurements">My measurements</Link>
+            <Link className="btn btn-ghost" href="/payments">My payments</Link>
+            <Link className="btn btn-ghost" href="/settings">Edit profile</Link>
+          </div>
+        </section>
+      </>
+    );
+  }
+
   const low = state.inventory_items.filter(
     (i) => i.is_active && balance(state, i.id).available < i.reorder_level,
   );
-  const revenue = state.orders.reduce((sum, o) => sum + paid(state, o.id), 0);
-  const completed = state.orders.filter((o) => o.status === "completed").length;
   return (
     <>
       <PageHeader
@@ -46,13 +133,7 @@ export function Dashboard() {
               <Link className="mini-row" href={`/orders/${o.id}`} key={o.id}>
                 <div>
                   <b>{o.order_number}</b>
-                  <p>
-                    {
-                      state.customers.find((c) => c.id === o.customer_id)
-                        ?.full_name
-                    }{" "}
-                    · Due {o.due_date}
-                  </p>
+                  <p>{state.customers.find((c) => c.id === o.customer_id)?.full_name} · Due {o.due_date}</p>
                 </div>
                 <span className="badge">{label(o.status)}</span>
               </Link>
@@ -66,13 +147,9 @@ export function Dashboard() {
               <div className="mini-row" key={i.id}>
                 <div>
                   <b>{i.name}</b>
-                  <p>
-                    {balance(state, i.id).available} {i.unit} available
-                  </p>
+                  <p>{balance(state, i.id).available} {i.unit} available</p>
                 </div>
-                <span
-                  className={`badge ${low.includes(i) ? "danger" : "success"}`}
-                >
+                <span className={`badge ${low.includes(i) ? "danger" : "success"}`}>
                   {low.includes(i) ? "Reorder" : "Healthy"}
                 </span>
               </div>
@@ -81,20 +158,14 @@ export function Dashboard() {
       </div>
       <section className="glass card">
         <h2>Upcoming fittings</h2>
-        {state.fittings
-          .filter((f) => f.status === "scheduled")
-          .sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at))
-          .map((f) => (
-            <p key={f.id}>
-              <Link href={`/orders/${f.order_id}`}>
-                {state.orders.find((o) => o.id === f.order_id)?.order_number} ·{" "}
-                {new Date(f.scheduled_at).toLocaleString()}
-              </Link>
-            </p>
-          ))}
-        {!state.fittings.some((f) => f.status === "scheduled") && (
-          <p>No fittings scheduled.</p>
-        )}
+        {upcomingFittings.map((f) => (
+          <p key={f.id}>
+            <Link href={`/orders/${f.order_id}`}>
+              {state.orders.find((o) => o.id === f.order_id)?.order_number} · {new Date(f.scheduled_at).toLocaleString()}
+            </Link>
+          </p>
+        ))}
+        {!upcomingFittings.length && <p>No fittings scheduled.</p>}
       </section>
     </>
   );
@@ -312,27 +383,30 @@ export function Settings() {
   return (
     <>
       <PageHeader
-        title="Settings"
-        subtitle="Account security, data export and user authorization."
+        title="Account & settings"
+        subtitle="Update your profile, protect your account, and manage access where permitted."
       />
-      <section className="glass card">
-        <h2>{user.name}</h2>
-        <p>{user.email} · {label(user.role)} · {user.demo ? "Browser demo" : user.aal.toUpperCase()}</p>
-        <p>
-          {user.demo
-            ? "Browser demo bypasses live authentication and is intended only for isolated demonstrations."
-            : "Connected to Supabase Auth. Database RLS and transactional RPC authorization remain the security boundary."}
-        </p>
+      <section className="glass card account-summary">
+        <div>
+          <h2>{user.name}</h2>
+          <p>{user.email} · {label(user.role)}</p>
+          <span className="badge success">{user.aal === "aal2" ? "Two-factor verified" : "Signed in"}</span>
+        </div>
         <div className="kpi-row">
-          <button className="btn btn-ghost" onClick={() => void refresh()}>Refresh data</button>
+          <button className="btn btn-ghost" onClick={() => void refresh()}>Refresh</button>
           {isAdmin(user.role) && (
             <button className="btn btn-primary" onClick={() => {
               const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
-              const a = document.createElement("a"); a.href = url; a.download = "atelier-backup.json"; a.click(); URL.revokeObjectURL(url); setMessage("Data exported.");
-            }}>Export data backup</button>
+              const a = document.createElement("a");
+              a.href = url;
+              a.download = "salapang-tailors-backup.json";
+              a.click();
+              URL.revokeObjectURL(url);
+              setMessage("Your records were exported.");
+            }}>Export records</button>
           )}
         </div>
-        {message && <p role="status">{message}</p>}
+        {message && <p role="status" className="success-message">{message}</p>}
       </section>
 
       {!user.demo && <AccountSecurity user={user} />}
@@ -341,9 +415,9 @@ export function Settings() {
 
       {user.role === "owner" && (
         <section className="glass card editor">
-          <h2>User roles</h2>
-          <p>Only an owner can change roles. In connected mode the database requires an AAL2 session and prevents removing the last owner.</p>
-          {!user.demo && user.aal !== "aal2" && <p className="field-error">Verify MFA above before changing roles.</p>}
+          <h2>User access</h2>
+          <p>Owners can assign roles to other accounts. Two-factor verification is required before sensitive access changes.</p>
+          {!user.demo && user.aal !== "aal2" && <p className="field-error">Verify your authenticator before changing user roles.</p>}
           {state.profiles.filter((p) => p.id !== user.id).map((p) => (
             <SaveForm key={p.id} button="Update role" onSave={async (f) => execute({
               type: "profile.role", id: p.id, role: value(f, "role") as "customer",
@@ -360,4 +434,3 @@ export function Settings() {
     </>
   );
 }
-

@@ -1,35 +1,33 @@
-# Tailoring Shop + Inventory Management System v1.2
+# Salapang Tailors v1.3
 
-`tailoring_shop_v1.2` is a Next.js + Supabase tailoring-shop demo with customer ordering, measurements, production tracking, inventory, suppliers, fittings, payment records, design reviews, reporting, audit logs, role-based authorization, MFA support, private asset storage, and an iOS Liquid Glass-inspired interface without decorative gradients.
+Salapang Tailors is a Next.js + Supabase tailoring-shop and inventory management system designed for deployment on Vercel. v1.3 adds stricter role-based access, editable account profiles, safer administrator-only custom-design creation, clearer design publishing, improved loading feedback, and consistent Liquid Glass-style floating dialogs without decorative gradients.
 
-The supplied sports-game reference is reflected in the design dialog: the large player area is an interactive garment preview, the game/day strip is the XS–XXL selector, and the social-media area is used for ratings and comments.
+## Main features
 
-## Included functionality
+- Email/password account creation, email confirmation, sign-in, password recovery, password update, local/global sign-out and TOTP authenticator MFA.
+- Roles: `owner`, `admin`, `staff`, `customer`.
+- Customer access is limited to customer-facing workflows: browse published designs, ratings/comments, place orders, view own orders, measurements, fittings, payments, and edit their own account profile.
+- Staff access covers operational customers, measurements, orders, fittings, payment records and inventory movements.
+- Admin/owner access adds design management, suppliers, inventory master data, review moderation and protected custom-design ordering.
+- Owner access adds user invitations and role management.
+- PostgreSQL Row Level Security plus server route guards. Menu visibility is never the only security control.
+- Admin design flow: **Create design → save to database → publish → showcase in Designs**.
+- Front/back design artwork, optional GLB garment files, Three.js/R3F 3D previews, XS–XXL selection, ratings and comments.
+- Customer custom-design submission is retained in the architecture but intentionally disabled in v1.3. Only owner/admin accounts can create custom-design orders.
+- Inventory ledger, suppliers, stock purchases/adjustments/reservations/releases/consumption, low-stock monitoring.
+- Order tracking, production status history, fittings, recorded payments/refunds, reports and audit logs.
+- Inline form validation, dynamic buttons, animated saving states and Liquid Glass-style modal/dialog surfaces.
 
-- Supabase email/password authentication: sign-up, email confirmation callback, sign-in, password recovery, password change, local/global sign-out.
-- Roles: `owner`, `admin`, `staff`, and `customer`.
-- Server route guards plus PostgreSQL Row Level Security (RLS). Hiding a menu item is never treated as the authorization boundary.
-- TOTP authenticator MFA. Privileged owner/admin mutations require an AAL2 session in connected mode.
-- Owner-only user invitations using a server-only Supabase secret/service-role credential.
-- Customers, linked customer accounts, reusable measurement profiles, orders, status history, tailor assignment, fittings and alteration notes.
-- Design catalog, ratings/comments, review moderation, admin design publishing, front/back artwork, optional GLB uploads and interactive Three.js previews.
-- Custom-design demo flow with front/back artwork saved into a user-owned private storage path.
-- XS, S, M, L, XL and XXL design selection with visibly changing preview proportions.
-- Inventory items, suppliers, stock-in, adjustments, per-order reservations, releases, consumption, on-hand/reserved/available balances and low-stock alerts.
-- Manual payment/refund records plus an optional, explicitly controlled connected-demo payment simulator.
-- Dashboard analytics, reports, CSV export, global search, audit logs and browser-demo JSON export.
-- Inline HTML validation, dynamic save buttons, loading/error states and responsive Liquid Glass-inspired surfaces.
-
-## Tech stack
+## Stack
 
 - Next.js 16 / React 19 / TypeScript
 - Supabase Auth, PostgreSQL, RLS and Storage
 - `@supabase/ssr`
-- Zod validation
-- Three.js via React Three Fiber / Drei
+- Zod
+- Three.js / React Three Fiber / Drei
 - Vercel
 
-## 1. Local installation
+## 1. Local setup
 
 ```bash
 npm install
@@ -39,18 +37,18 @@ npm run dev
 
 Open `http://localhost:3000`.
 
-On Windows PowerShell, if script execution blocks `npm.ps1`, use `npm.cmd`.
+On Windows PowerShell, if script execution blocks `npm.ps1`, use `npm.cmd` commands instead.
 
 ## 2. Environment variables
 
-Copy `.env.example` to `.env.local` and fill in the values from your Supabase project.
+Copy `.env.example` to `.env.local`.
 
 ```dotenv
 NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_KEY
 NEXT_PUBLIC_SUPABASE_ANON_KEY=
 
-# Server-only. Needed only for owner invitation/provisioning.
+# Server-only. Required only for owner user invitations.
 SUPABASE_SECRET_KEY=
 SUPABASE_SERVICE_ROLE_KEY=
 
@@ -59,58 +57,65 @@ NEXT_PUBLIC_DEMO_MODE=false
 NEXT_PUBLIC_ENABLE_DEMO_PAYMENTS=false
 ```
 
-Use the current Supabase **publishable key** when available. `NEXT_PUBLIC_SUPABASE_ANON_KEY` is included only for legacy projects. For the invitation endpoint, prefer a current server **Secret Key**; legacy projects can use the `service_role` key. Never prefix an elevated key with `NEXT_PUBLIC_`, commit it, expose it to browser code, or paste it into client-side settings.
+Use the current Supabase **publishable key** when available. The legacy anon key field can remain blank. Prefer `SUPABASE_SECRET_KEY` for server-only owner invitation functionality; legacy projects may use `SUPABASE_SERVICE_ROLE_KEY`.
 
-`NEXT_PUBLIC_DEMO_MODE=true` bypasses Supabase and stores data in that browser's `localStorage`. This is useful for an isolated UI demo but is **not** an authorization boundary. Keep it `false` on any deployment where you want to demonstrate real authentication/RLS.
+Never prefix a Supabase secret/service-role credential with `NEXT_PUBLIC_` and never commit a real secret to source control.
 
-## 3. Supabase database setup — fresh project
+## 3. Fresh Supabase project
 
-For a new/empty Supabase project, the simplest route is:
+For a new Supabase project:
 
-1. Create a Supabase project.
+1. Create the project.
 2. Open **SQL Editor**.
-3. Run `supabase/setup_v1.2.sql` once. It contains the base schema and all v1.2 migrations in order.
-4. Optionally run `supabase/seed.sql` for sample designs, stock, customer and order data.
-5. Do **not** re-run `setup_v1.2.sql` against an already-installed database; use migrations for upgrades.
+3. Run `supabase/setup_v1.3.sql` once.
+4. Optionally run `supabase/seed.sql` for sample records.
+5. Run `supabase/verify_v1.3.sql` and check the results.
 
-The installer creates the tables, indexes, triggers, RLS policies, mutation RPC, audit infrastructure, private Storage buckets and the secure demo-payment switch. After installation, run `supabase/verify_v1.2.sql` to inspect RLS, bucket privacy, the payment switch, required functions and sensitive policies.
+`setup_v1.3.sql` installs the base schema, all v1.2 security/functionality changes, and the v1.3 role/custom-design restrictions.
 
-### Existing v1.1 database
+### Upgrade an existing v1.2 database
 
-If the database already has the v1.1 schema and these migrations applied:
-
-```text
-20260910_profile_permissions.sql
-20260911_full_functionality.sql
-```
-
-run only:
+If your v1.2 database is already installed, run only:
 
 ```text
-supabase/migrations/20260912_v1_2_security_auth.sql
+supabase/migrations/20260913_v1_3_role_design_controls.sql
 ```
 
-Back up an existing database before applying a migration.
+Then run:
 
-## 4. Supabase Authentication setup
+```text
+supabase/verify_v1.3.sql
+```
 
-In the Supabase dashboard:
+Back up important data before applying database migrations.
 
-1. Enable the **Email** auth provider.
-2. Keep email confirmation enabled for a realistic demo/security test.
-3. Set the Auth **Site URL** to your canonical application URL.
-4. Add redirect URLs for both environments:
-   - `http://localhost:3000/auth/callback`
-   - `https://YOUR-VERCEL-DOMAIN.vercel.app/auth/callback`
-5. If you use a custom production domain, add its `/auth/callback` URL too.
-6. Configure SMTP if you need reliable production-like confirmation, recovery and invitation emails. The built-in email service is fine for development but should not be treated as production mail infrastructure.
-7. For an internet-facing deployment, configure Supabase Auth rate limits and CAPTCHA/bot protection as appropriate for the demo audience.
+## 4. Supabase Auth configuration
 
-New public registrations are always created as `customer` by the database trigger. Staff/admin/owner privileges are never accepted from sign-up metadata.
+In **Supabase → Authentication**:
+
+1. Enable Email authentication.
+2. Keep email confirmation enabled for the deployed demo.
+3. Set the production **Site URL** to:
+
+```text
+https://tailoring-beta.vercel.app
+```
+
+4. Add these redirect URLs:
+
+```text
+https://tailoring-beta.vercel.app/auth/callback
+http://localhost:3000/auth/callback
+```
+
+5. Configure SMTP if you need reliable invitation, confirmation and recovery emails.
+6. Consider Auth rate limits and CAPTCHA/bot protection before sharing the site widely.
+
+New self-registered accounts are always created as `customer`. A client cannot request `staff`, `admin`, or `owner` through signup metadata.
 
 ## 5. Bootstrap the first owner
 
-Create/sign up the first account normally, then run this once in Supabase SQL Editor using that Auth user's UUID:
+Create the first account normally, copy its UUID from **Supabase → Authentication → Users**, then run:
 
 ```sql
 update public.profiles
@@ -118,135 +123,139 @@ set role = 'owner', updated_at = now()
 where id = 'AUTH_USER_UUID';
 ```
 
-You can find the user UUID in **Authentication → Users**.
+Sign out and sign back in. Open **Account & settings**, enable an authenticator, and verify the session before sensitive administrator actions.
 
-After the first owner exists, sign in, go to **Settings**, enroll authenticator MFA, and verify the session. Owner/admin security-sensitive mutations use the JWT assurance level and require `aal2`.
+## 6. Role-based access
 
-## 6. Owner user invitations
+### Customer
 
-The owner-only **Invite user** form needs a server-side elevated Supabase credential because it calls the Admin Auth API. Configure one of these in `.env.local` and Vercel:
-
-```dotenv
-SUPABASE_SECRET_KEY=YOUR_SERVER_SECRET
-```
-
-or, for a legacy project:
-
-```dotenv
-SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY
-```
-
-The invitation API additionally verifies all of the following before using that credential:
-
-- authenticated Supabase JWT claims;
-- application role is `owner`;
-- current session assurance is `aal2`;
-- same-origin request protection;
-- validated name/email/role payload.
-
-The elevated key is imported only from a `server-only` module.
-
-## 7. Storage requirements
-
-No manual bucket creation is required when `setup_v1.2.sql`/the v1.2 migration is applied. It creates these **private** buckets:
-
-- `design-assets` — PNG/JPEG/WebP, up to 1 MB;
-- `custom-artwork` — PNG/JPEG/WebP, up to 1 MB;
-- `garment-models` — GLB/octet-stream, up to 10 MB.
-
-RLS restricts customer artwork to the uploader's UUID folder. Admin design/model uploads require owner/admin role plus AAL2. Published design assets/models are readable through authenticated RLS rules. The app then issues short-lived signed URLs through `/api/assets/...`; bucket URLs are not public.
-
-## 8. Optional connected-demo digital payments
-
-Payments are simulations/records only; this project does **not** charge a card, e-wallet or bank account.
-
-For safety, connected-demo payment simulation is disabled in both the frontend and database by default. To demonstrate it on Vercel:
-
-1. Run `supabase/enable_demo_payments.sql` in SQL Editor.
-2. Set:
-
-```dotenv
-NEXT_PUBLIC_ENABLE_DEMO_PAYMENTS=true
-```
-
-3. Redeploy/rebuild the app.
-
-Checkout can then simulate a successful **bank / e-wallet / card** payment. The database records it with `provider='demo'`, adds simulation metadata, and advances the order to `payment_received`. It never contacts a payment gateway.
-
-Before using the project for anything beyond a demo, run:
+Customers can access:
 
 ```text
-supabase/disable_demo_payments.sql
+/dashboard
+/designs
+/orders
+/orders/new
+/orders/[id]
+/measurements
+/fittings
+/payments
+/settings
 ```
 
-and set `NEXT_PUBLIC_ENABLE_DEMO_PAYMENTS=false`.
+RLS limits those records to the signed-in customer's own data, except published designs/reviews which are shared catalog content. Customer accounts cannot access customers management, inventory, suppliers, reports, audit logs, design administration or custom-design creation.
 
-## 9. Vercel deployment
+### Staff
 
-1. Push the project to GitHub/GitLab/Bitbucket.
-2. Import the repository into Vercel.
-3. In **Project → Settings → Environment Variables**, add the same variables from `.env.example`.
-4. Set `NEXT_PUBLIC_APP_URL` to the deployed origin, for example `https://tailoring-demo.vercel.app`.
-5. Keep `NEXT_PUBLIC_DEMO_MODE=false` for the authenticated Supabase demo.
-6. Add the deployed `/auth/callback` URL to Supabase Auth redirect URLs.
-7. Redeploy after changing any `NEXT_PUBLIC_*` value because those values are compiled into the client bundle.
+Staff can manage customers, measurements, orders, fittings, payment records and stock movements, and can view reports/suppliers/inventory as allowed by the application policies.
 
-Do not expose `SUPABASE_SECRET_KEY` / `SUPABASE_SERVICE_ROLE_KEY` through Vercel client-side variables.
+### Admin
 
-## 10. Authorization model
+Admins receive staff capabilities plus design management, review moderation, inventory/supplier master management and administrator-only custom-design ordering. Sensitive design/storage actions require a verified authenticator session.
 
-The hierarchy is:
+### Owner
+
+Owners receive admin capabilities plus user invitations and role management.
+
+## 7. Design creation and showcase flow
+
+For an owner/admin:
 
 ```text
-owner > admin > staff > customer
+Designs
+  → Create design
+  → enter design details
+  → upload front/back artwork
+  → optionally upload a .glb garment
+  → select available sizes
+  → choose Published
+  → Save design
+  → design is stored in Supabase
+  → published design appears in Designs catalog
 ```
 
-Typical access:
+The design-management page also shows saved designs and whether each one is Published or Archived. Published items are immediately available in the customer catalog after the database refresh completes.
 
-- **Customer:** published designs/reviews, own customer record, own measurements, own orders/items/history/fittings/payments, custom artwork owned by their Auth UUID.
-- **Staff:** operational customer/order/measurement/fitting/payment/stock workflows and internal records.
-- **Admin:** staff capabilities plus inventory master data, suppliers, designs/models, review moderation, reports/audit visibility where applicable.
-- **Owner:** admin capabilities plus role changes and user invitations.
+Custom one-off designs open inside a Liquid Glass dialog instead of a separate creation page. The legacy `/designs/custom` route redirects administrators to that dialog.
 
-All business writes in connected mode go through the `public.atelier_mutate(jsonb)` security-definer RPC. Direct INSERT/UPDATE/DELETE privileges on operational tables are revoked from `anon` and `authenticated`. The function re-checks role, ownership, stock balances, payment limits, workflow transitions and privileged AAL2 requirements inside the database transaction.
+## 8. Customer custom-design capability
 
-Customers cannot promote their own profile: direct profile UPDATE is restricted to only `display_name` and `phone`; role changes go through the owner-only RPC.
+v1.3 intentionally disables customer custom-design submissions while preserving the underlying capability for a future version.
 
-## 11. Security checklist before sharing a demo
+The restriction is enforced in multiple layers:
 
-- Keep `.env.local` uncommitted.
-- Keep `NEXT_PUBLIC_DEMO_MODE=false` when testing authentication/RLS.
-- Use email confirmation.
-- Enroll MFA on owner/admin accounts.
-- Never expose an elevated Supabase server key to the browser.
-- Confirm all three Storage buckets are private.
-- Leave connected demo payments disabled unless intentionally demonstrating them.
-- Use HTTPS (Vercel provides this automatically).
-- Review Supabase Auth logs/database logs after permission tests.
-- Use non-sensitive demonstration data only.
+- customer UI does not offer a working custom-design action;
+- `/designs/custom` and design administration are admin-protected routes;
+- database trigger blocks unauthorized custom-design order items;
+- `custom-artwork` Storage inserts are owner/admin-only while the database setting is disabled.
 
-The app also sends CSP, HSTS in production, clickjacking, MIME-sniffing, referrer and browser-permission security headers from `next.config.mjs`. See `docs/SECURITY.md` for the concise threat/authorization model.
+`public.app_settings.customer_custom_designs_enabled` is installed as `false`. Do not enable it unless the customer-facing workflow and policies are intentionally reintroduced and tested.
 
-## 12. Validation commands
+## 9. Storage
 
-After installing dependencies:
+The installer creates these private buckets:
+
+- `design-assets` — PNG/JPEG/WebP design artwork;
+- `custom-artwork` — one-off custom artwork;
+- `garment-models` — GLB 3D garment files.
+
+Keep all three buckets private. The app uses authenticated RLS plus short-lived signed URLs from `/api/assets/...`.
+
+## 10. Vercel deployment
+
+Your production URL is:
+
+```text
+https://tailoring-beta.vercel.app
+```
+
+In **Vercel → Project → Settings → Environment Variables**, configure:
+
+```dotenv
+NEXT_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT_REF.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_YOUR_KEY
+SUPABASE_SECRET_KEY=YOUR_SERVER_SECRET_IF_USING_INVITES
+NEXT_PUBLIC_APP_URL=https://tailoring-beta.vercel.app
+NEXT_PUBLIC_DEMO_MODE=false
+NEXT_PUBLIC_ENABLE_DEMO_PAYMENTS=false
+```
+
+Use **Config** for `NEXT_PUBLIC_*` values and **Secret** for `SUPABASE_SECRET_KEY` / `SUPABASE_SERVICE_ROLE_KEY`.
+
+After adding or changing environment variables, redeploy the project. In Supabase Auth, ensure the production Site URL and `/auth/callback` redirect exactly match the Vercel domain above.
+
+## 11. Optional payment simulation
+
+The application does not process real money. Demo payment simulation is disabled by default.
+
+To enable it intentionally:
+
+1. Run `supabase/enable_demo_payments.sql`.
+2. Set `NEXT_PUBLIC_ENABLE_DEMO_PAYMENTS=true` in Vercel.
+3. Redeploy.
+
+Disable it again with `supabase/disable_demo_payments.sql` and set the environment variable back to `false`.
+
+## 12. Validation before deployment
+
+Run:
 
 ```bash
 npm run lint
 npm run typecheck
-npm run build
 npm test
+npm run build
 ```
 
-`npm test` runs zero-network static security regression checks. `npm run test:e2e` starts the app in isolated browser-demo mode and exercises the design reference dialog, XS–XXL selection and order-navigation smoke flow.
+If all commands pass, push the project to your Git provider and redeploy Vercel.
 
 ## Main routes
 
 ```text
 /dashboard
 /designs
-/designs/custom
 /designs/admin
+/designs/custom       # admin-only redirect to dialog
 /orders
 /orders/new
 /orders/[id]
@@ -261,16 +270,12 @@ npm test
 /settings
 ```
 
-## 3D design strategy
+## Security notes
 
-The stable v1.2 strategy is **predefined/procedural garment geometry + front/back design assets**, with optional uploaded GLB garments. The user can rotate/zoom the model and changing XS–XXL adjusts model proportions. This is intentionally not described as automatic 3D reconstruction from two photographs; physically accurate reconstruction, cloth simulation and automatic arbitrary-GLB UV generation remain outside v1.2.
-
-## Deliberate limits
-
-- No real payment gateway or transfer of money.
-- No payroll/accounting integration.
-- No SMS gateway.
-- No photorealistic garment simulation.
-- Browser demo data is local to one browser/device.
-- Production email delivery depends on the Supabase SMTP/Auth configuration you provide.
-- Uploaded GLBs use their own existing materials unless you prepare UV/material mapping in the model.
+- Keep `.env.local` out of Git.
+- Keep `NEXT_PUBLIC_DEMO_MODE=false` for the Supabase/Vercel deployment.
+- Keep Storage buckets private.
+- Use email confirmation and authenticator MFA for privileged accounts.
+- Never expose the Supabase server secret/service-role key in browser code.
+- Do not rely on hidden navigation items as authorization; v1.3 also uses server route guards, RLS, revoked direct writes and transactional database checks.
+- Use demonstration data rather than sensitive real customer information when sharing a public demo.

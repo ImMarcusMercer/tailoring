@@ -1,2 +1,3 @@
 import { Orders } from "@/components/OrderPages";
-export default Orders;
+import { requireSection } from "@/lib/authz";
+export default async function Page() { await requireSection("orders"); return <Orders />; }

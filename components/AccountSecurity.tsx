@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { passwordIssue } from "@/lib/password";
 import type { CurrentUser } from "@/lib/current-user";
-import { Field, SaveForm, value } from "./ShopUI";
+import { Field, LoadingSpinner, SaveForm, value } from "./ShopUI";
 
 type Factor = { id: string; friendly_name?: string; status: string };
 type Enrollment = { id: string; qr: string; secret: string };
@@ -60,8 +60,8 @@ export function AccountSecurity({ user }: { user: CurrentUser }) {
     setBusy(true); setMessage("");
     try {
       const sb = createClient();
-      if (!sb) throw new Error("Supabase authentication is not configured.");
-      const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "AtelierOS" });
+      if (!sb) throw new Error("Account security is temporarily unavailable. Please try again shortly.");
+      const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Salapang Tailors" });
       if (error) throw error;
       setEnrollment({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
     } catch (e) { setMessage(e instanceof Error ? e.message : "Unable to start MFA enrollment."); }
@@ -70,7 +70,7 @@ export function AccountSecurity({ user }: { user: CurrentUser }) {
 
   async function verifyFactor(code: string, factorId: string) {
     const sb = createClient();
-    if (!sb) throw new Error("Supabase authentication is not configured.");
+    if (!sb) throw new Error("Account security is temporarily unavailable. Please try again shortly.");
     const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code: code.replace(/\s/g, "") });
     if (error) throw error;
   }
@@ -80,7 +80,7 @@ export function AccountSecurity({ user }: { user: CurrentUser }) {
       <section className="glass card editor">
         <h2>Account profile</h2>
         <SaveForm button="Save profile" onSave={async (f) => {
-          const sb = createClient(); if (!sb) throw new Error("Supabase authentication is not configured.");
+          const sb = createClient(); if (!sb) throw new Error("Account security is temporarily unavailable. Please try again shortly.");
           const display_name = value(f, "display_name");
           const phone = value(f, "phone");
           if (display_name.length < 2) throw new Error("Enter at least 2 characters for your name.");
@@ -90,17 +90,17 @@ export function AccountSecurity({ user }: { user: CurrentUser }) {
         }}>
           <div className="form-grid">
             <Field label="Display name" name="display_name" value={user.name} />
-            <Field label="Phone" name="phone" required={false} />
+            <Field label="Phone" name="phone" value={user.phone} required={false} autoComplete="tel" />
           </div>
         </SaveForm>
         <SaveForm button="Request email change" onSave={async (f) => {
           const email = value(f, "email").toLowerCase();
-          const sb = createClient(); if (!sb) throw new Error("Supabase authentication is not configured.");
+          const sb = createClient(); if (!sb) throw new Error("Account security is temporarily unavailable. Please try again shortly.");
           const { error } = await sb.auth.updateUser({ email }, { emailRedirectTo: `${location.origin}/auth/callback?next=/settings` });
           if (error) throw error;
         }}>
           <Field label="Account email" name="email" type="email" value={user.email} />
-          <p className="muted">Supabase may require confirmation from the old and/or new address depending on your Auth settings.</p>
+          <p className="muted">For your protection, an email confirmation may be required before the new address becomes active.</p>
         </SaveForm>
       </section>
 
@@ -108,11 +108,16 @@ export function AccountSecurity({ user }: { user: CurrentUser }) {
         <h2>Password and sessions</h2>
         <SaveForm button="Update password" onSave={async (f) => {
           const password = value(f, "password");
+          const confirmation = value(f, "confirm_password");
           const issue = passwordIssue(password); if (issue) throw new Error(issue);
-          const sb = createClient(); if (!sb) throw new Error("Supabase authentication is not configured.");
+          if (password !== confirmation) throw new Error("Passwords do not match.");
+          const sb = createClient(); if (!sb) throw new Error("Account security is temporarily unavailable. Please try again shortly.");
           const { error } = await sb.auth.updateUser({ password }); if (error) throw error;
         }}>
-          <Field label="New password" name="password" type="password" />
+          <div className="form-grid">
+            <Field label="New password" name="password" type="password" minLength={12} maxLength={128} autoComplete="new-password" />
+            <Field label="Confirm new password" name="confirm_password" type="password" minLength={12} maxLength={128} autoComplete="new-password" />
+          </div>
           <p className="muted">Use 12+ characters with uppercase, lowercase, a number and a symbol.</p>
         </SaveForm>
         <button className="btn btn-danger" onClick={async () => {
@@ -124,11 +129,11 @@ export function AccountSecurity({ user }: { user: CurrentUser }) {
 
       <section className="glass card editor" id="mfa">
         <h2>Two-factor authentication</h2>
-        <p>Authenticator-app MFA is {factors.some(f => f.status === "verified") ? "enabled" : "not enabled"}. Current session: <b>{aal.toUpperCase()}</b>.</p>
-        {user.role === "owner" || user.role === "admin" ? <p className="muted">MFA verification is required for privileged administrator mutations in connected mode.</p> : null}
+        <p>{factors.some(f => f.status === "verified") ? "An authenticator is enabled for this account." : "Add an authenticator for an extra layer of account protection."} {aal === "aal2" ? <b>This session is verified.</b> : null}</p>
+        {user.role === "owner" || user.role === "admin" ? <p className="muted">Two-factor verification is required before sensitive administrator changes.</p> : null}
 
         {!factors.some(f => f.status === "verified") && !enrollment && (
-          <button className="btn btn-primary" disabled={busy} onClick={() => void beginEnrollment()}>{busy ? "Preparing…" : "Enable authenticator MFA"}</button>
+          <button className="btn btn-primary" disabled={busy} onClick={() => void beginEnrollment()}>{busy && <LoadingSpinner label="Preparing authenticator" />}<span>{busy ? "Preparing…" : "Enable authenticator"}</span></button>
         )}
 
         {enrollment && (
@@ -148,7 +153,7 @@ export function AccountSecurity({ user }: { user: CurrentUser }) {
               const code = value(f, "code");
               if (!/^\d{6}$/.test(code)) throw new Error("Enter the 6-digit authenticator code.");
               await verifyFactor(code, enrollment.id);
-              setEnrollment(null); setMessage("MFA enabled."); await loadSecurity(); router.refresh();
+              setEnrollment(null); setMessage("Two-factor authentication is enabled."); await loadSecurity(); router.refresh();
             }}>
               <Field label="6-digit code" name="code" />
             </SaveForm>
@@ -161,7 +166,7 @@ export function AccountSecurity({ user }: { user: CurrentUser }) {
 
         {factors.filter(f => f.status === "verified").map((factor) => (
           <div className="mini-row" key={factor.id}>
-            <div><b>{factor.friendly_name || "Authenticator"}</b><p>Verified TOTP factor</p></div>
+            <div><b>{factor.friendly_name || "Authenticator"}</b><p>Authenticator ready</p></div>
             {aal !== "aal2" ? (
               <SaveForm button="Verify this session" onSave={async (f) => {
                 const code = value(f, "code"); if (!/^\d{6}$/.test(code)) throw new Error("Enter the 6-digit authenticator code.");
@@ -187,7 +192,7 @@ export function InviteUser({ onInvited }: { onInvited: () => Promise<boolean> })
   return (
     <section className="glass card editor">
       <h2>Invite user</h2>
-      <p>Owner-only. The invitee receives an email and is assigned the selected application role after the server verifies your AAL2 session.</p>
+      <p>Invite a staff member or administrator by email. For security, you may be asked to verify your authenticator first.</p>
       <SaveForm button="Send invitation" onSave={async (f) => {
         const response = await fetch("/api/admin/users/invite", {
           method: "POST",

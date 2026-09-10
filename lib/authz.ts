@@ -1,6 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { getCurrentUser, type CurrentUser } from "./current-user";
+import { canAccess, type AppSection } from "./permissions";
 import type { Role } from "./types";
 
 const rank: Record<Role, number> = {
@@ -17,6 +18,12 @@ export function hasAtLeastRole(role: Role, required: Role) {
 export async function requireRole(required: Role): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!hasAtLeastRole(user.role, required)) redirect("/forbidden");
+  return user;
+}
+
+export async function requireSection(section: AppSection): Promise<CurrentUser> {
+  const user = await getCurrentUser();
+  if (!canAccess(user.role, section)) redirect("/forbidden");
   return user;
 }
 
