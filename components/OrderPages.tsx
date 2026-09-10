@@ -1,0 +1,686 @@
+"use client";
+import { useMemo, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import PageHeader from "./PageHeader";
+import { useShop } from "./ShopProvider";
+import { assetUrl } from "@/lib/assets";
+import {
+  Field,
+  SaveForm,
+  Table,
+  value,
+  number,
+  nullable,
+  exportCSV,
+} from "./ShopUI";
+import {
+  currency,
+  isStaff,
+  label,
+  paid,
+  sizes,
+  statuses,
+  type CustomDesign,
+  type ShopOrder,
+} from "@/lib/shop";
+
+
+const CUSTOM_DRAFT_KEY = "atelier-custom-draft";
+const SERVER_DRAFT_SENTINEL = "__server_draft_pending__";
+
+function subscribeCustomDraft(onStoreChange: () => void) {
+  if (typeof window === "undefined") return () => {};
+
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === CUSTOM_DRAFT_KEY) onStoreChange();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => window.removeEventListener("storage", onStorage);
+}
+
+export function Orders() {
+  const { state } = useShop();
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const rows = state.orders.filter(
+    (o) =>
+      (!status || o.status === status) &&
+      `${o.order_number} ${state.customers.find((c) => c.id === o.customer_id)?.full_name}`
+        .toLowerCase()
+        .includes(search.toLowerCase()),
+  );
+  return (
+    <>
+      <PageHeader
+        title="Orders"
+        subtitle="Track orders, production stages and outstanding balances."
+        action={
+          <Link className="btn btn-primary" href="/designs">
+            New order
+          </Link>
+        }
+      />
+      <div className="filters">
+        <input
+          className="input"
+          aria-label="Search orders"
+          placeholder="Order number or customer"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+        <select
+          className="select"
+          aria-label="Filter order status"
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+        >
+          <option value="">All statuses</option>
+          {statuses.map((s) => (
+            <option key={s} value={s}>
+              {label(s)}
+            </option>
+          ))}
+        </select>
+        <button
+          className="btn btn-ghost"
+          onClick={() =>
+            exportCSV("orders.csv", [
+              ["Order", "Customer", "Status", "Total", "Paid", "Due"],
+              ...rows.map((o) => [
+                o.order_number,
+                state.customers.find((c) => c.id === o.customer_id)
+                  ?.full_name || "",
+                o.status,
+                o.total,
+                paid(state, o.id),
+                o.due_date,
+              ]),
+            ])
+          }
+        >
+          Export CSV
+        </button>
+      </div>
+      <Table
+        headings={[
+          "Order",
+          "Customer",
+          "Design",
+          "Total / balance",
+          "Status",
+          "Due",
+        ]}
+        empty={!rows.length}
+      >
+        {[...rows].reverse().map((o) => (
+          <tr key={o.id}>
+            <td>
+              <Link href={`/orders/${o.id}`}>
+                <b>{o.order_number}</b>
+              </Link>
+            </td>
+            <td>
+              {state.customers.find((c) => c.id === o.customer_id)?.full_name}
+            </td>
+            <td>
+              {state.order_items
+                .filter((i) => i.order_id === o.id)
+                .map((i) => (
+                  <div key={i.id}>
+                    {i.garment_type} · {i.selected_size} × {i.quantity}
+                  </div>
+                ))}
+            </td>
+            <td>
+              {currency(o.total)}
+              <div>{currency(o.total - paid(state, o.id))} remaining</div>
+            </td>
+            <td>
+              <span className="badge">{label(o.status)}</span>
+            </td>
+            <td>{o.due_date}</td>
+          </tr>
+        ))}
+      </Table>
+    </>
+  );
+}
+
+export function Checkout({
+  designId,
+  selectedSize,
+}: {
+  designId: string;
+  selectedSize: string;
+}) {
+  const { state, user, execute } = useShop();
+  const router = useRouter();
+  const demoPaymentsEnabled =
+    user.demo || process.env.NEXT_PUBLIC_ENABLE_DEMO_PAYMENTS === "true";
+  const [customer, setCustomer] = useState("");
+  const [quantity, setQuantity] = useState(1);
+  const customDraftRaw = useSyncExternalStore<string | null>(
+    subscribeCustomDraft,
+    () => (designId === "custom" ? sessionStorage.getItem(CUSTOM_DRAFT_KEY) : null),
+    () => (designId === "custom" ? SERVER_DRAFT_SENTINEL : null),
+  );
+  const draftLoaded = customDraftRaw !== SERVER_DRAFT_SENTINEL;
+  const custom = useMemo<CustomDesign | null>(() => {
+    if (!customDraftRaw || customDraftRaw === SERVER_DRAFT_SENTINEL) return null;
+    try {
+      return JSON.parse(customDraftRaw) as CustomDesign;
+    } catch {
+      return null;
+    }
+  }, [customDraftRaw]);
+  const [defaultDue] = useState(() =>
+    new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
+  );
+  const [requestId] = useState(() => crypto.randomUUID());
+  const design = state.designs.find((d) => d.id === designId && d.is_published);
+  const size = sizes.includes(selectedSize as (typeof sizes)[number])
+    ? (selectedSize as (typeof sizes)[number])
+    : "M";
+  if (designId === "custom" && !draftLoaded)
+    return (
+      <>
+        <PageHeader title="Checkout" subtitle="Loading your custom design…" />
+        <section className="glass card" role="status">Preparing custom design…</section>
+      </>
+    );
+  if (!design && !(designId === "custom" && custom))
+    return (
+      <>
+        <PageHeader
+          title="Checkout"
+          subtitle="Choose a published design or finish your custom design first."
+        />
+        <Link className="btn btn-primary" href="/designs">
+          Browse designs
+        </Link>
+      </>
+    );
+  const linkedCustomer = !isStaff(user.role)
+    ? state.customers.find((candidate) => candidate.auth_user_id === user.id)
+    : undefined;
+  const selected = state.customers.find((candidate) => candidate.id === customer) || linkedCustomer;
+  const name = design?.name || custom!.name,
+    price = design?.base_price || 2200;
+  return (
+    <>
+      <PageHeader
+        title="Checkout"
+        subtitle={
+          demoPaymentsEnabled
+            ? "Place your order. Optional simulated digital payment is clearly labeled and never charges money."
+            : "Place your order. Staff will record payments after verifying receipt."
+        }
+      />
+      <div className="grid-2">
+        <section className="glass card">
+          <h2>Order summary</h2>
+          <p>
+            <b>{name}</b> · Size {size}
+          </p>
+          <p>
+            {currency(price)} × {quantity}
+          </p>
+          <h3>{currency(price * quantity)}</h3>
+          {custom && designId === "custom" && (
+            <>
+              <p>
+                {custom.category} · {custom.fabric}
+              </p>
+              <p>{custom.notes}</p>
+            </>
+          )}
+          <p>
+            {user.demo
+              ? "This order is saved in this browser."
+              : "This order is saved to your account."}
+          </p>
+        </section>
+        <section className="glass card">
+          <SaveForm
+            button={user.demo ? "Place demo order" : "Place order"}
+            onSave={async (f) => {
+              await execute({
+                type: "order.create",
+                id: requestId,
+                customer_id: selected?.id || customer,
+                customerName: selected?.full_name || value(f, "customerName"),
+                phone: selected?.phone || value(f, "phone"),
+                design_id: design?.id || null,
+                size,
+                quantity,
+                measurement_profile_id: nullable(f, "measurement_profile_id"),
+                due_date: value(f, "due_date"),
+                notes: value(f, "notes"),
+                custom: design ? null : custom,
+                method: value(f, "method") as "shop",
+                simulate: demoPaymentsEnabled && value(f, "simulate") === "true",
+              });
+              if (!design) sessionStorage.removeItem(CUSTOM_DRAFT_KEY);
+              router.push(`/orders/${requestId}`);
+            }}
+          >
+            <div className="form-grid">
+              {isStaff(user.role) && (
+                <label className="input-group">
+                  <span>Existing customer</span>
+                  <select
+                    className="select"
+                    value={customer}
+                    onChange={(e) => setCustomer(e.target.value)}
+                  >
+                    <option value="">Create new customer</option>
+                    {state.customers.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.full_name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+              {!selected && (
+                <>
+                  <Field
+                    label="Customer name"
+                    name="customerName"
+                    value={user.demo ? "" : user.name}
+                  />
+                  <Field label="Contact number" name="phone" />
+                </>
+              )}
+              <label className="input-group">
+                <span>Quantity</span>
+                <input
+                  className="input"
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={quantity}
+                  onChange={(e) => setQuantity(Number(e.target.value))}
+                  required
+                />
+              </label>
+              <Field
+                label="Requested due date"
+                name="due_date"
+                type="date"
+                value={defaultDue}
+                min={new Date().toISOString().slice(0, 10)}
+              />
+              <Field
+                key={customer}
+                label="Measurement profile"
+                name="measurement_profile_id"
+                required={false}
+              >
+                <option value="">Standard size / measure at fitting</option>
+                {state.measurement_profiles
+                  .filter(
+                    (m) =>
+                      m.customer_id ===
+                      (customer ||
+                        state.customers.find((c) => c.auth_user_id === user.id)
+                          ?.id),
+                  )
+                  .map((m) => (
+                    <option key={m.id} value={m.id}>
+                      {m.name}
+                    </option>
+                  ))}
+              </Field>
+              <Field label="Payment method" name="method" value="shop">
+                <option value="shop">Pay at shop</option>
+                <option value="bank">Bank transfer</option>
+                <option value="ewallet">E-wallet</option>
+                <option value="card">Card</option>
+              </Field>
+              {demoPaymentsEnabled && (
+                <Field label="Payment simulation" name="simulate" value="false">
+                  <option value="false">Leave unpaid</option>
+                  <option value="true">
+                    Simulate successful digital payment
+                  </option>
+                </Field>
+              )}
+              <Field
+                label="Order notes"
+                name="notes"
+                type="textarea"
+                required={false}
+              />
+            </div>
+          </SaveForm>
+        </section>
+      </div>
+    </>
+  );
+}
+
+export function OrderDetails({ id }: { id: string }) {
+  const { state, user, execute } = useShop();
+  const o = state.orders.find((o) => o.id === id || o.order_number === id);
+  if (!o)
+    return (
+      <>
+        <PageHeader
+          title="Order not found"
+          subtitle="This order does not exist or is not accessible to your account."
+        />
+        <Link href="/orders" className="btn btn-primary">
+          Back to orders
+        </Link>
+      </>
+    );
+  const customer = state.customers.find((c) => c.id === o.customer_id),
+    totalPaid = paid(state, o.id);
+  const next = statuses[statuses.indexOf(o.status) + 1];
+  const history = state.order_status_history
+    .filter((h) => h.order_id === o.id)
+    .sort((a, b) => a.created_at.localeCompare(b.created_at));
+  return (
+    <>
+      <PageHeader
+        title={o.order_number}
+        subtitle={`${customer?.full_name || "Customer"} · ${label(o.status)}`}
+        action={
+          <button className="btn btn-ghost" onClick={() => window.print()}>
+            Print order
+          </button>
+        }
+      />
+      <div className="grid-2">
+        <section className="glass card">
+          <h2>Production history</h2>
+          <div className="timeline">
+            {history.map((h) => (
+              <div key={h.id} className="timeline-row done">
+                <div className="timeline-dot">✓</div>
+                <b>{label(h.to_status)}</b>
+                <span>
+                  {new Date(h.created_at).toLocaleString()} · {h.note}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section className="glass card">
+          <h2>Order details</h2>
+          <div className="mini-list">
+            <div className="mini-row">
+              <span>Customer</span>
+              <b>
+                {customer?.full_name} · {customer?.phone}
+              </b>
+            </div>
+            <div className="mini-row">
+              <span>Total</span>
+              <b>{currency(o.total)}</b>
+            </div>
+            <div className="mini-row">
+              <span>Received</span>
+              <b>{currency(totalPaid)}</b>
+            </div>
+            <div className="mini-row">
+              <span>Outstanding</span>
+              <b>{currency(o.total - totalPaid)}</b>
+            </div>
+            <div className="mini-row">
+              <span>Requested due date</span>
+              <b>{o.due_date}</b>
+            </div>
+            <div className="mini-row">
+              <span>Preferred payment</span>
+              <b>{o.preferred_payment_method ? label(o.preferred_payment_method) : "—"}</b>
+            </div>
+          </div>
+          <p>{o.notes}</p>
+        </section>
+      </div>
+      {state.order_items
+        .filter((i) => i.order_id === o.id)
+        .map((i) => (
+          <section className="glass card editor" key={i.id}>
+            <h2>
+              {i.garment_type} · {i.selected_size} × {i.quantity}
+            </h2>
+            <p>{currency(i.unit_price)} per item</p>
+            {i.measurement_profile_id && (
+              <p>
+                Measurements:{" "}
+                {
+                  state.measurement_profiles.find(
+                    (m) => m.id === i.measurement_profile_id,
+                  )?.name
+                }
+              </p>
+            )}
+            {i.custom_design && (
+              <>
+                <p>
+                  {i.custom_design.fabric} · {i.custom_design.notes}
+                </p>
+                <div className="artwork-grid">
+                  {[i.custom_design.front, i.custom_design.back]
+                    .filter(Boolean)
+                    .map((src, index) => {
+                      const resolved = assetUrl(src, "custom-artwork");
+                      return resolved ? (
+                        <a key={index} href={resolved} target="_blank" rel="noreferrer">
+                          <Image
+                            unoptimized
+                            width={260}
+                            height={280}
+                            src={resolved}
+                            alt={index ? "Back artwork" : "Front artwork"}
+                          />
+                        </a>
+                      ) : null;
+                    })}
+                </div>
+              </>
+            )}
+          </section>
+        ))}
+      {isStaff(user.role) && !["completed", "cancelled"].includes(o.status) && (
+        <section className="glass card editor">
+          <h2>Update production</h2>
+          <SaveForm button="Save order details" onSave={async f => execute({ type: "order.update", id: o.id, due_date: value(f,"due_date"), notes: value(f,"notes"), assigned_to: nullable(f,"assigned_to") })}>
+            <div className="form-grid">
+              <Field label="Due date" name="due_date" type="date" value={o.due_date}/>
+              <Field label="Assigned tailor" name="assigned_to" value={o.assigned_to || ""} required={false}><option value="">Unassigned</option>{state.profiles.filter(p => isStaff(p.role)).map(p => <option key={p.id} value={p.id}>{p.display_name}</option>)}</Field>
+              <Field label="Production notes" name="notes" type="textarea" value={o.notes} required={false}/>
+            </div>
+          </SaveForm>
+          <SaveForm
+            key={o.status}
+            button="Update status"
+            onSave={async (f) =>
+              execute({
+                type: "order.status",
+                id: o.id,
+                status: value(f, "status") as ShopOrder["status"],
+                notes: value(f, "notes"),
+              })
+            }
+          >
+            <div className="form-grid">
+              <Field label="Next status" name="status">
+                <option value={next}>{label(next)}</option>
+                <option value="cancelled">Cancelled</option>
+              </Field>
+              <Field label="Status note" name="notes" required={false} />
+            </div>
+          </SaveForm>
+        </section>
+      )}
+      <h2>Payments</h2>
+      <PaymentTable orderId={o.id} />
+      {isStaff(user.role) && <PaymentForm orderId={o.id} />}
+      <h2>Fittings</h2>
+      {state.fittings
+        .filter((f) => f.order_id === o.id)
+        .map((f) => (
+          <p key={f.id}>
+            {new Date(f.scheduled_at).toLocaleString()} · {label(f.status)} ·{" "}
+            {f.adjustment_notes}
+          </p>
+        ))}
+      <Link className="btn btn-ghost" href="/fittings">
+        View fitting schedule
+      </Link>
+    </>
+  );
+}
+
+function PaymentTable({ orderId }: { orderId?: string }) {
+  const { state } = useShop();
+  const rows = state.payments.filter((p) => !orderId || p.order_id === orderId);
+  return (
+    <Table
+      headings={[
+        "Date",
+        "Order",
+        "Amount",
+        "Method",
+        "Status",
+        "Reference / source",
+      ]}
+      empty={!rows.length}
+    >
+      {[...rows].reverse().map((p) => (
+        <tr key={p.id}>
+          <td>{new Date(p.created_at).toLocaleString()}</td>
+          <td>
+            <Link href={`/orders/${p.order_id}`}>
+              {state.orders.find((o) => o.id === p.order_id)?.order_number}
+            </Link>
+          </td>
+          <td>{currency(p.amount)}</td>
+          <td>{label(p.method)}</td>
+          <td>{label(p.status)}</td>
+          <td>
+            {p.reference}
+            <div>
+              {p.provider === "demo" ? "Simulation" : "Recorded receipt"}
+            </div>
+          </td>
+        </tr>
+      ))}
+    </Table>
+  );
+}
+function PaymentForm({ orderId }: { orderId?: string }) {
+  const { state, user, execute } = useShop();
+  const [version, setVersion] = useState(0);
+  return (
+    <section className="glass card editor">
+      <h2>Record payment or refund</h2>
+      <p>
+        Record only money already received or refunded. No money is transferred
+        by this form.
+      </p>
+      <SaveForm
+        key={version}
+        button="Save payment record"
+        onDone={() => setVersion((v) => v + 1)}
+        onSave={async (f) =>
+          execute({
+            type: "payment.record",
+            id: value(f, "_requestId"),
+            order_id: value(f, "order_id"),
+            amount: number(f, "amount"),
+            method: value(f, "method") as "shop",
+            status: value(f, "status") as "paid",
+            reference: value(f, "reference"),
+            provider: user.demo ? "demo" : "manual",
+          })
+        }
+      >
+        <div className="form-grid">
+          <Field label="Order" name="order_id" value={orderId}>
+            <option value="">Select order</option>
+            {state.orders.map((o) => (
+              <option key={o.id} value={o.id}>
+                {o.order_number} · Balance{" "}
+                {currency(o.total - paid(state, o.id))}
+              </option>
+            ))}
+          </Field>
+          <Field
+            label="Amount"
+            name="amount"
+            type="number"
+            min={0.01}
+            step="0.01"
+          />
+          <Field label="Method" name="method">
+            {["shop", "bank", "ewallet", "card"].map((m) => (
+              <option key={m} value={m}>
+                {m === "shop" ? "Cash / shop" : label(m)}
+              </option>
+            ))}
+          </Field>
+          <Field label="Record type" name="status">
+            <option value="paid">Payment received</option>
+            <option value="refunded">Refund issued</option>
+            <option value="failed">Failed attempt</option>
+          </Field>
+          <Field label="Receipt / reference" name="reference" />
+        </div>
+      </SaveForm>
+    </section>
+  );
+}
+export function Payments() {
+  const { state, user } = useShop();
+  const [show, setShow] = useState(false);
+  return (
+    <>
+      <PageHeader
+        title="Payments"
+        subtitle="Recorded receipts, refunds and failed attempts. Simulation entries are labeled."
+        action={
+          isStaff(user.role) && (
+            <button className="btn btn-primary" onClick={() => setShow(!show)}>
+              Record payment
+            </button>
+          )
+        }
+      />
+      <div className="grid-3">
+        <section className="glass card">
+          <h3>Net received</h3>
+          <b>
+            {currency(
+              state.orders.reduce((sum, o) => sum + paid(state, o.id), 0),
+            )}
+          </b>
+        </section>
+        <section className="glass card">
+          <h3>Outstanding (active orders)</h3>
+          <b>
+            {currency(
+              state.orders
+                .filter((o) => o.status !== "cancelled")
+                .reduce((sum, o) => sum + o.total - paid(state, o.id), 0),
+            )}
+          </b>
+        </section>
+        <section className="glass card">
+          <h3>Records</h3>
+          <b>{state.payments.length}</b>
+        </section>
+      </div>
+      {show && <PaymentForm />}
+      <div className="editor">
+        <PaymentTable />
+      </div>
+    </>
+  );
+}
