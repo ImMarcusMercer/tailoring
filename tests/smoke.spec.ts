@@ -69,7 +69,7 @@ test("customer, measurements, order, receipt and production persist across reloa
   await page.goto("/designs");
   await page.getByRole("button", { name: /Modern Polo/ }).click();
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: "XL", exact: true }).click();
+  await dialog.getByRole("button", { name: "XL available", exact: true }).click();
   await dialog.getByRole("link", { name: /Select XL/ }).click();
   await expect(page).toHaveURL(/design=des-002&size=XL/);
   await page
@@ -78,7 +78,7 @@ test("customer, measurements, order, receipt and production persist across reloa
   await page
     .getByLabel("Measurement profile")
     .selectOption({ label: "Formal fit" });
-  await page.getByRole("button", { name: "Place demo order" }).click();
+  await page.getByRole("button", { name: "Place order", exact: true }).click();
   await expect(page).toHaveURL(/\/orders\/[a-f0-9-]{36}$/);
   const orderUrl = page.url();
   await expect(
@@ -155,7 +155,7 @@ test("reviews save and report CSV downloads", async ({ page }) => {
   await page.goto("/designs");
   await page.getByRole("button", { name: /Classic Oxford/ }).click();
   await page
-    .getByLabel("Review", { exact: true })
+    .getByLabel("Comment", { exact: true })
     .fill("Excellent fit from the regression test.");
   await page.getByRole("button", { name: "Post review" }).click();
   await expect(
@@ -190,15 +190,17 @@ test("design uploads publish to the catalog and custom artwork reaches the order
     ),
   };
   await page.goto("/designs/admin");
-  await page
+  await page.getByRole("button", { name: "Create design", exact: true }).click();
+  const editor = page.getByRole("dialog", { name: "Create design", exact: true });
+  await editor
     .getByLabel("Design name", { exact: true })
     .fill("Regression Shirt");
-  await page
+  await editor
     .getByLabel("Description", { exact: true })
     .fill("Custom regression shirt with printed artwork.");
-  await page.locator('input[name="front"]').setInputFiles(png);
-  await page.locator('input[name="back"]').setInputFiles(png);
-  await page.getByRole("button", { name: "Save design" }).click();
+  await editor.locator('input[name="front"]').setInputFiles(png);
+  await editor.locator('input[name="back"]').setInputFiles(png);
+  await editor.getByRole("button", { name: "Save design" }).click();
   await expect(
     page.getByText("Regression Shirt", { exact: true }),
   ).toBeVisible();
@@ -214,13 +216,13 @@ test("design uploads publish to the catalog and custom artwork reaches the order
     .getByLabel("Design notes")
     .fill("Green stitching, front and back print.");
   await page
-    .getByRole("button", { name: "Continue with custom design" })
+    .getByRole("button", { name: "Continue to checkout" })
     .click();
   await page
     .getByLabel("Customer name", { exact: true })
     .fill("Custom Customer");
   await page.getByLabel("Contact number").fill("09123456789");
-  await page.getByRole("button", { name: "Place demo order" }).click();
+  await page.getByRole("button", { name: "Place order", exact: true }).click();
   await expect(page).toHaveURL(/\/orders\/[a-f0-9-]{36}$/);
   await page.reload();
   await expect(
@@ -237,7 +239,8 @@ test("unknown orders and failed callbacks show useful destinations", async ({
   await page.goto("/orders/missing");
   await expect(page.locator("h1")).toHaveText("Order not found");
   await page.goto("/auth/callback");
-  await expect(page).toHaveURL(/\/auth$/);
+  await expect(page).toHaveURL(/\/auth\?error=/);
+  await expect(page.getByText("The authentication link is invalid or expired.", { exact: true })).toBeVisible();
 });
 
 test("fitting updates and simulated checkout are retained", async ({page}) => {
@@ -257,7 +260,7 @@ test("fitting updates and simulated checkout are retained", async ({page}) => {
   await page.getByLabel("Existing customer").selectOption({label:"Juan Dela Cruz"});
   await page.getByLabel("Payment method").selectOption("ewallet");
   await page.getByLabel("Payment simulation").selectOption("true");
-  await page.getByRole("button",{name:"Place demo order"}).click();
+  await page.getByRole("button",{name:"Place order",exact:true}).click();
   await expect(page).toHaveURL(/\/orders\/[a-f0-9-]{36}$/);
   await expect(page.locator(".page-header")).toContainText("Payment received");
   await expect(page.getByRole("cell",{name:/Simulation/})).toBeVisible();

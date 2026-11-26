@@ -1,11 +1,38 @@
-node_modules
-.next
-out
-.env
-.env.local
-.env.production
+# Dependencies
+node_modules/
+.pnp/
+.pnp.*
+
+# Next.js and TypeScript generated files
+/.next/
+/out/
+/build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Local environment and credentials (keep the setup template)
+.env*
+!.env.example
+*.pem
+*.key
+
+# Deployment tooling
+.vercel/
+supabase/.temp/
+supabase/.branches/
+
+# Test output
+/coverage/
+/playwright-report/
+/playwright/.cache/
+/blob-report/
+/test-results/
+
+# Logs and local archives
 *.log
-.DS_Store
 *.zip
-playwright-report/
-test-results/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini

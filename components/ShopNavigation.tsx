@@ -10,6 +10,11 @@ import { createClient } from "@/lib/supabase/client";
 
 type NavItem = { name: string; href: string; section: AppSection };
 
+export function SidebarAccount() {
+  const { user } = useShop();
+  return <Link className="role-pill account-link" href="/settings" aria-label="Manage my account"><b>{user.name}</b><span>{user.role[0].toUpperCase()}{user.role.slice(1)} account</span></Link>;
+}
+
 const staffLinks: NavItem[] = [
   { name: "Dashboard", href: "/dashboard", section: "dashboard" },
   { name: "Designs", href: "/designs", section: "designs" },
@@ -124,6 +129,7 @@ export function ShopTopbar() {
           )}
         </div>
         <div className="topbar-actions">
+          <Link className="btn btn-ghost account-shortcut" href="/settings" aria-label="My account">My account</Link>
           <button
             className="btn btn-ghost"
             aria-label="Notifications"

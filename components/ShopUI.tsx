@@ -112,14 +112,21 @@ export function SaveForm({
   onSave,
   button = "Save",
   onDone,
+  successMessage = "Your changes were saved successfully.",
+  resetOnSuccess = false,
+  disabled = false,
 }: {
   children: ReactNode;
   onSave: (data: FormData) => Promise<void>;
   button?: string;
   onDone?: () => void;
+  successMessage?: string;
+  resetOnSuccess?: boolean;
+  disabled?: boolean;
 }) {
   const { busy } = useShop();
   const request = useRef<string | null>(null);
+  const submitting = useRef(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -128,10 +135,11 @@ export function SaveForm({
   return (
     <form
       noValidate
-      onInput={(e) => setValid(e.currentTarget.checkValidity())}
-      onChange={(e) => setValid(e.currentTarget.checkValidity())}
+      onInput={(e) => { setValid(e.currentTarget.checkValidity()); setSaved(false); setError(""); }}
+      onChange={(e) => { setValid(e.currentTarget.checkValidity()); setSaved(false); setError(""); }}
       onSubmit={async (e) => {
         e.preventDefault();
+        if (submitting.current || busy || disabled) return;
         const form = e.currentTarget;
         if (!form.checkValidity()) {
           setValid(false);
@@ -143,6 +151,7 @@ export function SaveForm({
         }
 
         setError("");
+        submitting.current = true;
         setSaved(false);
         setSaving(true);
         try {
@@ -152,15 +161,17 @@ export function SaveForm({
           await onSave(data);
           request.current = null;
           setSaved(true);
+          if (resetOnSuccess) form.reset();
           onDone?.();
         } catch (err) {
           setError(err instanceof Error ? err.message : "We could not save your changes. Please try again.");
         } finally {
+          submitting.current = false;
           setSaving(false);
         }
       }}
     >
-      <fieldset disabled={busy || saving} className="form-fields" aria-busy={saving}>
+      <fieldset disabled={disabled || busy || saving} className="form-fields" aria-busy={saving}>
         {children}
         <div className="form-actions">
           <button className="btn btn-accent submit-button" type="submit" disabled={!valid || busy || saving}>
@@ -175,7 +186,7 @@ export function SaveForm({
         </p>
       )}
       {error && <p className="field-error" role="alert">{error}</p>}
-      {saved && <p className="success-message" role="status">Your changes were saved successfully.</p>}
+      {saved && <p className="success-message" role="status">{successMessage}</p>}
     </form>
   );
 }

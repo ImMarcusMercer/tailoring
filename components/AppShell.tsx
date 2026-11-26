@@ -1,6 +1,7 @@
 import { getCurrentUser } from "@/lib/current-user";
 import ShopProvider from "./ShopProvider";
-import { Navigation, ShopTopbar } from "./ShopNavigation";
+import { Navigation, ShopTopbar, SidebarAccount } from "./ShopNavigation";
+import { AccountPreferences } from "./AccountSettings";
 
 export default async function AppShell({
   children,
@@ -10,6 +11,7 @@ export default async function AppShell({
   const user = await getCurrentUser();
   return (
     <ShopProvider user={user}>
+      <AccountPreferences>
       <div className="page-shell">
         <aside className="sidebar">
           <div className="brand">
@@ -21,10 +23,7 @@ export default async function AppShell({
           </div>
           <Navigation />
           <div className="sidebar-footer">
-            <div className="role-pill">
-              <b>{user.name}</b>
-              <span>{user.role === "customer" ? "Customer account" : `${user.role[0].toUpperCase()}${user.role.slice(1)} account`}</span>
-            </div>
+            <SidebarAccount />
           </div>
         </aside>
         <main className="main">
@@ -32,6 +31,7 @@ export default async function AppShell({
           <div className="content">{children}</div>
         </main>
       </div>
+      </AccountPreferences>
     </ShopProvider>
   );
 }

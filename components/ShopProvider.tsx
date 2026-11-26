@@ -10,6 +10,7 @@ import {
 } from "react";
 import { createClient } from "@/lib/supabase/client";
 import type { CurrentUser } from "@/lib/current-user";
+import { profileSchema, type ProfileInput } from "@/lib/account";
 import {
   applyCommand,
   commandSchema,
@@ -29,6 +30,7 @@ type Context = {
   busy: boolean;
   execute: (command: Command) => Promise<void>;
   refresh: () => Promise<boolean>;
+  updateProfile: (profile: ProfileInput) => Promise<void>;
 };
 const ShopContext = createContext<Context | null>(null);
 export function useShop() {
@@ -38,13 +40,15 @@ export function useShop() {
 }
 
 export default function ShopProvider({
-  user,
+  user: sessionUser,
   children,
 }: {
   user: CurrentUser;
   children: React.ReactNode;
 }) {
   const [state, setState] = useState<ShopState>(emptyState);
+  const profile = state.profiles.find(profile => profile.id === sessionUser.id);
+  const user = { ...sessionUser, name: profile?.display_name || sessionUser.name, phone: profile?.phone ?? sessionUser.phone };
   const [ready, setReady] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -167,8 +171,36 @@ export default function ShopProvider({
       setBusy(false);
     }
   }
+  async function updateProfile(input: ProfileInput) {
+    const result = profileSchema.safeParse(input);
+    if (!result.success) throw new Error(result.error.issues.map(issue => issue.message).join(" "));
+    if (pending.current) throw new Error("Please wait for the current save to finish.");
+    pending.current = true;
+    setBusy(true);
+    try {
+      const commit = async () => {
+        const raw = user.demo ? localStorage.getItem(storageKey) : null;
+        const base = raw ? JSON.parse(raw) as ShopState : current.current;
+        let saved = result.data;
+        if (!user.demo) {
+          const sb = createClient();
+          if (!sb) throw new Error("The account service is temporarily unavailable.");
+          const { data, error } = await sb.from("profiles").update(result.data).eq("id", user.id).select("display_name, phone").single();
+          if (error) throw error;
+          saved = data;
+        }
+        const next = { ...base, profiles: base.profiles.some(profile => profile.id === user.id)
+          ? base.profiles.map(profile => profile.id === user.id ? { ...profile, ...saved } : profile)
+          : [...base.profiles, { id: user.id, role: user.role, ...saved }] };
+        if (user.demo) localStorage.setItem(storageKey, JSON.stringify(next));
+        publish(next);
+      };
+      if (user.demo && navigator.locks) await navigator.locks.request(storageKey, commit);
+      else await commit();
+    } finally { pending.current = false; setBusy(false); }
+  }
   return (
-    <ShopContext.Provider value={{ state, user, busy, execute, refresh }}>
+    <ShopContext.Provider value={{ state, user, busy, execute, refresh, updateProfile }}>
       {error && (
         <div className="glass card" role="alert">
           <p>{error}</p>

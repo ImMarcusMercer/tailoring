@@ -262,7 +262,7 @@ export type Review = {
   comment: string;
   is_visible: boolean;
 };
-export type Profile = { id: string; display_name: string; role: Role };
+export type Profile = { id: string; display_name: string; role: Role; phone?: string };
 export type Audit = {
   id: string;
   actor_id: string;

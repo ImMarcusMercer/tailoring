@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { passwordIssue } from "@/lib/password";
 import type { CurrentUser } from "@/lib/current-user";
 import { Field, LoadingSpinner, SaveForm, value } from "./ShopUI";
+import { useShop } from "./ShopProvider";
 
 type Factor = { id: string; friendly_name?: string; status: string };
 type Enrollment = { id: string; qr: string; secret: string };
@@ -16,10 +17,12 @@ async function getSecuritySnapshot(): Promise<SecuritySnapshot | null> {
   const sb = createClient();
   if (!sb) return null;
 
-  const [{ data: factorData }, { data: levelData }] = await Promise.all([
+  const [{ data: factorData, error: factorError }, { data: levelData, error: levelError }] = await Promise.all([
     sb.auth.mfa.listFactors(),
     sb.auth.mfa.getAuthenticatorAssuranceLevel(),
   ]);
+  if (factorError) throw factorError;
+  if (levelError) throw levelError;
 
   return {
     factors: (factorData?.totp || []) as Factor[],
@@ -27,34 +30,40 @@ async function getSecuritySnapshot(): Promise<SecuritySnapshot | null> {
   };
 }
 
-export function AccountSecurity({ user }: { user: CurrentUser }) {
+export function AccountSecurity({ user, section = "security" }: { user: CurrentUser; section?: "email" | "security" }) {
   const router = useRouter();
   const [factors, setFactors] = useState<Factor[]>([]);
   const [aal, setAal] = useState(user.aal);
   const [enrollment, setEnrollment] = useState<Enrollment | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [sessionError, setSessionError] = useState("");
+  const [emailMessage, setEmailMessage] = useState("");
+  const [securityReady, setSecurityReady] = useState(false);
 
   async function loadSecurity() {
     const snapshot = await getSecuritySnapshot();
-    if (!snapshot) return;
+    if (!snapshot) throw new Error("The account service is temporarily unavailable.");
     setFactors(snapshot.factors);
     setAal(snapshot.aal);
+    setSecurityReady(true);
   }
 
   useEffect(() => {
+    if (section !== "security") return;
     let active = true;
 
     void getSecuritySnapshot().then((snapshot) => {
       if (!active || !snapshot) return;
       setFactors(snapshot.factors);
       setAal(snapshot.aal);
-    });
+      setSecurityReady(true);
+    }).catch(() => { if (active) setMessage("Unable to load authenticator details. Refresh this page to try again."); });
 
     return () => {
       active = false;
     };
-  }, []);
+  }, [section]);
 
   async function beginEnrollment() {
     setBusy(true); setMessage("");
@@ -69,46 +78,38 @@ export function AccountSecurity({ user }: { user: CurrentUser }) {
   }
 
   async function verifyFactor(code: string, factorId: string) {
-    const sb = createClient();
-    if (!sb) throw new Error("Account security is temporarily unavailable. Please try again shortly.");
-    const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code: code.replace(/\s/g, "") });
-    if (error) throw error;
+    setBusy(true);
+    try {
+      const sb = createClient();
+      if (!sb) throw new Error("Account security is temporarily unavailable. Please try again shortly.");
+      const { error } = await sb.auth.mfa.challengeAndVerify({ factorId, code: code.replace(/\s/g, "") });
+      if (error) throw error;
+    } finally { setBusy(false); }
   }
 
   return (
     <>
-      <section className="glass card editor">
-        <h2>Account profile</h2>
-        <SaveForm button="Save profile" onSave={async (f) => {
-          const sb = createClient(); if (!sb) throw new Error("Account security is temporarily unavailable. Please try again shortly.");
-          const display_name = value(f, "display_name");
-          const phone = value(f, "phone");
-          if (display_name.length < 2) throw new Error("Enter at least 2 characters for your name.");
-          const { error } = await sb.from("profiles").update({ display_name, phone }).eq("id", user.id);
-          if (error) throw error;
-          router.refresh();
-        }}>
-          <div className="form-grid">
-            <Field label="Display name" name="display_name" value={user.name} />
-            <Field label="Phone" name="phone" value={user.phone} required={false} autoComplete="tel" />
-          </div>
-        </SaveForm>
-        <SaveForm button="Request email change" onSave={async (f) => {
+      {section === "email" && <section className="glass card editor">
+        <h2>Email address</h2>
+        <SaveForm button="Request email change" successMessage="Email change requested. Check your current and new inboxes for any required confirmation links." onSave={async (f) => {
           const email = value(f, "email").toLowerCase();
+          if (email === user.email.toLowerCase()) throw new Error("Enter a different email address.");
           const sb = createClient(); if (!sb) throw new Error("Account security is temporarily unavailable. Please try again shortly.");
           const { error } = await sb.auth.updateUser({ email }, { emailRedirectTo: `${location.origin}/auth/callback?next=/settings` });
           if (error) throw error;
+          setEmailMessage(`Confirmation requested for ${email}. Your current address remains active until the change is confirmed.`);
         }}>
           <Field label="Account email" name="email" type="email" value={user.email} />
           <p className="muted">For your protection, an email confirmation may be required before the new address becomes active.</p>
         </SaveForm>
-      </section>
+        {emailMessage && <p role="status">{emailMessage}</p>}
+      </section>}
 
-      <section className="glass card editor">
+      {section === "security" && <><section className="glass card editor">
         <h2>Password and sessions</h2>
-        <SaveForm button="Update password" onSave={async (f) => {
-          const password = value(f, "password");
-          const confirmation = value(f, "confirm_password");
+        <SaveForm button="Update password" resetOnSuccess successMessage="Your password has been updated." onSave={async (f) => {
+          const password = String(f.get("password") || "");
+          const confirmation = String(f.get("confirm_password") || "");
           const issue = passwordIssue(password); if (issue) throw new Error(issue);
           if (password !== confirmation) throw new Error("Passwords do not match.");
           const sb = createClient(); if (!sb) throw new Error("Account security is temporarily unavailable. Please try again shortly.");
@@ -120,11 +121,18 @@ export function AccountSecurity({ user }: { user: CurrentUser }) {
           </div>
           <p className="muted">Use 12+ characters with uppercase, lowercase, a number and a symbol.</p>
         </SaveForm>
-        <button className="btn btn-danger" onClick={async () => {
-          const sb = createClient(); if (!sb) return;
-          await sb.auth.signOut({ scope: "global" });
-          router.replace("/auth"); router.refresh();
+        <p className="muted">Sign out on this device and revoke your other sign-in sessions. Existing access tokens may remain valid until they expire.</p>
+        <button className="btn btn-danger" disabled={busy} onClick={async () => {
+          setBusy(true); setSessionError("");
+          try {
+            const sb = createClient(); if (!sb) throw new Error("The account service is temporarily unavailable.");
+            const { error } = await sb.auth.signOut({ scope: "global" });
+            if (error) throw error;
+            router.replace("/auth"); router.refresh();
+          } catch (error) { setSessionError(error instanceof Error ? error.message : "Unable to sign out. Try again."); }
+          finally { setBusy(false); }
         }}>Sign out all sessions</button>
+        {sessionError && <p className="field-error" role="alert">{sessionError}</p>}
       </section>
 
       <section className="glass card editor" id="mfa">
@@ -132,7 +140,13 @@ export function AccountSecurity({ user }: { user: CurrentUser }) {
         <p>{factors.some(f => f.status === "verified") ? "An authenticator is enabled for this account." : "Add an authenticator for an extra layer of account protection."} {aal === "aal2" ? <b>This session is verified.</b> : null}</p>
         {user.role === "owner" || user.role === "admin" ? <p className="muted">Two-factor verification is required before sensitive administrator changes.</p> : null}
 
-        {!factors.some(f => f.status === "verified") && !enrollment && (
+        {!securityReady && <button className="btn btn-ghost" disabled={busy} onClick={async () => {
+          setBusy(true); setMessage("");
+          try { await loadSecurity(); }
+          catch (error) { setMessage(error instanceof Error ? error.message : "Unable to load security details."); }
+          finally { setBusy(false); }
+        }}>Load security details</button>}
+        {securityReady && !factors.some(f => f.status === "verified") && !enrollment && (
           <button className="btn btn-primary" disabled={busy} onClick={() => void beginEnrollment()}>{busy && <LoadingSpinner label="Preparing authenticator" />}<span>{busy ? "Preparing…" : "Enable authenticator"}</span></button>
         )}
 
@@ -157,9 +171,15 @@ export function AccountSecurity({ user }: { user: CurrentUser }) {
             }}>
               <Field label="6-digit code" name="code" />
             </SaveForm>
-            <button className="btn btn-ghost" onClick={async () => {
-              const sb = createClient(); if (sb) await sb.auth.mfa.unenroll({ factorId: enrollment.id });
-              setEnrollment(null); await loadSecurity();
+            <button className="btn btn-ghost" disabled={busy} onClick={async () => {
+              setBusy(true); setMessage("");
+              try {
+                const sb = createClient(); if (!sb) throw new Error("The account service is temporarily unavailable.");
+                const { error } = await sb.auth.mfa.unenroll({ factorId: enrollment.id });
+                if (error) throw error;
+                setEnrollment(null); await loadSecurity();
+              } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to cancel enrollment."); }
+              finally { setBusy(false); }
             }}>Cancel enrollment</button>
           </div>
         )}
@@ -173,27 +193,34 @@ export function AccountSecurity({ user }: { user: CurrentUser }) {
                 await verifyFactor(code, factor.id); await loadSecurity(); router.refresh();
               }}><Field label="6-digit code" name="code" /></SaveForm>
             ) : (
-              <button className="btn btn-danger" onClick={async () => {
+              <button className="btn btn-danger" disabled={busy} onClick={async () => {
                 if (!confirm("Remove this authenticator factor?")) return;
-                const sb = createClient(); if (!sb) return;
-                const { error } = await sb.auth.mfa.unenroll({ factorId: factor.id });
-                if (error) setMessage(error.message); else { setMessage("Authenticator removed."); await loadSecurity(); router.refresh(); }
+                setBusy(true); setMessage("");
+                try {
+                  const sb = createClient(); if (!sb) throw new Error("The account service is temporarily unavailable.");
+                  const { error } = await sb.auth.mfa.unenroll({ factorId: factor.id });
+                  if (error) throw error;
+                  setMessage("Authenticator removed."); await loadSecurity(); router.refresh();
+                } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to remove authenticator."); }
+                finally { setBusy(false); }
               }}>Remove factor</button>
             )}
           </div>
         ))}
         {message && <p role="status">{message}</p>}
-      </section>
+      </section></>}
     </>
   );
 }
 
 export function InviteUser({ onInvited }: { onInvited: () => Promise<boolean> }) {
+  const { user } = useShop();
   return (
     <section className="glass card editor">
       <h2>Invite user</h2>
       <p>Invite a staff member or administrator by email. For security, you may be asked to verify your authenticator first.</p>
-      <SaveForm button="Send invitation" onSave={async (f) => {
+      {user.aal !== "aal2" && <p className="field-error">Verify your authenticator in <a href="#security">Security</a> before sending invitations.</p>}
+      <SaveForm button="Send invitation" disabled={user.aal !== "aal2"} resetOnSuccess successMessage="Invitation sent. The recipient can follow the email link to set up their account." onSave={async (f) => {
         const response = await fetch("/api/admin/users/invite", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -205,11 +232,11 @@ export function InviteUser({ onInvited }: { onInvited: () => Promise<boolean> })
         });
         const body = await response.json() as { error?: string };
         if (!response.ok) throw new Error(body.error || "Invitation failed.");
-        await onInvited();
+        if (!await onInvited()) throw new Error("The invitation was sent, but account records could not be refreshed. Refresh the page to see the new account.");
       }}>
         <div className="form-grid">
-          <Field label="Full name" name="display_name" />
-          <Field label="Email" name="email" type="email" />
+          <Field label="Full name" name="display_name" minLength={2} maxLength={120} />
+          <Field label="Email" name="email" type="email" maxLength={254} />
           <Field label="Role" name="role" value="staff">
             <option value="staff">Staff / tailor</option>
             <option value="admin">Administrator</option>

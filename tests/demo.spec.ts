@@ -11,8 +11,9 @@ test("browser demo opens dashboard and design reference dialog", async ({ page }
   const dialog = page.getByRole("dialog", { name: /Classic Oxford design preview/i });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByText("Ratings & comments")).toBeVisible();
-  await dialog.getByRole("button", { name: /XL available/i }).click();
-  await expect(dialog.getByText(/Selected size: XL/)).toBeVisible();
+  await dialog.getByRole("button", { name: "XL available", exact: true }).click();
+  await expect(dialog.getByRole("button", { name: "XL available", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(dialog.getByRole("link", { name: /Select XL/ })).toBeVisible();
 });
 
 test("browser demo supports customer-to-order navigation", async ({ page }) => {

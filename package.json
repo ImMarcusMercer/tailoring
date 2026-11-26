@@ -9,7 +9,7 @@
     "lint": "eslint app components lib tests proxy.ts playwright.config.ts *.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "playwright test",
-    "test": "node --test tests/security-static.test.mjs",
+    "test": "node --import tsx --test tests/*.test.ts tests/security-static.test.mjs",
     "security:check": "node --test tests/security-static.test.mjs"
   },
   "dependencies": {

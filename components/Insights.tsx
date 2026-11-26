@@ -4,8 +4,7 @@ import Link from "next/link";
 import PageHeader from "./PageHeader";
 import { useShop } from "./ShopProvider";
 import { balance, currency, isAdmin, isStaff, label, paid } from "@/lib/shop";
-import { exportCSV, Field, SaveForm, Table, value } from "./ShopUI";
-import { AccountSecurity, InviteUser } from "./AccountSecurity";
+import { exportCSV, Table } from "./ShopUI";
 
 export function Dashboard() {
   const { state, user } = useShop();
@@ -377,60 +376,4 @@ export function Audit() {
     </>
   );
 }
-export function Settings() {
-  const { state, user, execute, refresh } = useShop();
-  const [message, setMessage] = useState("");
-  return (
-    <>
-      <PageHeader
-        title="Account & settings"
-        subtitle="Update your profile, protect your account, and manage access where permitted."
-      />
-      <section className="glass card account-summary">
-        <div>
-          <h2>{user.name}</h2>
-          <p>{user.email} · {label(user.role)}</p>
-          <span className="badge success">{user.aal === "aal2" ? "Two-factor verified" : "Signed in"}</span>
-        </div>
-        <div className="kpi-row">
-          <button className="btn btn-ghost" onClick={() => void refresh()}>Refresh</button>
-          {isAdmin(user.role) && (
-            <button className="btn btn-primary" onClick={() => {
-              const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
-              const a = document.createElement("a");
-              a.href = url;
-              a.download = "salapang-tailors-backup.json";
-              a.click();
-              URL.revokeObjectURL(url);
-              setMessage("Your records were exported.");
-            }}>Export records</button>
-          )}
-        </div>
-        {message && <p role="status" className="success-message">{message}</p>}
-      </section>
-
-      {!user.demo && <AccountSecurity user={user} />}
-
-      {user.role === "owner" && !user.demo && <InviteUser onInvited={refresh} />}
-
-      {user.role === "owner" && (
-        <section className="glass card editor">
-          <h2>User access</h2>
-          <p>Owners can assign roles to other accounts. Two-factor verification is required before sensitive access changes.</p>
-          {!user.demo && user.aal !== "aal2" && <p className="field-error">Verify your authenticator before changing user roles.</p>}
-          {state.profiles.filter((p) => p.id !== user.id).map((p) => (
-            <SaveForm key={p.id} button="Update role" onSave={async (f) => execute({
-              type: "profile.role", id: p.id, role: value(f, "role") as "customer",
-            })}>
-              <h3>{p.display_name || p.id}</h3>
-              <Field label="Role" name="role" value={p.role}>
-                {["owner", "admin", "staff", "customer"].map((r) => <option key={r} value={r}>{label(r)}</option>)}
-              </Field>
-            </SaveForm>
-          ))}
-          {state.profiles.length < 2 && <p>No other registered accounts.</p>}
-        </section>
-      )}
-    </>
-  );
-}
+export { Settings } from "./Settings";

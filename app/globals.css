@@ -54,6 +54,39 @@ a { color: inherit; text-decoration: none; }
 .role-pill { padding: 12px; border-radius: 16px; background: rgba(255,255,255,.62); border: 1px solid var(--border); box-shadow: var(--shadow-soft); }
 .role-pill b { display: block; font-size: 13px; }
 .role-pill span { color: var(--muted); font-size: 12px; }
+.account-link { display: block; }
+.account-link:hover { border-color: var(--accent); }
+.account-heading { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.account-heading h2 { margin: 0 0 6px; overflow-wrap: anywhere; }
+.account-avatar { display: grid; place-items: center; flex: 0 0 52px; height: 52px; border-radius: 16px; background: var(--accent); color: white; font-weight: 700; font-size: 20px; }
+.account-facts { display: flex; flex-wrap: wrap; gap: 18px 32px; padding-top: 18px; border-top: 1px solid var(--line); }
+.account-facts dt { color: var(--muted); font-size: 12px; }
+.account-facts dd { margin: 4px 0 0; overflow-wrap: anywhere; }
+.settings-layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 18px; align-items: start; margin-top: 20px; }
+.settings-nav { display: grid; gap: 5px; padding: 9px; border-radius: 18px; position: sticky; top: 90px; }
+.settings-nav a { padding: 12px; border-radius: 11px; font-size: 14px; }
+.settings-nav a:hover { background: var(--surface-strong); }
+.settings-nav a[aria-current="page"] { background: var(--accent); color: white; }
+.settings-content { min-width: 0; scroll-margin-top: 100px; }
+.settings-content > .editor { margin-top: 0; margin-bottom: 18px; }
+.settings-user { border-top: 1px solid var(--line); padding: 18px 0; }
+.account-id { overflow-wrap: anywhere; font-size: 12px; }
+html[data-density="compact"] .content .card { padding: 12px; }
+html[data-density="compact"] .table-wrap td, html[data-density="compact"] .table-wrap th { padding: 8px 10px; }
+html[data-density="compact"] .mini-row { padding-top: 8px; padding-bottom: 8px; }
+html[data-contrast="high"] { --muted: #354052; --surface: #fff; --surface-strong: #fff; --border: #687588; --line: #687588; }
+html[data-contrast="high"] .input, html[data-contrast="high"] .select, html[data-contrast="high"] .textarea { border: 1px solid #354052; background: white; }
+html[data-contrast="high"] .btn-ghost { border-color: #354052; background: white; }
+html[data-motion="reduced"] *, html[data-motion="reduced"] *::before, html[data-motion="reduced"] *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media (max-width: 850px) {
+  .settings-layout { grid-template-columns: minmax(0, 1fr); }
+  .settings-nav { position: static; display: flex; flex-wrap: wrap; }
+  .settings-nav a { flex: 1 0 auto; text-align: center; }
+  .topbar-actions .account-shortcut { display: none; }
+}
 
 .main { min-width: 0; }
 .topbar { position: sticky; top: 0; z-index: 15; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 28px 10px; background: rgba(238,242,246,.72); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
@@ -127,7 +160,11 @@ tbody tr:hover { background: rgba(255,255,255,.44); }
 .dialog-top strong { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #5d6672; }
 .reference-layout { display: grid; grid-template-columns: 1.12fr .72fr 1fr; grid-template-rows: 162px 1fr; gap: 10px; min-height: 570px; }
 .model-pane { grid-row: 1 / span 2; border-radius: 22px; overflow: hidden; position: relative; background: rgba(24,29,36,.92); border: 1px solid rgba(255,255,255,.14); }
-.model-overlay { position: absolute; left: 14px; bottom: 14px; z-index: 3; color: white; background: rgba(15,18,23,.56); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(18px); padding: 9px 11px; border-radius: 12px; font-size: 12px; }
+.model-overlay { position: absolute; left: 14px; bottom: 14px; z-index: 3; color: white; background: rgba(15,18,23,.56); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(18px); padding: 9px 11px; border-radius: 12px; font-size: 12px; pointer-events: none; }
+.garment-controls { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; z-index: 4; }
+.garment-controls button { padding: 7px 10px; border-radius: 16px; background: rgba(15,18,23,.85); color: #fff; border: 1px solid rgba(255,255,255,.25); cursor: pointer; font-size: 12px; }
+.garment-controls button:hover, .garment-controls button[aria-pressed="true"] { background: #36595a; }
+.garment-controls button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
 .size-strip { grid-column: 2 / span 2; display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 7px; }
 .size-card { min-width: 0; padding: 10px 6px; border-radius: 16px; border: 1px solid rgba(255,255,255,.9); background: rgba(255,255,255,.56); display: flex; flex-direction: column; justify-content: space-between; min-height: 162px; transition: .18s ease; }
 .size-card:hover { transform: translateY(-2px); background: rgba(255,255,255,.76); }
