@@ -476,7 +476,7 @@ begin
     qty := (command->>'quantity')::numeric;
     if not coalesce(qty between 1 and 100 and qty=trunc(qty),false) then raise exception 'Quantity must be 1 to 100.'; end if;
     if not coalesce(command->>'size' in ('XS','S','M','L','XL','XXL'),false) then raise exception 'Invalid size.'; end if;
-    if qty > 1 and (jsonb_typeof(command->'jersey_details') <> 'array' or jsonb_array_length(command->'jersey_details') <> qty) then
+    if jsonb_typeof(command->'jersey_details') <> 'array' or jsonb_array_length(command->'jersey_details') <> qty then
       raise exception 'Enter details for every jersey.';
     end if;
     if jsonb_typeof(command->'jersey_details') = 'array' and exists(
@@ -952,7 +952,7 @@ begin
     qty := (command->>'quantity')::numeric;
     if not coalesce(qty between 1 and 100 and qty=trunc(qty),false) then raise exception 'Quantity must be 1 to 100.'; end if;
     if not coalesce(command->>'size' in ('XS','S','M','L','XL','XXL'),false) then raise exception 'Invalid size.'; end if;
-    if qty > 1 and (jsonb_typeof(command->'jersey_details') <> 'array' or jsonb_array_length(command->'jersey_details') <> qty) then
+    if jsonb_typeof(command->'jersey_details') <> 'array' or jsonb_array_length(command->'jersey_details') <> qty then
       raise exception 'Enter details for every jersey.';
     end if;
     if jsonb_typeof(command->'jersey_details') = 'array' and exists(

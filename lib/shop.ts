@@ -202,7 +202,7 @@ const commandUnion = z.discriminatedUnion("type", [
   }),
 ]);
 export const commandSchema = commandUnion.superRefine((command, ctx) => {
-  if (command.type === "order.create" && command.quantity > 1 && command.jersey_details?.length !== command.quantity) {
+  if (command.type === "order.create" && command.jersey_details?.length !== command.quantity) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
       path: ["jersey_details"],
@@ -652,7 +652,7 @@ export function applyCommand(
       );
       if (c.jersey_details) {
         assert(
-          c.quantity === 1 || c.jersey_details.length === c.quantity,
+          c.jersey_details.length === c.quantity,
           "Enter details for every jersey.",
         );
         assert(

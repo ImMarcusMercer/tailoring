@@ -173,7 +173,13 @@ export function Checkout({
     user.demo || process.env.NEXT_PUBLIC_ENABLE_DEMO_PAYMENTS === "true";
   const [customer, setCustomer] = useState("");
   const [quantity, setQuantity] = useState(1);
-  const [jerseyDetails, setJerseyDetails] = useState<JerseyDetail[]>([]);
+  const [jerseyDetails, setJerseyDetails] = useState<JerseyDetail[]>(() => [
+    blankJerseyDetail(
+      sizes.includes(selectedSize as (typeof sizes)[number])
+        ? (selectedSize as (typeof sizes)[number])
+        : "M",
+    ),
+  ]);
   const customDraftRaw = useSyncExternalStore<string | null>(
     subscribeCustomDraft,
     () => (designId === "custom" ? sessionStorage.getItem(CUSTOM_DRAFT_KEY) : null),
@@ -200,9 +206,7 @@ export function Checkout({
     const next = Math.max(1, Math.min(100, Number(raw) || 1));
     setQuantity(next);
     setJerseyDetails((current) =>
-      next > 1
-        ? Array.from({ length: next }, (_, index) => current[index] || blankJerseyDetail(size))
-        : [],
+      Array.from({ length: next }, (_, index) => current[index] || blankJerseyDetail(size)),
     );
   }
   function updateJerseyDetail(index: number, patch: Partial<JerseyDetail>) {
@@ -287,7 +291,7 @@ export function Checkout({
                 design_id: design?.id || null,
                 size,
                 quantity,
-                jersey_details: quantity > 1 ? jerseyDetails : undefined,
+                jersey_details: jerseyDetails,
                 measurement_profile_id: nullable(f, "measurement_profile_id"),
                 due_date: value(f, "due_date"),
                 notes: value(f, "notes"),
@@ -339,10 +343,10 @@ export function Checkout({
                   required
                 />
               </label>
-              {quantity > 1 && (
+              {quantity >= 1 && (
                 <div className="bulk-jersey-details">
                   <div>
-                    <h3>Individual jersey details</h3>
+                    <h3>Jersey details</h3>
                     <p className="muted">
                       Enter the size, surname, jersey number, and sex for every jersey in this order.
                     </p>

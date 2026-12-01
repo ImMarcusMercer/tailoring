@@ -72,6 +72,21 @@ test("bulk orders require details for every jersey", () => {
     /every jersey/i,
   );
 });
+test("single-quantity orders retain the jersey details", () => {
+  const order = {
+    ...newOrder(),
+    id: crypto.randomUUID(),
+    quantity: 1,
+    jersey_details: [
+      { size: "M" as const, surname: "Single", jersey_number: "12", sex: "male" as const },
+    ],
+  };
+  const state = applyCommand(seedState(), order, actor);
+  assert.deepEqual(
+    state.order_items.find((item) => item.order_id === order.id)?.jersey_details,
+    order.jersey_details,
+  );
+});
 test("payments cannot overpay or over-refund; workflow requires payment", () => {
   const order = newOrder();
   let s = applyCommand(seedState(), order, actor);
