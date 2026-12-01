@@ -24,3 +24,23 @@ test("browser demo supports customer-to-order navigation", async ({ page }) => {
   await expect(page).toHaveURL(/\/orders\/new\?/);
   await expect(page.getByRole("heading", { name: /checkout|new order/i })).toBeVisible();
 });
+
+test("bulk orders capture individual jersey details", async ({ page }) => {
+  await page.goto("/orders/new?design=des-001&size=M");
+  await page.getByLabel("Customer name", { exact: true }).fill("Bulk Jersey Customer");
+  await page.getByLabel("Contact number", { exact: true }).fill("09123456789");
+  await page.getByLabel("Quantity", { exact: true }).fill("3");
+  await page.getByLabel("Jersey 1 surname", { exact: true }).fill("Santos");
+  await page.getByLabel("Jersey 1 number", { exact: true }).fill("7");
+  await page.getByLabel("Jersey 1 sex", { exact: true }).selectOption("female");
+  await page.getByLabel("Jersey 2 surname", { exact: true }).fill("Reyes");
+  await page.getByLabel("Jersey 2 number", { exact: true }).fill("10");
+  await page.getByLabel("Jersey 2 sex", { exact: true }).selectOption("male");
+  await page.getByLabel("Jersey 3 surname", { exact: true }).fill("Lim");
+  await page.getByLabel("Jersey 3 number", { exact: true }).fill("99");
+  await page.getByRole("button", { name: "Place order", exact: true }).click();
+  await expect(page).toHaveURL(/\/orders\/[a-f0-9-]{36}$/);
+  await expect(page.getByText("Santos", { exact: true })).toBeVisible();
+  await expect(page.getByText("Reyes", { exact: true })).toBeVisible();
+  await expect(page.getByText("Lim", { exact: true })).toBeVisible();
+});

@@ -4,6 +4,9 @@
 
 begin;
 
+alter table public.order_items
+  add column if not exists jersey_details jsonb;
+
 alter table public.app_settings
   add column if not exists customer_custom_designs_enabled boolean not null default false;
 

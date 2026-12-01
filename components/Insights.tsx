@@ -65,7 +65,7 @@ export function Dashboard() {
                 <Link className="mini-row" href={`/orders/${o.id}`} key={o.id}>
                   <div>
                     <b>{o.order_number}</b>
-                    <p>Due {o.due_date} · {currency(o.total - paid(state, o.id))} balance</p>
+                    <p>Ready / pickup {o.due_date} · {currency(o.total - paid(state, o.id))} balance</p>
                   </div>
                   <span className="badge">{label(o.status)}</span>
                 </Link>
@@ -132,7 +132,7 @@ export function Dashboard() {
               <Link className="mini-row" href={`/orders/${o.id}`} key={o.id}>
                 <div>
                   <b>{o.order_number}</b>
-                  <p>{state.customers.find((c) => c.id === o.customer_id)?.full_name} · Due {o.due_date}</p>
+                  <p>{state.customers.find((c) => c.id === o.customer_id)?.full_name} · Ready / pickup {o.due_date}</p>
                 </div>
                 <span className="badge">{label(o.status)}</span>
               </Link>

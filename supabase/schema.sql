@@ -128,6 +128,7 @@ create table if not exists public.order_items (
   quantity int not null default 1 check (quantity > 0),
   unit_price numeric(12,2) not null default 0,
   custom_design jsonb,
+  jersey_details jsonb,
   instructions text
 );
 

@@ -22,6 +22,10 @@ const newOrder = (): Extract<Command, { type: "order.create" }> => ({
   design_id: "des-002",
   size: "XL",
   quantity: 2,
+  jersey_details: [
+    { size: "L", surname: "Dela Cruz", jersey_number: "8", sex: "unisex" },
+    { size: "XL", surname: "Dela Cruz", jersey_number: "9", sex: "unisex" },
+  ],
   measurement_profile_id: null,
   due_date: "2099-12-31",
   notes: "Test",
@@ -44,6 +48,29 @@ test("order creation links customer/items/history and is idempotent", () => {
     1,
   );
   assert.equal(applyCommand(s, c, actor).orders.length, s.orders.length);
+});
+test("bulk orders retain each jersey's size, surname, number and sex", () => {
+  const order = {
+    ...newOrder(),
+    id: crypto.randomUUID(),
+    quantity: 3,
+    jersey_details: [
+      { size: "S" as const, surname: "Santos", jersey_number: "7", sex: "female" as const },
+      { size: "M" as const, surname: "Reyes", jersey_number: "10", sex: "male" as const },
+      { size: "L" as const, surname: "Lim", jersey_number: "99", sex: "unisex" as const },
+    ],
+  };
+  const state = applyCommand(seedState(), order, actor);
+  const item = state.order_items.find((entry) => entry.order_id === order.id)!;
+  assert.deepEqual(item.jersey_details, order.jersey_details);
+  assert.equal(item.quantity, 3);
+  assert.equal(state.orders.find((entry) => entry.id === order.id)?.total, 4170);
+});
+test("bulk orders require details for every jersey", () => {
+  assert.throws(
+    () => applyCommand(seedState(), { ...newOrder(), quantity: 2, jersey_details: [] }, actor),
+    /every jersey/i,
+  );
 });
 test("payments cannot overpay or over-refund; workflow requires payment", () => {
   const order = newOrder();

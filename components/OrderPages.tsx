@@ -22,13 +22,25 @@ import {
   paid,
   sizes,
   statuses,
+  jerseySexes,
   type CustomDesign,
+  type JerseyDetail,
   type ShopOrder,
 } from "@/lib/shop";
 
 
 const CUSTOM_DRAFT_KEY = "salapang-custom-draft";
 const SERVER_DRAFT_SENTINEL = "__server_draft_pending__";
+
+function blankJerseyDetail(size: JerseyDetail["size"]): JerseyDetail {
+  return { size, surname: "", jersey_number: "", sex: "unisex" };
+}
+
+function formatOrderDate(value: string) {
+  return new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(
+    new Date(`${value}T00:00:00`),
+  );
+}
 
 function subscribeCustomDraft(onStoreChange: () => void) {
   if (typeof window === "undefined") return () => {};
@@ -87,7 +99,7 @@ export function Orders() {
           className="btn btn-ghost"
           onClick={() =>
             exportCSV("orders.csv", [
-              ["Order", "Customer", "Status", "Total", "Paid", "Due"],
+              ["Order", "Customer", "Status", "Total", "Paid", "Ready / pickup"],
               ...rows.map((o) => [
                 o.order_number,
                 state.customers.find((c) => c.id === o.customer_id)
@@ -95,7 +107,7 @@ export function Orders() {
                 o.status,
                 o.total,
                 paid(state, o.id),
-                o.due_date,
+                formatOrderDate(o.due_date),
               ]),
             ])
           }
@@ -110,7 +122,7 @@ export function Orders() {
           "Design",
           "Total / balance",
           "Status",
-          "Due",
+          "Ready / pickup",
         ]}
         empty={!rows.length}
       >
@@ -140,7 +152,7 @@ export function Orders() {
             <td>
               <span className="badge">{label(o.status)}</span>
             </td>
-            <td>{o.due_date}</td>
+            <td>{formatOrderDate(o.due_date)}</td>
           </tr>
         ))}
       </Table>
@@ -161,6 +173,7 @@ export function Checkout({
     user.demo || process.env.NEXT_PUBLIC_ENABLE_DEMO_PAYMENTS === "true";
   const [customer, setCustomer] = useState("");
   const [quantity, setQuantity] = useState(1);
+  const [jerseyDetails, setJerseyDetails] = useState<JerseyDetail[]>([]);
   const customDraftRaw = useSyncExternalStore<string | null>(
     subscribeCustomDraft,
     () => (designId === "custom" ? sessionStorage.getItem(CUSTOM_DRAFT_KEY) : null),
@@ -183,6 +196,22 @@ export function Checkout({
   const size = sizes.includes(selectedSize as (typeof sizes)[number])
     ? (selectedSize as (typeof sizes)[number])
     : "M";
+  function changeQuantity(raw: string) {
+    const next = Math.max(1, Math.min(100, Number(raw) || 1));
+    setQuantity(next);
+    setJerseyDetails((current) =>
+      next > 1
+        ? Array.from({ length: next }, (_, index) => current[index] || blankJerseyDetail(size))
+        : [],
+    );
+  }
+  function updateJerseyDetail(index: number, patch: Partial<JerseyDetail>) {
+    setJerseyDetails((current) =>
+      current.map((detail, detailIndex) =>
+        detailIndex === index ? { ...detail, ...patch } : detail,
+      ),
+    );
+  }
   if (designId === "custom" && !draftLoaded)
     return (
       <>
@@ -218,8 +247,8 @@ export function Checkout({
             : "Place your order. Staff will record payments after verifying receipt."
         }
       />
-      <div className="grid-2">
-        <section className="glass card">
+      <div className="checkout-layout">
+        <section className="glass card checkout-summary">
           <h2>Order summary</h2>
           <p>
             <b>{name}</b> · Size {size}
@@ -228,6 +257,9 @@ export function Checkout({
             {currency(price)} × {quantity}
           </p>
           <h3>{currency(price * quantity)}</h3>
+          <p>
+            <b>Expected ready / pickup date:</b> {formatOrderDate(defaultDue)}
+          </p>
           {custom && designId === "custom" && (
             <>
               <p>
@@ -242,7 +274,7 @@ export function Checkout({
               : "This order is saved to your account."}
           </p>
         </section>
-        <section className="glass card">
+        <section className="glass card checkout-form-card">
           <SaveForm
             button="Place order"
             onSave={async (f) => {
@@ -255,6 +287,7 @@ export function Checkout({
                 design_id: design?.id || null,
                 size,
                 quantity,
+                jersey_details: quantity > 1 ? jerseyDetails : undefined,
                 measurement_profile_id: nullable(f, "measurement_profile_id"),
                 due_date: value(f, "due_date"),
                 notes: value(f, "notes"),
@@ -302,12 +335,78 @@ export function Checkout({
                   min={1}
                   max={100}
                   value={quantity}
-                  onChange={(e) => setQuantity(Number(e.target.value))}
+                  onChange={(e) => changeQuantity(e.target.value)}
                   required
                 />
               </label>
+              {quantity > 1 && (
+                <div className="bulk-jersey-details">
+                  <div>
+                    <h3>Individual jersey details</h3>
+                    <p className="muted">
+                      Enter the size, surname, jersey number, and sex for every jersey in this order.
+                    </p>
+                  </div>
+                  <div className="bulk-jersey-list">
+                    {jerseyDetails.map((detail, index) => (
+                      <div className="bulk-jersey-row" key={index}>
+                        <strong>Jersey {index + 1}</strong>
+                        <label className="input-group">
+                          <span>Size</span>
+                          <select
+                            className="select"
+                            aria-label={`Jersey ${index + 1} size`}
+                            value={detail.size}
+                            onChange={(e) => updateJerseyDetail(index, { size: e.target.value as JerseyDetail["size"] })}
+                            required
+                          >
+                            {sizes.map((option) => <option key={option} value={option}>{option}</option>)}
+                          </select>
+                        </label>
+                        <label className="input-group">
+                          <span>Surname</span>
+                          <input
+                            className="input"
+                            aria-label={`Jersey ${index + 1} surname`}
+                            value={detail.surname}
+                            maxLength={40}
+                            onChange={(e) => updateJerseyDetail(index, { surname: e.target.value })}
+                            required
+                          />
+                        </label>
+                        <label className="input-group">
+                          <span>Jersey number</span>
+                          <input
+                            className="input"
+                            aria-label={`Jersey ${index + 1} number`}
+                            type="text"
+                            inputMode="numeric"
+                            pattern="[0-9]{1,2}"
+                            maxLength={2}
+                            value={detail.jersey_number}
+                            onChange={(e) => updateJerseyDetail(index, { jersey_number: e.target.value.replace(/[^0-9]/g, "") })}
+                            required
+                          />
+                        </label>
+                        <label className="input-group">
+                          <span>Sex</span>
+                          <select
+                            className="select"
+                            aria-label={`Jersey ${index + 1} sex`}
+                            value={detail.sex}
+                            onChange={(e) => updateJerseyDetail(index, { sex: e.target.value as JerseyDetail["sex"] })}
+                            required
+                          >
+                            {jerseySexes.map((option) => <option key={option} value={option}>{option[0].toUpperCase() + option.slice(1)}</option>)}
+                          </select>
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
               <Field
-                label="Requested due date"
+                label="Expected ready / pickup date"
                 name="due_date"
                 type="date"
                 value={defaultDue}
@@ -383,6 +482,17 @@ export function OrderDetails({ id }: { id: string }) {
   const history = state.order_status_history
     .filter((h) => h.order_id === o.id)
     .sort((a, b) => a.created_at.localeCompare(b.created_at));
+  const orderItems = state.order_items.filter((i) => i.order_id === o.id);
+  const individualItems = orderItems.flatMap((item) =>
+    Array.from({ length: Math.max(1, item.quantity) }, (_, index) => ({
+      size: item.jersey_details?.[index]?.size || item.selected_size,
+      surname: item.jersey_details?.[index]?.surname || "Not recorded",
+      jersey_number: item.jersey_details?.[index]?.jersey_number || "Not recorded",
+      sex: item.jersey_details?.[index]?.sex || "Not recorded",
+      itemId: item.id,
+      itemNumber: index + 1,
+    })),
+  );
   return (
     <>
       <PageHeader
@@ -431,20 +541,38 @@ export function OrderDetails({ id }: { id: string }) {
               <b>{currency(o.total - totalPaid)}</b>
             </div>
             <div className="mini-row">
-              <span>Requested due date</span>
-              <b>{o.due_date}</b>
+              <span>Ready to receive or collect</span>
+              <b>{formatOrderDate(o.due_date)}</b>
             </div>
             <div className="mini-row">
               <span>Preferred payment</span>
               <b>{o.preferred_payment_method ? label(o.preferred_payment_method) : "—"}</b>
             </div>
           </div>
+          <p className="muted">
+            You can receive or collect this order on or after the ready date above. Staff will update the order status if the date changes.
+          </p>
           <p>{o.notes}</p>
         </section>
       </div>
-      {state.order_items
-        .filter((i) => i.order_id === o.id)
-        .map((i) => (
+      {orderItems.length > 0 && (
+        <section className="glass card editor individual-items-card">
+          <h2>Individual item details</h2>
+          <p className="muted">Each item in this order is listed below for production and fitting.</p>
+          <Table headings={["#", "Surname", "Size", "Jersey number", "Sex"]} empty={false}>
+            {individualItems.map((item) => (
+              <tr key={`${item.itemId}-jersey-${item.itemNumber}`}>
+                <td>{item.itemNumber}</td>
+                <td>{item.surname}</td>
+                <td>{item.size}</td>
+                <td>{item.jersey_number}</td>
+                <td>{item.sex[0].toUpperCase() + item.sex.slice(1)}</td>
+              </tr>
+            ))}
+          </Table>
+        </section>
+      )}
+      {orderItems.map((i) => (
           <section className="glass card editor" key={i.id}>
             <h2>
               {i.garment_type} · {i.selected_size} × {i.quantity}
@@ -492,7 +620,7 @@ export function OrderDetails({ id }: { id: string }) {
           <h2>Update production</h2>
           <SaveForm button="Save order details" onSave={async f => execute({ type: "order.update", id: o.id, due_date: value(f,"due_date"), notes: value(f,"notes"), assigned_to: nullable(f,"assigned_to") })}>
             <div className="form-grid">
-              <Field label="Due date" name="due_date" type="date" value={o.due_date}/>
+              <Field label="Ready / pickup date" name="due_date" type="date" value={o.due_date}/>
               <Field label="Assigned tailor" name="assigned_to" value={o.assigned_to || ""} required={false}><option value="">Unassigned</option>{state.profiles.filter(p => isStaff(p.role)).map(p => <option key={p.id} value={p.id}>{p.display_name}</option>)}</Field>
               <Field label="Production notes" name="notes" type="textarea" value={o.notes} required={false}/>
             </div>

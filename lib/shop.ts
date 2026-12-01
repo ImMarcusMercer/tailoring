@@ -21,6 +21,7 @@ export const statuses = [
   "cancelled",
 ] as const;
 export const sizes = ["XS", "S", "M", "L", "XL", "XXL"] as const;
+export const jerseySexes = ["male", "female", "unisex"] as const;
 const id = z.string().min(1);
 const text = z.string().trim().min(2).max(200);
 const notes = z.string().trim().max(2000).default("");
@@ -107,7 +108,13 @@ export const customSchema = z.object({
   notes,
   category: text,
 });
-export const commandSchema = z.discriminatedUnion("type", [
+export const jerseyDetailSchema = z.object({
+  size: z.enum(sizes),
+  surname: z.string().trim().min(1).max(40),
+  jersey_number: z.string().trim().regex(/^\d{1,2}$/, "Use a jersey number from 0 to 99."),
+  sex: z.enum(jerseySexes),
+});
+const commandUnion = z.discriminatedUnion("type", [
   z.object({ type: z.literal("customer.save"), data: customerSchema }),
   z.object({ type: z.literal("measurement.save"), data: measurementSchema }),
   z.object({ type: z.literal("supplier.save"), data: supplierSchema }),
@@ -133,6 +140,7 @@ export const commandSchema = z.discriminatedUnion("type", [
     design_id: z.string().nullable(),
     size: z.enum(sizes),
     quantity: z.coerce.number().int().min(1).max(100),
+    jersey_details: z.array(jerseyDetailSchema).max(100).optional(),
     measurement_profile_id: z.string().nullable(),
     due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     notes,
@@ -193,6 +201,15 @@ export const commandSchema = z.discriminatedUnion("type", [
     role: z.enum(["owner", "admin", "staff", "customer"]),
   }),
 ]);
+export const commandSchema = commandUnion.superRefine((command, ctx) => {
+  if (command.type === "order.create" && command.quantity > 1 && command.jersey_details?.length !== command.quantity) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ["jersey_details"],
+      message: "Enter size, surname, jersey number, and sex for every jersey.",
+    });
+  }
+});
 export type Command = z.infer<typeof commandSchema>;
 export type Customer = z.infer<typeof customerSchema>;
 export type Measurement = z.infer<typeof measurementSchema>;
@@ -201,6 +218,7 @@ export type InventoryItem = z.infer<typeof inventorySchema>;
 export type ShopDesign = z.infer<typeof designSchema>;
 export type Fitting = z.infer<typeof fittingSchema>;
 export type CustomDesign = z.infer<typeof customSchema>;
+export type JerseyDetail = z.infer<typeof jerseyDetailSchema>;
 export type ShopOrder = {
   assigned_to?: string | null;
   preferred_payment_method?: string | null;
@@ -224,6 +242,7 @@ export type OrderItem = {
   quantity: number;
   unit_price: number;
   custom_design: CustomDesign | null;
+  jersey_details: JerseyDetail[] | null;
   instructions: string;
 };
 export type Payment = {
@@ -427,6 +446,7 @@ export function seedState(): ShopState {
     quantity: 1,
     unit_price: o.amount,
     custom_design: null,
+    jersey_details: null,
     instructions: "",
   }));
   s.order_status_history = s.orders.map((o) => ({
@@ -630,6 +650,20 @@ export function applyCommand(
         !design || design.available_sizes.includes(c.size),
         "Size unavailable.",
       );
+      if (c.jersey_details) {
+        assert(
+          c.quantity === 1 || c.jersey_details.length === c.quantity,
+          "Enter details for every jersey.",
+        );
+        assert(
+          c.jersey_details.every((jersey) =>
+            (!design || design.available_sizes.includes(jersey.size)) &&
+            jersey.surname.trim().length > 0 &&
+            /^\d{1,2}$/.test(jersey.jersey_number),
+          ),
+          "Each jersey must have a valid size, surname, and jersey number.",
+        );
+      }
       let customer = c.customer_id
         ? s.customers.find((x) => x.id === c.customer_id)
         : s.customers.find((x) => !staff && x.auth_user_id === actor.id);
@@ -685,6 +719,7 @@ export function applyCommand(
         unit_price: price,
         measurement_profile_id: c.measurement_profile_id,
         custom_design: c.custom,
+        jersey_details: c.jersey_details || null,
         instructions: c.notes,
       });
       s.order_status_history.push({

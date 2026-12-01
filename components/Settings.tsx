@@ -76,7 +76,13 @@ export function Settings() {
           {!user.demo && <AccountSecurity user={user} section="email" />}
           <section className="glass card editor"><h2>Your profile data</h2><p className="muted">Download a copy of your account name, email, phone number, and role.</p><button className="btn btn-ghost" onClick={downloadProfile}>Download my profile</button></section>
         </>}
-        {active === "security" && (user.demo ? <section className="glass card editor"><h2>Account security</h2><p>Email changes, password updates, authenticator setup, and session sign-out are available when signed in with a connected Supabase account.</p><p className="muted">This demo does not change real account credentials.</p></section> : <AccountSecurity user={user} />)}
+        {active === "security" && <>
+          {!user.demo && isAdmin(user.role) && user.aal !== "aal2" && <section className="glass card security-notice" role="alert">
+            <b>Authenticator verification is required before sensitive administrator actions.</b>
+            <p className="muted">Enable and verify a TOTP authenticator below, then return to Design management to create or edit designs.</p>
+          </section>}
+          {user.demo ? <section className="glass card editor"><h2>Account security</h2><p>Email changes, password updates, authenticator setup, and session sign-out are available when signed in with a connected Supabase account.</p><p className="muted">This demo does not change real account credentials.</p></section> : <AccountSecurity user={user} />}
+        </>}
         {active === "preferences" && <PreferenceSettings />}
         {active === "access" && user.role === "owner" && <>
           {!user.demo && <InviteUser onInvited={refresh} />}
