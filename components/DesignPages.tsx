@@ -12,7 +12,7 @@ import { currency, isAdmin, sizes, type ShopDesign } from "@/lib/shop";
 import { assetUrl, imageUrl, saveAsset } from "@/lib/assets";
 
 const CUSTOM_DRAFT_KEY = "salapang-custom-draft";
-const garmentCategories = ["Dress Shirt", "Polo", "T-Shirt", "Blazer", "Pants", "Dress"];
+const garmentCategories = ["Dress Shirt", "Polo", "T-Shirt", "Jersey", "Blazer", "Pants", "Dress"];
 
 export function Designs() {
   const { state, user } = useShop();
@@ -57,6 +57,16 @@ export function Designs() {
           </div>
         }
       />
+
+      {isAdmin(user.role) && !user.demo && user.aal !== "aal2" && (
+        <section className="glass card security-notice" role="alert">
+          <div>
+            <b>Two-factor authentication is required for design management.</b>
+            <p className="muted">Creating designs changes the customer catalog and uploads protected artwork. Verify your authenticator before continuing.</p>
+          </div>
+          <Link className="btn btn-primary" href="/settings?security=mfa-required">Open security settings</Link>
+        </section>
+      )}
 
       <input
         className="input filter"

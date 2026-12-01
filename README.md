@@ -13,6 +13,7 @@ Salapang Tailors is a Next.js + Supabase tailoring-shop and inventory management
 - PostgreSQL Row Level Security plus server route guards. Menu visibility is never the only security control.
 - Admin design flow: **Create design → save to database → publish → showcase in Designs**.
 - Front/back design artwork, optional GLB garment files, Three.js/R3F 3D previews, XS–XXL selection, ratings and comments.
+- Bulk jersey ordering for one design with per-jersey size, surname, jersey number and sex details.
 - Customer custom-design submission is retained in the architecture but intentionally disabled in v1.3. Only owner/admin accounts can create custom-design orders.
 - Inventory ledger, suppliers, stock purchases/adjustments/reservations/releases/consumption, low-stock monitoring.
 - Order tracking, production status history, fittings, recorded payments/refunds, reports and audit logs.
@@ -85,6 +86,12 @@ Then run:
 
 ```text
 supabase/verify_v1.3.sql
+```
+
+If the v1.3 database is already installed, also run:
+
+```text
+supabase/migrations/20261129_bulk_jersey_details.sql
 ```
 
 Back up important data before applying database migrations.

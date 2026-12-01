@@ -13,6 +13,20 @@ type Factor = { id: string; friendly_name?: string; status: string };
 type Enrollment = { id: string; qr: string; secret: string };
 type SecuritySnapshot = { factors: Factor[]; aal: "aal1" | "aal2" };
 
+function explainMfaError(error: unknown, fallback: string) {
+  const message = error instanceof Error ? error.message : "";
+  if (/already exists|friendly name/i.test(message)) {
+    return "An authenticator setup already exists. Use the pending setup below, or cancel it before starting a new setup.";
+  }
+  if (/invalid.*(code|factor)|code.*invalid|verification code/i.test(message)) {
+    return "That authenticator code is invalid or expired. Enter the current 6-digit code and try again.";
+  }
+  if (/not found|factor/i.test(message) && /mfa|factor/i.test(message)) {
+    return "The authenticator session is out of date. Refresh Security settings and try again.";
+  }
+  return message || fallback;
+}
+
 async function getSecuritySnapshot(): Promise<SecuritySnapshot | null> {
   const sb = createClient();
   if (!sb) return null;
@@ -41,12 +55,13 @@ export function AccountSecurity({ user, section = "security" }: { user: CurrentU
   const [emailMessage, setEmailMessage] = useState("");
   const [securityReady, setSecurityReady] = useState(false);
 
-  async function loadSecurity() {
+  async function loadSecurity(): Promise<SecuritySnapshot> {
     const snapshot = await getSecuritySnapshot();
     if (!snapshot) throw new Error("The account service is temporarily unavailable.");
     setFactors(snapshot.factors);
     setAal(snapshot.aal);
     setSecurityReady(true);
+    return snapshot;
   }
 
   useEffect(() => {
@@ -58,7 +73,7 @@ export function AccountSecurity({ user, section = "security" }: { user: CurrentU
       setFactors(snapshot.factors);
       setAal(snapshot.aal);
       setSecurityReady(true);
-    }).catch(() => { if (active) setMessage("Unable to load authenticator details. Refresh this page to try again."); });
+    }).catch((error) => { if (active) setMessage(explainMfaError(error, "Unable to load authenticator details. Refresh this page to try again.")); });
 
     return () => {
       active = false;
@@ -68,12 +83,23 @@ export function AccountSecurity({ user, section = "security" }: { user: CurrentU
   async function beginEnrollment() {
     setBusy(true); setMessage("");
     try {
+      const snapshot = await loadSecurity();
+      const existingPending = snapshot.factors.find((factor) => factor.status !== "verified");
+      if (existingPending) {
+        setMessage("An authenticator setup already exists. The pending setup controls are now available below.");
+        return;
+      }
       const sb = createClient();
       if (!sb) throw new Error("Account security is temporarily unavailable. Please try again shortly.");
       const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Salapang Tailors" });
       if (error) throw error;
       setEnrollment({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
-    } catch (e) { setMessage(e instanceof Error ? e.message : "Unable to start MFA enrollment."); }
+    } catch (error) {
+      if (error instanceof Error && /already exists|friendly name/i.test(error.message)) {
+        try { await loadSecurity(); } catch { /* Keep the actionable duplicate-factor message below. */ }
+      }
+      setMessage(explainMfaError(error, "Unable to start MFA enrollment."));
+    }
     finally { setBusy(false); }
   }
 
@@ -86,6 +112,8 @@ export function AccountSecurity({ user, section = "security" }: { user: CurrentU
       if (error) throw error;
     } finally { setBusy(false); }
   }
+
+  const pendingFactor = factors.find((factor) => factor.status !== "verified");
 
   return (
     <>
@@ -146,7 +174,7 @@ export function AccountSecurity({ user, section = "security" }: { user: CurrentU
           catch (error) { setMessage(error instanceof Error ? error.message : "Unable to load security details."); }
           finally { setBusy(false); }
         }}>Load security details</button>}
-        {securityReady && !factors.some(f => f.status === "verified") && !enrollment && (
+        {securityReady && !factors.some(f => f.status === "verified") && !pendingFactor && !enrollment && (
           <button className="btn btn-primary" disabled={busy} onClick={() => void beginEnrollment()}>{busy && <LoadingSpinner label="Preparing authenticator" />}<span>{busy ? "Preparing…" : "Enable authenticator"}</span></button>
         )}
 
@@ -156,7 +184,7 @@ export function AccountSecurity({ user, section = "security" }: { user: CurrentU
             {/* Supabase returns a data URL/SVG specifically intended for enrollment display. */}
             <Image
               className="mfa-qr"
-              src={enrollment.qr}
+              src={enrollment.qr.trimEnd()}
               alt="Authenticator enrollment QR code"
               width={220}
               height={220}
@@ -178,9 +206,34 @@ export function AccountSecurity({ user, section = "security" }: { user: CurrentU
                 const { error } = await sb.auth.mfa.unenroll({ factorId: enrollment.id });
                 if (error) throw error;
                 setEnrollment(null); await loadSecurity();
-              } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to cancel enrollment."); }
+              } catch (error) { setMessage(explainMfaError(error, "Unable to cancel enrollment.")); }
               finally { setBusy(false); }
             }}>Cancel enrollment</button>
+          </div>
+        )}
+
+        {securityReady && pendingFactor && !enrollment && (
+          <div className="mfa-pending glass card">
+            <b>Authenticator setup is already in progress.</b>
+            <p className="muted">Use the code from the authenticator app you started setting up, or cancel this setup and begin again.</p>
+            <SaveForm button="Verify and enable" onSave={async (f) => {
+              const code = value(f, "pending_code");
+              if (!/^\d{6}$/.test(code)) throw new Error("Enter the 6-digit authenticator code.");
+              await verifyFactor(code, pendingFactor.id);
+              setMessage("Two-factor authentication is enabled."); await loadSecurity(); router.refresh();
+            }}>
+              <Field label="6-digit code" name="pending_code" />
+            </SaveForm>
+            <button className="btn btn-ghost" disabled={busy} onClick={async () => {
+              setBusy(true); setMessage("");
+              try {
+                const sb = createClient(); if (!sb) throw new Error("The account service is temporarily unavailable.");
+                const { error } = await sb.auth.mfa.unenroll({ factorId: pendingFactor.id });
+                if (error) throw error;
+                setMessage("Pending authenticator setup cancelled."); await loadSecurity();
+              } catch (error) { setMessage(explainMfaError(error, "Unable to cancel enrollment.")); }
+              finally { setBusy(false); }
+            }}>Cancel pending setup</button>
           </div>
         )}
 
@@ -201,7 +254,7 @@ export function AccountSecurity({ user, section = "security" }: { user: CurrentU
                   const { error } = await sb.auth.mfa.unenroll({ factorId: factor.id });
                   if (error) throw error;
                   setMessage("Authenticator removed."); await loadSecurity(); router.refresh();
-                } catch (error) { setMessage(error instanceof Error ? error.message : "Unable to remove authenticator."); }
+                } catch (error) { setMessage(explainMfaError(error, "Unable to remove authenticator.")); }
                 finally { setBusy(false); }
               }}>Remove factor</button>
             )}

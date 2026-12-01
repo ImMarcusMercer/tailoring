@@ -128,6 +128,7 @@ create table if not exists public.order_items (
   quantity int not null default 1 check (quantity > 0),
   unit_price numeric(12,2) not null default 0,
   custom_design jsonb,
+  jersey_details jsonb,
   instructions text
 );
 
@@ -475,6 +476,24 @@ begin
     qty := (command->>'quantity')::numeric;
     if not coalesce(qty between 1 and 100 and qty=trunc(qty),false) then raise exception 'Quantity must be 1 to 100.'; end if;
     if not coalesce(command->>'size' in ('XS','S','M','L','XL','XXL'),false) then raise exception 'Invalid size.'; end if;
+    if jsonb_typeof(command->'jersey_details') <> 'array' or jsonb_array_length(command->'jersey_details') <> qty then
+      raise exception 'Enter details for every jersey.';
+    end if;
+    if jsonb_typeof(command->'jersey_details') = 'array' and exists(
+      select 1 from jsonb_array_elements(command->'jersey_details') as detail
+      where length(trim(coalesce(detail->>'surname',''))) not between 1 and 40
+        or coalesce(detail->>'jersey_number','') !~ '^[0-9]{1,2}$'
+        or coalesce(detail->>'sex','') not in ('male','female','unisex')
+        or coalesce(detail->>'size','') not in ('XS','S','M','L','XL','XXL')
+    ) then
+      raise exception 'Every jersey must have a valid size, surname, number, and sex.';
+    end if;
+    if did is not null and jsonb_typeof(command->'jersey_details') = 'array' and exists(
+      select 1 from jsonb_array_elements(command->'jersey_details') as detail
+      where not (detail->>'size' = any(design.available_sizes))
+    ) then
+      raise exception 'One or more jersey sizes are unavailable for this design.';
+    end if;
     if (command->>'due_date')::date < current_date then raise exception 'Requested due date is in the past.'; end if;
     cid := nullif(command->>'customer_id','')::uuid;
     if cid is null and actor_role='customer' then select id into cid from public.customers where auth_user_id=actor; end if;
@@ -492,8 +511,8 @@ begin
     if coalesce((command->>'simulate')::boolean,false) then raise exception 'Payment simulation is available in browser demo mode only.'; end if;
     insert into public.orders(id,order_number,customer_id,subtotal,due_date,notes,created_by)
     values(rid,'ORD-'||to_char(now(),'YYYY')||'-'||upper(left(rid::text,8)),cid,price*qty,(command->>'due_date')::date,command->>'notes',actor);
-    insert into public.order_items(order_id,design_id,garment_type,selected_size,measurement_profile_id,quantity,unit_price,custom_design,instructions)
-    values(rid,did,coalesce(design.name,command->'custom'->>'name'),command->>'size',nullif(command->>'measurement_profile_id','')::uuid,qty::int,price,case when did is null then command->'custom' else null end,command->>'notes');
+    insert into public.order_items(order_id,design_id,garment_type,selected_size,measurement_profile_id,quantity,unit_price,custom_design,jersey_details,instructions)
+    values(rid,did,coalesce(design.name,command->'custom'->>'name'),command->>'size',nullif(command->>'measurement_profile_id','')::uuid,qty::int,price,case when did is null then command->'custom' else null end,command->'jersey_details',command->>'notes');
   when 'order.update' then
     select * into o from public.orders where id=rid;
     if not found then raise exception 'Order not found.'; end if;
@@ -928,11 +947,29 @@ begin
         or position('..' in coalesce(command->'custom'->>'front','')) > 0
         or position('..' in coalesce(command->'custom'->>'back','')) > 0
         then raise exception 'Complete the custom design using artwork uploaded by this account.'; end if;
-      price := 2200;
+       price := 2200;
     end if;
     qty := (command->>'quantity')::numeric;
     if not coalesce(qty between 1 and 100 and qty=trunc(qty),false) then raise exception 'Quantity must be 1 to 100.'; end if;
     if not coalesce(command->>'size' in ('XS','S','M','L','XL','XXL'),false) then raise exception 'Invalid size.'; end if;
+    if jsonb_typeof(command->'jersey_details') <> 'array' or jsonb_array_length(command->'jersey_details') <> qty then
+      raise exception 'Enter details for every jersey.';
+    end if;
+    if jsonb_typeof(command->'jersey_details') = 'array' and exists(
+      select 1 from jsonb_array_elements(command->'jersey_details') as detail
+      where length(trim(coalesce(detail->>'surname',''))) not between 1 and 40
+        or coalesce(detail->>'jersey_number','') !~ '^[0-9]{1,2}$'
+        or coalesce(detail->>'sex','') not in ('male','female','unisex')
+        or coalesce(detail->>'size','') not in ('XS','S','M','L','XL','XXL')
+    ) then
+      raise exception 'Every jersey must have a valid size, surname, number, and sex.';
+    end if;
+    if did is not null and jsonb_typeof(command->'jersey_details') = 'array' and exists(
+      select 1 from jsonb_array_elements(command->'jersey_details') as detail
+      where not (detail->>'size' = any(design.available_sizes))
+    ) then
+      raise exception 'One or more jersey sizes are unavailable for this design.';
+    end if;
     if (command->>'due_date')::date < current_date then raise exception 'Requested due date is in the past.'; end if;
     cid := nullif(command->>'customer_id','')::uuid;
     if cid is null and actor_role='customer' then select id into cid from public.customers where auth_user_id=actor; end if;
@@ -955,8 +992,8 @@ begin
     end if;
     insert into public.orders(id,order_number,customer_id,subtotal,due_date,notes,created_by,preferred_payment_method)
     values(rid,'ORD-'||to_char(now(),'YYYY')||'-'||upper(left(rid::text,8)),cid,price*qty,(command->>'due_date')::date,command->>'notes',actor,method);
-    insert into public.order_items(order_id,design_id,garment_type,selected_size,measurement_profile_id,quantity,unit_price,custom_design,instructions)
-    values(rid,did,coalesce(design.name,command->'custom'->>'name'),command->>'size',nullif(command->>'measurement_profile_id','')::uuid,qty::int,price,case when did is null then command->'custom' else null end,command->>'notes');
+    insert into public.order_items(order_id,design_id,garment_type,selected_size,measurement_profile_id,quantity,unit_price,custom_design,jersey_details,instructions)
+    values(rid,did,coalesce(design.name,command->'custom'->>'name'),command->>'size',nullif(command->>'measurement_profile_id','')::uuid,qty::int,price,case when did is null then command->'custom' else null end,command->'jersey_details',command->>'notes');
     if coalesce((command->>'simulate')::boolean,false) then
       insert into public.payments(order_id,amount,method,reference,status,provider,received_by,request_id,metadata)
       values(rid,price*qty,method,'DEMO-'||upper(left(rid::text,8)),'paid','demo',actor,gen_random_uuid(),jsonb_build_object('simulation',true));
