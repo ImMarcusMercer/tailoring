@@ -12,7 +12,7 @@ import { currency, isAdmin, sizes, type ShopDesign } from "@/lib/shop";
 import { assetUrl, imageUrl, saveAsset } from "@/lib/assets";
 
 const CUSTOM_DRAFT_KEY = "salapang-custom-draft";
-const garmentCategories = ["Dress Shirt", "Polo", "T-Shirt", "Jersey", "Blazer", "Pants", "Dress"];
+export const garmentCategories = ["Dress Shirt", "Polo", "T-Shirt", "Jersey", "Blazer", "Pants", "Dress"];
 
 export function Designs() {
   const { state, user } = useShop();
@@ -45,15 +45,7 @@ export function Designs() {
                   Manage designs
                 </Link>
               </>
-            ) : (
-              <button
-                className="btn btn-ghost"
-                disabled
-                title="Custom design requests are not available to customers yet."
-              >
-                Custom requests unavailable
-              </button>
-            )}
+            ) : <Link className="btn btn-ghost" href="/designs/custom">Request custom design</Link>}
           </div>
         }
       />

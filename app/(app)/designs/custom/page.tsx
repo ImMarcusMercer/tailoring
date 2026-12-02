@@ -1,7 +1,7 @@
-import { redirect } from "next/navigation";
-import { requireAdmin } from "@/lib/authz";
+import { requireSection } from "@/lib/authz";
+import CustomDesignRequests from "@/components/CustomDesignRequests";
 
 export default async function Page() {
-  await requireAdmin({ requireAal2: true });
-  redirect("/designs/admin?custom=1");
+  await requireSection("designs");
+  return <CustomDesignRequests />;
 }

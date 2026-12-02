@@ -2,10 +2,11 @@
 
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, useTexture, useGLTF, Center, Bounds, Html, Line } from "@react-three/drei";
-import { BufferGeometry, Float32BufferAttribute, DoubleSide, SRGBColorSpace, DataTexture, RGBAFormat, RepeatWrapping } from "three";
+import { BufferGeometry, Float32BufferAttribute, DoubleSide, SRGBColorSpace, DataTexture, RGBAFormat, RepeatWrapping, Mesh, Material, Texture } from "three";
 import type { OrbitControls as OrbitControlsInstance } from "three-stdlib";
 import { Component, Suspense, createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { assetUrl } from "@/lib/assets";
+import { garmentTemplatePath } from "@/lib/garment-assets";
 
 const FabricContext = createContext<DataTexture | null>(null);
 const FabricColorContext = createContext("#d6dfdf");
@@ -232,9 +233,37 @@ function Garment({ size, frontImage, backImage, category }: PreviewProps) {
   </group></FabricColorContext.Provider></FabricContext.Provider>;
 }
 
-function Model({ url }: { url: string }) {
+const EMPTY_ARTWORK = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/8fJ7WQAAAABJRU5ErkJggg==";
+
+function Model({ url, frontImage, backImage }: { url: string; frontImage?: string; backImage?: string }) {
   const { scene } = useGLTF(url);
   const model = useMemo(() => scene.clone(true), [scene]);
+  const textures = useTexture([frontImage || EMPTY_ARTWORK, backImage || EMPTY_ARTWORK]);
+  const mappedTextures = useMemo(() => textures.map((texture) => {
+    const copy = texture.clone();
+    copy.colorSpace = SRGBColorSpace;
+    copy.flipY = false;
+    copy.needsUpdate = true;
+    return copy;
+  }), [textures]);
+  useEffect(() => {
+    const [front, back] = mappedTextures;
+    model.traverse((object) => {
+      if (object.type !== "Mesh") return;
+      const texture = object.name === "Print_Back" ? back : object.name === "Print_Front" || object.name === "Print_Left_Leg" ? front : undefined;
+      if (!texture) return;
+      const mesh = object as Mesh;
+      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const material of materials) {
+        if (!material) continue;
+        const textured = material as Material & { map?: Texture | null; color?: { set: (value: string) => void } };
+        textured.map = texture;
+        textured.color?.set("#ffffff");
+        textured.needsUpdate = true;
+      }
+    });
+    return () => { front.dispose(); back.dispose(); };
+  }, [model, mappedTextures]);
   return <primitive object={model} />;
 }
 
@@ -242,7 +271,7 @@ type PreviewProps = { size: string; frontImage?: string; backImage?: string; mod
 const previewCamera = { position: [0, 0.9, 6.5] as [number, number, number], fov: 36 };
 
 export default function Garment3D(props: PreviewProps) {
-  const modelUrl = assetUrl(props.modelPath, "garment-models");
+  const modelUrl = assetUrl(props.modelPath, "garment-models") || garmentTemplatePath(props.category, props.size);
   const [rotating, setRotating] = useState(false);
   const controls = useRef<OrbitControlsInstance>(null);
   function showView(view: View) {
@@ -264,7 +293,7 @@ export default function Garment3D(props: PreviewProps) {
       <directionalLight position={[3, 5, 5]} intensity={2.8} castShadow shadow-mapSize={[1024, 1024]} shadow-normalBias={0.03} />
       <directionalLight position={[-4, 2, -3]} intensity={1.8} color="#b9d5e5" />
       <Suspense fallback={<Html center><span style={{ color: "white", whiteSpace: "nowrap" }}>Loading garment...</span></Html>}>
-        <Bounds fit clip observe margin={1.12}><Center>{modelUrl ? <Model url={modelUrl} /> : <Garment {...props} />}</Center></Bounds>
+        <Bounds fit clip observe margin={1.12}><Center>{modelUrl ? <Model url={modelUrl} frontImage={props.frontImage} backImage={props.backImage} /> : <Garment {...props} />}</Center></Bounds>
       </Suspense>
       <OrbitControls ref={controls} makeDefault enablePan={false} minDistance={2} maxDistance={12} minPolarAngle={0.3} maxPolarAngle={Math.PI - 0.3} autoRotate={rotating} autoRotateSpeed={0.65} />
     </Canvas>

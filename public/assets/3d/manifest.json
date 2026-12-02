@@ -1,0 +1,686 @@
+{
+  "version": "salapang-3d-v1",
+  "units": "meters",
+  "coordinate_system": "Y-up; front is +Z; floor is Y=0",
+  "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL",
+    "XXL"
+  ],
+  "genders": [
+    "male",
+    "female"
+  ],
+  "categories": [
+    "Dress Shirt",
+    "Polo",
+    "T-Shirt",
+    "Jersey",
+    "Blazer",
+    "Pants",
+    "Dress"
+  ],
+  "mannequins": [
+    {
+      "gender": "male",
+      "size": "XS",
+      "path": "/assets/3d/glb/mannequin_male_XS.glb"
+    },
+    {
+      "gender": "male",
+      "size": "S",
+      "path": "/assets/3d/glb/mannequin_male_S.glb"
+    },
+    {
+      "gender": "male",
+      "size": "M",
+      "path": "/assets/3d/glb/mannequin_male_M.glb"
+    },
+    {
+      "gender": "male",
+      "size": "L",
+      "path": "/assets/3d/glb/mannequin_male_L.glb"
+    },
+    {
+      "gender": "male",
+      "size": "XL",
+      "path": "/assets/3d/glb/mannequin_male_XL.glb"
+    },
+    {
+      "gender": "male",
+      "size": "XXL",
+      "path": "/assets/3d/glb/mannequin_male_XXL.glb"
+    },
+    {
+      "gender": "female",
+      "size": "XS",
+      "path": "/assets/3d/glb/mannequin_female_XS.glb"
+    },
+    {
+      "gender": "female",
+      "size": "S",
+      "path": "/assets/3d/glb/mannequin_female_S.glb"
+    },
+    {
+      "gender": "female",
+      "size": "M",
+      "path": "/assets/3d/glb/mannequin_female_M.glb"
+    },
+    {
+      "gender": "female",
+      "size": "L",
+      "path": "/assets/3d/glb/mannequin_female_L.glb"
+    },
+    {
+      "gender": "female",
+      "size": "XL",
+      "path": "/assets/3d/glb/mannequin_female_XL.glb"
+    },
+    {
+      "gender": "female",
+      "size": "XXL",
+      "path": "/assets/3d/glb/mannequin_female_XXL.glb"
+    }
+  ],
+  "garments": [
+    {
+      "category": "Dress Shirt",
+      "gender": "male",
+      "size": "XS",
+      "path": "/assets/3d/glb/garment_dress-shirt_male_XS.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress Shirt",
+      "gender": "male",
+      "size": "S",
+      "path": "/assets/3d/glb/garment_dress-shirt_male_S.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress Shirt",
+      "gender": "male",
+      "size": "M",
+      "path": "/assets/3d/glb/garment_dress-shirt_male_M.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress Shirt",
+      "gender": "male",
+      "size": "L",
+      "path": "/assets/3d/glb/garment_dress-shirt_male_L.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress Shirt",
+      "gender": "male",
+      "size": "XL",
+      "path": "/assets/3d/glb/garment_dress-shirt_male_XL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress Shirt",
+      "gender": "male",
+      "size": "XXL",
+      "path": "/assets/3d/glb/garment_dress-shirt_male_XXL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress Shirt",
+      "gender": "female",
+      "size": "XS",
+      "path": "/assets/3d/glb/garment_dress-shirt_female_XS.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress Shirt",
+      "gender": "female",
+      "size": "S",
+      "path": "/assets/3d/glb/garment_dress-shirt_female_S.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress Shirt",
+      "gender": "female",
+      "size": "M",
+      "path": "/assets/3d/glb/garment_dress-shirt_female_M.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress Shirt",
+      "gender": "female",
+      "size": "L",
+      "path": "/assets/3d/glb/garment_dress-shirt_female_L.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress Shirt",
+      "gender": "female",
+      "size": "XL",
+      "path": "/assets/3d/glb/garment_dress-shirt_female_XL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress Shirt",
+      "gender": "female",
+      "size": "XXL",
+      "path": "/assets/3d/glb/garment_dress-shirt_female_XXL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Polo",
+      "gender": "male",
+      "size": "XS",
+      "path": "/assets/3d/glb/garment_polo_male_XS.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Polo",
+      "gender": "male",
+      "size": "S",
+      "path": "/assets/3d/glb/garment_polo_male_S.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Polo",
+      "gender": "male",
+      "size": "M",
+      "path": "/assets/3d/glb/garment_polo_male_M.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Polo",
+      "gender": "male",
+      "size": "L",
+      "path": "/assets/3d/glb/garment_polo_male_L.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Polo",
+      "gender": "male",
+      "size": "XL",
+      "path": "/assets/3d/glb/garment_polo_male_XL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Polo",
+      "gender": "male",
+      "size": "XXL",
+      "path": "/assets/3d/glb/garment_polo_male_XXL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Polo",
+      "gender": "female",
+      "size": "XS",
+      "path": "/assets/3d/glb/garment_polo_female_XS.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Polo",
+      "gender": "female",
+      "size": "S",
+      "path": "/assets/3d/glb/garment_polo_female_S.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Polo",
+      "gender": "female",
+      "size": "M",
+      "path": "/assets/3d/glb/garment_polo_female_M.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Polo",
+      "gender": "female",
+      "size": "L",
+      "path": "/assets/3d/glb/garment_polo_female_L.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Polo",
+      "gender": "female",
+      "size": "XL",
+      "path": "/assets/3d/glb/garment_polo_female_XL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Polo",
+      "gender": "female",
+      "size": "XXL",
+      "path": "/assets/3d/glb/garment_polo_female_XXL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "T-Shirt",
+      "gender": "male",
+      "size": "XS",
+      "path": "/assets/3d/glb/garment_t-shirt_male_XS.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "T-Shirt",
+      "gender": "male",
+      "size": "S",
+      "path": "/assets/3d/glb/garment_t-shirt_male_S.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "T-Shirt",
+      "gender": "male",
+      "size": "M",
+      "path": "/assets/3d/glb/garment_t-shirt_male_M.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "T-Shirt",
+      "gender": "male",
+      "size": "L",
+      "path": "/assets/3d/glb/garment_t-shirt_male_L.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "T-Shirt",
+      "gender": "male",
+      "size": "XL",
+      "path": "/assets/3d/glb/garment_t-shirt_male_XL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "T-Shirt",
+      "gender": "male",
+      "size": "XXL",
+      "path": "/assets/3d/glb/garment_t-shirt_male_XXL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "T-Shirt",
+      "gender": "female",
+      "size": "XS",
+      "path": "/assets/3d/glb/garment_t-shirt_female_XS.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "T-Shirt",
+      "gender": "female",
+      "size": "S",
+      "path": "/assets/3d/glb/garment_t-shirt_female_S.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "T-Shirt",
+      "gender": "female",
+      "size": "M",
+      "path": "/assets/3d/glb/garment_t-shirt_female_M.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "T-Shirt",
+      "gender": "female",
+      "size": "L",
+      "path": "/assets/3d/glb/garment_t-shirt_female_L.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "T-Shirt",
+      "gender": "female",
+      "size": "XL",
+      "path": "/assets/3d/glb/garment_t-shirt_female_XL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "T-Shirt",
+      "gender": "female",
+      "size": "XXL",
+      "path": "/assets/3d/glb/garment_t-shirt_female_XXL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Jersey",
+      "gender": "male",
+      "size": "XS",
+      "path": "/assets/3d/glb/garment_jersey_male_XS.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Jersey",
+      "gender": "male",
+      "size": "S",
+      "path": "/assets/3d/glb/garment_jersey_male_S.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Jersey",
+      "gender": "male",
+      "size": "M",
+      "path": "/assets/3d/glb/garment_jersey_male_M.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Jersey",
+      "gender": "male",
+      "size": "L",
+      "path": "/assets/3d/glb/garment_jersey_male_L.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Jersey",
+      "gender": "male",
+      "size": "XL",
+      "path": "/assets/3d/glb/garment_jersey_male_XL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Jersey",
+      "gender": "male",
+      "size": "XXL",
+      "path": "/assets/3d/glb/garment_jersey_male_XXL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Jersey",
+      "gender": "female",
+      "size": "XS",
+      "path": "/assets/3d/glb/garment_jersey_female_XS.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Jersey",
+      "gender": "female",
+      "size": "S",
+      "path": "/assets/3d/glb/garment_jersey_female_S.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Jersey",
+      "gender": "female",
+      "size": "M",
+      "path": "/assets/3d/glb/garment_jersey_female_M.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Jersey",
+      "gender": "female",
+      "size": "L",
+      "path": "/assets/3d/glb/garment_jersey_female_L.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Jersey",
+      "gender": "female",
+      "size": "XL",
+      "path": "/assets/3d/glb/garment_jersey_female_XL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Jersey",
+      "gender": "female",
+      "size": "XXL",
+      "path": "/assets/3d/glb/garment_jersey_female_XXL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Blazer",
+      "gender": "male",
+      "size": "XS",
+      "path": "/assets/3d/glb/garment_blazer_male_XS.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Blazer",
+      "gender": "male",
+      "size": "S",
+      "path": "/assets/3d/glb/garment_blazer_male_S.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Blazer",
+      "gender": "male",
+      "size": "M",
+      "path": "/assets/3d/glb/garment_blazer_male_M.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Blazer",
+      "gender": "male",
+      "size": "L",
+      "path": "/assets/3d/glb/garment_blazer_male_L.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Blazer",
+      "gender": "male",
+      "size": "XL",
+      "path": "/assets/3d/glb/garment_blazer_male_XL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Blazer",
+      "gender": "male",
+      "size": "XXL",
+      "path": "/assets/3d/glb/garment_blazer_male_XXL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Blazer",
+      "gender": "female",
+      "size": "XS",
+      "path": "/assets/3d/glb/garment_blazer_female_XS.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Blazer",
+      "gender": "female",
+      "size": "S",
+      "path": "/assets/3d/glb/garment_blazer_female_S.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Blazer",
+      "gender": "female",
+      "size": "M",
+      "path": "/assets/3d/glb/garment_blazer_female_M.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Blazer",
+      "gender": "female",
+      "size": "L",
+      "path": "/assets/3d/glb/garment_blazer_female_L.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Blazer",
+      "gender": "female",
+      "size": "XL",
+      "path": "/assets/3d/glb/garment_blazer_female_XL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Blazer",
+      "gender": "female",
+      "size": "XXL",
+      "path": "/assets/3d/glb/garment_blazer_female_XXL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Pants",
+      "gender": "male",
+      "size": "XS",
+      "path": "/assets/3d/glb/garment_pants_male_XS.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Pants",
+      "gender": "male",
+      "size": "S",
+      "path": "/assets/3d/glb/garment_pants_male_S.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Pants",
+      "gender": "male",
+      "size": "M",
+      "path": "/assets/3d/glb/garment_pants_male_M.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Pants",
+      "gender": "male",
+      "size": "L",
+      "path": "/assets/3d/glb/garment_pants_male_L.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Pants",
+      "gender": "male",
+      "size": "XL",
+      "path": "/assets/3d/glb/garment_pants_male_XL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Pants",
+      "gender": "male",
+      "size": "XXL",
+      "path": "/assets/3d/glb/garment_pants_male_XXL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Pants",
+      "gender": "female",
+      "size": "XS",
+      "path": "/assets/3d/glb/garment_pants_female_XS.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Pants",
+      "gender": "female",
+      "size": "S",
+      "path": "/assets/3d/glb/garment_pants_female_S.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Pants",
+      "gender": "female",
+      "size": "M",
+      "path": "/assets/3d/glb/garment_pants_female_M.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Pants",
+      "gender": "female",
+      "size": "L",
+      "path": "/assets/3d/glb/garment_pants_female_L.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Pants",
+      "gender": "female",
+      "size": "XL",
+      "path": "/assets/3d/glb/garment_pants_female_XL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Pants",
+      "gender": "female",
+      "size": "XXL",
+      "path": "/assets/3d/glb/garment_pants_female_XXL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress",
+      "gender": "male",
+      "size": "XS",
+      "path": "/assets/3d/glb/garment_dress_male_XS.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress",
+      "gender": "male",
+      "size": "S",
+      "path": "/assets/3d/glb/garment_dress_male_S.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress",
+      "gender": "male",
+      "size": "M",
+      "path": "/assets/3d/glb/garment_dress_male_M.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress",
+      "gender": "male",
+      "size": "L",
+      "path": "/assets/3d/glb/garment_dress_male_L.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress",
+      "gender": "male",
+      "size": "XL",
+      "path": "/assets/3d/glb/garment_dress_male_XL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress",
+      "gender": "male",
+      "size": "XXL",
+      "path": "/assets/3d/glb/garment_dress_male_XXL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress",
+      "gender": "female",
+      "size": "XS",
+      "path": "/assets/3d/glb/garment_dress_female_XS.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress",
+      "gender": "female",
+      "size": "S",
+      "path": "/assets/3d/glb/garment_dress_female_S.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress",
+      "gender": "female",
+      "size": "M",
+      "path": "/assets/3d/glb/garment_dress_female_M.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress",
+      "gender": "female",
+      "size": "L",
+      "path": "/assets/3d/glb/garment_dress_female_L.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress",
+      "gender": "female",
+      "size": "XL",
+      "path": "/assets/3d/glb/garment_dress_female_XL.glb",
+      "uv_layout": "salapang-template-v1"
+    },
+    {
+      "category": "Dress",
+      "gender": "female",
+      "size": "XXL",
+      "path": "/assets/3d/glb/garment_dress_female_XXL.glb",
+      "uv_layout": "salapang-template-v1"
+    }
+  ],
+  "uv_panels": [
+    "front",
+    "back",
+    "left_leg"
+  ],
+  "notes": [
+    "Procedural display assets are illustrative and require shop fit validation before manufacturing claims."
+  ]
+}

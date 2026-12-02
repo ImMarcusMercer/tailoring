@@ -66,6 +66,7 @@ export function assetUrl(
 ): string | undefined {
   if (!value) return undefined;
   if (/^(data:|blob:|https:\/\/)/.test(value)) return value;
+  if (value.startsWith("/")) return value;
   if (value.startsWith("asset://")) {
     const rest = value.slice("asset://".length);
     const slash = rest.indexOf("/");

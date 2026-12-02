@@ -160,6 +160,7 @@ tbody tr:hover { background: rgba(255,255,255,.44); }
 .assistant-suggestions { display: flex; flex-wrap: wrap; gap: 6px; }
 .assistant-suggestions .btn { min-height: 34px; padding: 0 10px; font-size: 12px; }
 .assistant-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+.custom-generated-preview { display: block; width: min(720px, 100%); height: auto; border-radius: var(--radius-lg); border: 1px solid var(--line); }
 
 .section-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin: 24px 0 12px; }
 .section-row h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; }

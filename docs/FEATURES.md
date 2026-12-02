@@ -15,7 +15,7 @@ Run `npm test` for account validation, domain behavior, database tests, and stat
 
 Customers can browse published designs, inspect the 3D preview, select XS–XXL sizes, read/post design ratings and comments, place an order, track their own order workflow, view their own measurements/fittings/payments, and edit their account profile and security settings.
 
-Customer custom-design submission is intentionally disabled in v1.3.
+Customers and staff can submit private custom-design requests at `/designs/custom`. Staff can generate a private image draft with Cloudflare Workers AI; approval, model upload, and final publishing remain gated workflow stages.
 
 ## Shop operations
 
@@ -33,7 +33,7 @@ Owner/admin flow:
 6. Save to Supabase.
 7. Published designs appear in the customer Designs catalog.
 
-One-off custom designs open in a Liquid Glass dialog and are restricted to owner/admin accounts.
+One-off custom orders remain restricted to owner/admin accounts. Custom-design requests are separate from orders and do not become customer-visible designs until the approval workflow is completed.
 
 ## Interface
 

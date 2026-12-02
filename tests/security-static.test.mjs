@@ -64,9 +64,10 @@ test("role map keeps customers out of management and design-admin sections", () 
   assert.doesNotMatch(audit, /"customer"|"staff"/);
 
   const adminPage = read("app/(app)/designs/admin/page.tsx");
-  const legacyCustomPage = read("app/(app)/designs/custom/page.tsx");
+  const customRequestPage = read("app/(app)/designs/custom/page.tsx");
   assert.match(adminPage, /requireAdmin\(\{ requireAal2: true \}\)/);
-  assert.match(legacyCustomPage, /requireAdmin\(\{ requireAal2: true \}\)/);
+  assert.match(customRequestPage, /requireSection\("designs"\)/);
+  assert.match(read("components/CustomDesignRequests.tsx"), /Submit request/);
 });
 
 test("customer navigation contains only customer-facing sections", () => {

@@ -13,7 +13,7 @@ A new public signup is always a customer. Profile self-update privileges are lim
 
 ## Custom designs in v1.3
 
-Customer custom-design creation is disabled by default through `public.app_settings.customer_custom_designs_enabled=false`. A database trigger rejects unauthorized custom-design order items, and Storage upload rules block customer `custom-artwork` inserts while the flag is disabled. Owner/admin custom uploads require an AAL2 authenticator session.
+Customer custom-order creation is disabled by default through `public.app_settings.customer_custom_designs_enabled=false`. Customers and staff may submit private request metadata, but requests do not create orders or published designs. A database trigger rejects unauthorized custom-design order items, generated drafts are kept behind authenticated request access, and final artwork/model publishing remains an admin-controlled action. Owner/admin custom uploads require an AAL2 authenticator session.
 
 ## Storage
 

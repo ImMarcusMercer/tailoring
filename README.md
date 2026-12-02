@@ -14,7 +14,7 @@ Salapang Tailors is a Next.js + Supabase tailoring-shop and inventory management
 - Admin design flow: **Create design → save to database → publish → showcase in Designs**.
 - Front/back design artwork, optional GLB garment files, Three.js/R3F 3D previews, XS–XXL selection, ratings and comments.
 - Bulk jersey ordering for one design with per-jersey size, surname, jersey number and sex details.
-- Customer custom-design submission is retained in the architecture but intentionally disabled in v1.3. Only owner/admin accounts can create custom-design orders.
+- Customer and staff custom-design requests are accepted for the semi-automatic review workflow. Only approved catalog designs and protected owner/admin custom-design orders can proceed to checkout.
 - Inventory ledger, suppliers, stock purchases/adjustments/reservations/releases/consumption, low-stock monitoring.
 - Order tracking, production status history, fittings, recorded payments/refunds, reports and audit logs.
 - Inline form validation, dynamic buttons, animated saving states and Liquid Glass-style modal/dialog surfaces.
@@ -68,6 +68,10 @@ Use the current Supabase **publishable key** when available. The legacy anon key
 Never prefix a Supabase secret/service-role credential with `NEXT_PUBLIC_` and never commit a real secret to source control.
 
 The optional AI help assistant uses a server-only Google Gemini API key. It receives a fixed Salapang Tailors help policy plus an allowlisted read-only context: published product names, categories, prices and sizes, and the signed-in customer's own order summaries. It cannot access other customers' records or change shop data. Create a key in Google AI Studio, set `GEMINI_API_KEY` in local/Vercel server environment variables, and redeploy or restart the app. The key must never be exposed as `NEXT_PUBLIC_GEMINI_API_KEY`.
+
+### Cloudflare Workers AI design drafts
+
+The semi-automatic custom-design foundation includes customer/staff request submission and a staff/admin-only server route at `/api/custom-design/generate`. It compiles structured design-request fields into a controlled prompt and calls Cloudflare Workers AI. Configure `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, and optionally `CLOUDFLARE_AI_MODEL` as server-only variables. The Cloudflare token needs Workers AI permission and must never be prefixed with `NEXT_PUBLIC_`. The generated image is returned privately to the review UI; persistence, first approval, staff `.glb` upload, and second approval are the next workflow layer.
 
 ## 3. Fresh Supabase project
 
@@ -194,16 +198,16 @@ Custom one-off designs open inside a Liquid Glass dialog instead of a separate c
 
 ## 8. Customer custom-design capability
 
-v1.3 intentionally disables customer custom-design submissions while preserving the underlying capability for a future version.
+Customers and staff can submit a custom-design request through `/designs/custom`. Requests remain private and are not published or converted into orders automatically. Staff can generate a private artwork draft through Cloudflare Workers AI, after which the approval and model-upload stages are required.
 
-The restriction is enforced in multiple layers:
+Direct custom-design ordering remains restricted in multiple layers:
 
-- customer UI does not offer a working custom-design action;
-- `/designs/custom` and design administration are admin-protected routes;
+- `/designs/custom` accepts requests but does not create a catalog design or order;
+- design administration and publishing remain admin-protected routes;
 - database trigger blocks unauthorized custom-design order items;
-- `custom-artwork` Storage inserts are owner/admin-only while the database setting is disabled.
+- `custom-artwork` Storage and final design actions remain protected.
 
-`public.app_settings.customer_custom_designs_enabled` is installed as `false`. Do not enable it unless the customer-facing workflow and policies are intentionally reintroduced and tested.
+`public.app_settings.customer_custom_designs_enabled` remains `false` for direct customer custom-order creation.
 
 ## 9. Storage
 
