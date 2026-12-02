@@ -25,6 +25,13 @@ test("browser demo supports customer-to-order navigation", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /checkout|new order/i })).toBeVisible();
 });
 
+test("browser demo opens the bounded AI help assistant", async ({ page }) => {
+  await page.goto("/dashboard");
+  await page.getByRole("button", { name: "AI help", exact: true }).click();
+  await expect(page.getByRole("region", { name: "Salapang Tailors AI help" })).toBeVisible();
+  await expect(page.getByText("Shop guidance only", { exact: true })).toBeVisible();
+});
+
 test("bulk orders capture individual jersey details", async ({ page }) => {
   await page.goto("/orders/new?design=des-001&size=M");
   await page.getByLabel("Customer name", { exact: true }).fill("Bulk Jersey Customer");

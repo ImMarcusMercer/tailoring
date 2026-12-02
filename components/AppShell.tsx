@@ -2,6 +2,7 @@ import { getCurrentUser } from "@/lib/current-user";
 import ShopProvider from "./ShopProvider";
 import { Navigation, ShopTopbar, SidebarAccount } from "./ShopNavigation";
 import { AccountPreferences } from "./AccountSettings";
+import Assistant from "./Assistant";
 
 export default async function AppShell({
   children,
@@ -31,6 +32,7 @@ export default async function AppShell({
           <div className="content">{children}</div>
         </main>
       </div>
+      <Assistant />
       </AccountPreferences>
     </ShopProvider>
   );

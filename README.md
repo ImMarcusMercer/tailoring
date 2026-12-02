@@ -18,6 +18,7 @@ Salapang Tailors is a Next.js + Supabase tailoring-shop and inventory management
 - Inventory ledger, suppliers, stock purchases/adjustments/reservations/releases/consumption, low-stock monitoring.
 - Order tracking, production status history, fittings, recorded payments/refunds, reports and audit logs.
 - Inline form validation, dynamic buttons, animated saving states and Liquid Glass-style modal/dialog surfaces.
+- System-bounded Google Gemini AI help assistant for questions about using the shop.
 
 ## Stack
 
@@ -56,11 +57,17 @@ SUPABASE_SERVICE_ROLE_KEY=
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 NEXT_PUBLIC_DEMO_MODE=false
 NEXT_PUBLIC_ENABLE_DEMO_PAYMENTS=false
+
+# Server-only bounded help assistant. Never prefix this with NEXT_PUBLIC_.
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
 Use the current Supabase **publishable key** when available. The legacy anon key field can remain blank. Prefer `SUPABASE_SECRET_KEY` for server-only owner invitation functionality; legacy projects may use `SUPABASE_SERVICE_ROLE_KEY`.
 
 Never prefix a Supabase secret/service-role credential with `NEXT_PUBLIC_` and never commit a real secret to source control.
+
+The optional AI help assistant uses a server-only Google Gemini API key. It receives a fixed Salapang Tailors help policy plus an allowlisted read-only context: published product names, categories, prices and sizes, and the signed-in customer's own order summaries. It cannot access other customers' records or change shop data. Create a key in Google AI Studio, set `GEMINI_API_KEY` in local/Vercel server environment variables, and redeploy or restart the app. The key must never be exposed as `NEXT_PUBLIC_GEMINI_API_KEY`.
 
 ## 3. Fresh Supabase project
 

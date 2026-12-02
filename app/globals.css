@@ -148,6 +148,18 @@ tbody tr:hover { background: rgba(255,255,255,.44); }
 .bulk-jersey-row > strong { overflow-wrap: anywhere; }
 .bulk-jersey-summary { display: grid; gap: 10px; margin-top: 18px; }
 .form-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; }
+.assistant-launcher { position: fixed; right: 22px; bottom: 22px; z-index: 30; }
+.assistant-panel { position: fixed; right: 22px; bottom: 78px; z-index: 31; width: min(390px, calc(100vw - 28px)); max-height: min(620px, calc(100vh - 110px)); display: grid; grid-template-rows: auto minmax(180px, 1fr) auto auto; gap: 12px; padding: 14px; border-radius: 22px; }
+.assistant-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.assistant-header strong, .assistant-header span { display: block; }
+.assistant-header span { margin-top: 3px; color: var(--muted); font-size: 12px; }
+.assistant-messages { min-height: 180px; max-height: 390px; overflow: auto; display: grid; align-content: start; gap: 9px; padding: 4px; }
+.assistant-message { max-width: 88%; margin: 0; padding: 10px 12px; border-radius: 14px; white-space: pre-wrap; font-size: 13px; line-height: 1.45; }
+.assistant-message.assistant { justify-self: start; background: rgba(255,255,255,.7); border: 1px solid var(--line); }
+.assistant-message.user { justify-self: end; color: white; background: var(--accent); }
+.assistant-suggestions { display: flex; flex-wrap: wrap; gap: 6px; }
+.assistant-suggestions .btn { min-height: 34px; padding: 0 10px; font-size: 12px; }
+.assistant-form { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
 
 .section-row { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin: 24px 0 12px; }
 .section-row h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; }
@@ -493,4 +505,6 @@ td .btn { margin: 2px; }
   .catalog-preview-panel .preview-3d,
   .custom-preview-panel .preview-3d { height: 320px; }
   .account-summary, .success-banner, .security-notice { align-items: flex-start; flex-direction: column; }
+  .assistant-launcher { right: 14px; bottom: 14px; }
+  .assistant-panel { right: 14px; bottom: 68px; }
 }
