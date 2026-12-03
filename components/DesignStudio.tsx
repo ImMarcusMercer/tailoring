@@ -60,10 +60,10 @@ export default function DesignStudio({openDraftId}:{openDraftId?:string}){
   const selectedDocument=selectedLower==='none'?undefined:sessions[selectedLower].doc;
   const lowerDocument=useMemo(()=>selectedDocument?{...selectedDocument,sex:upper.sex,size:upper.size}:undefined,[selectedDocument,upper.sex,upper.size]);
   const upperPreview=useOutfitAtlas(active==='upper'?undefined:upper),lowerPreview=useOutfitAtlas(lowerDocument);
-  function chooseLower(next:Lower){
+  const chooseLower=useCallback((next:Lower)=>{
     setLower(next);try{localStorage.setItem(preferenceKey,next);}catch{}
     if(active!=='upper')setActive(next==='none'?'upper':next);
-  }
+  },[active,preferenceKey]);
   const initialSession=active==='upper'?sessions.upper:{...sessions[active],doc:{...sessions[active].doc,sex:upper.sex,size:upper.size}};
   const outfit:OutfitPreview={upper,upperAtlas:active==='upper'?sessions.upper.atlas:upperPreview.canvas,lower:selectedLower,lowerAtlas:lowerPreview.canvas,editingLower:active!=='upper',onLowerChange:chooseLower,previewError:upperPreview.error||lowerPreview.error};
   return <StudioEditor openDraftId={active==='upper'?openDraftId:undefined} tutorialOpen={tutorialOpen} onTutorialRequested={()=>setTutorialOpen(true)} onTutorialClose={closeTutorial} key={active} initialSession={initialSession} recoverySuffix={active==='upper'?'':`-outfit-${active.toLowerCase()}`} onSession={updateSession} outfit={outfit}

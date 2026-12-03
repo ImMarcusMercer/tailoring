@@ -1579,7 +1579,7 @@ create or replace function public.studio_variant_atlases(draft uuid,expected_rev
 language plpgsql security definer set search_path=public,pg_temp as $$
 declare d public.studio_drafts; fit text; size_name text; ref text;
 begin
- if auth.uid() is null or coalesce(private.current_role(),'') not in ('owner','admin') or coalesce(auth.jwt()->>'aal','')<>'aal2' then raise exception 'Admin MFA required'; end if;
+ if auth.uid() is null or not coalesce(private.current_role() in ('owner','admin'),false) or coalesce(auth.jwt()->>'aal','')<>'aal2' then raise exception 'Admin MFA required'; end if;
  select * into d from public.studio_drafts where id=draft for update;
  if d.id is null or d.status<>'approved' or d.revision<>expected_revision then raise exception 'Approve current revision first'; end if;
  if jsonb_typeof(outputs)<>'object' or (select count(*) from jsonb_object_keys(outputs))<>12 then raise exception 'All 12 fitted atlas outputs are required'; end if;
@@ -1597,7 +1597,7 @@ create or replace function public.studio_publish(draft uuid, expected_revision i
 language plpgsql security definer set search_path=public,pg_temp as $$
 declare d public.studio_drafts; design uuid; snapshot jsonb;
 begin
- if auth.uid() is null or coalesce(private.current_role(),'') not in ('owner','admin') or coalesce(auth.jwt()->>'aal','')<>'aal2' then raise exception 'Admin MFA required'; end if;
+ if auth.uid() is null or not coalesce(private.current_role() in ('owner','admin'),false) or coalesce(auth.jwt()->>'aal','')<>'aal2' then raise exception 'Admin MFA required'; end if;
  select * into d from public.studio_drafts where id=draft for update;
  if d.id is null or d.status<>'approved' or d.revision<>expected_revision then raise exception 'Approve the current revision before publishing'; end if;
  if (select count(*) from jsonb_object_keys(d.variant_atlases))<>12 then raise exception 'Generate all fitted atlas outputs before publishing'; end if;

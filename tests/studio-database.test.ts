@@ -9,7 +9,7 @@ test('studio RLS, revisions, MFA approval, private originals, publishing and pin
         await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create schema private;create schema storage;
 create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
 create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
-create table public.profiles(id uuid primary key,role text);create function private.current_role() returns text language sql stable security definer as $$select role from public.profiles where id=auth.uid()$$;
+create type public.user_role as enum ('owner','admin','staff','customer');create table public.profiles(id uuid primary key,role public.user_role);create function private.current_role() returns public.user_role language sql stable security definer as $$select role from public.profiles where id=auth.uid()$$;
 create table public.designs(id uuid primary key default gen_random_uuid(),name text,category text,description text,base_price numeric,fabric text,front_asset_path text,back_asset_path text,is_published boolean,created_by uuid);
 create table public.custom_design_requests(id uuid primary key,requester_id uuid,status text);
 create table public.customers(id uuid primary key,auth_user_id uuid);create table public.orders(id uuid primary key,customer_id uuid);create table public.order_items(id uuid primary key,order_id uuid,design_id uuid);
@@ -23,6 +23,17 @@ grant usage on schema public,private,auth,storage to authenticated;grant select 
         for (const [id, owner, kind] of [[source, customer, 'source'], [atlas, customer, 'atlas'], [adminAtlas, admin, 'atlas'], [adminSource, admin, 'source']])
             await db.query('insert into studio_assets(id,owner_id,path,kind,mime,bytes,width,height) values($1,$2,$3,$4,$5,100,2048,2048)', [id, owner, `${owner}/${id}.png`, kind, 'image/png']);
         const login = async (id: string, aal = 'aal1') => { await db.exec('reset role'); await db.query("select set_config('request.jwt.claim.sub',$1,false),set_config('request.jwt.claims',$2,false)", [id, JSON.stringify({ aal })]); await db.exec('set role authenticated'); };
+        // Reproduce the real enum failure, then apply the additive fix.
+        await login(admin,'aal2');
+        await assert.rejects(db.query('select studio_variant_atlases($1,0,$2::jsonb)',[draft,'{}']),/invalid input value for enum user_role/);
+        await assert.rejects(db.query('select studio_publish($1,0,500,$2,$3)',[draft,'Cotton','Enum regression reproduction']),/invalid input value for enum user_role/);
+        await db.exec('reset role');
+        await db.exec(await readFile('supabase/migrations/20261204_studio_publish_role_fix.sql','utf8'));
+        for(const actor of [customer,crypto.randomUUID()]){
+            await login(actor,'aal2');
+            await assert.rejects(db.query('select studio_variant_atlases($1,0,$2::jsonb)',[draft,'{}']),/MFA/);
+            await assert.rejects(db.query('select studio_publish($1,0,500,$2,$3)',[draft,'Cotton','Unauthorized publication must fail']),/MFA/);
+        }
         const doc = createStudioDocument();
         doc.requestId=requestId;
         doc.sources = [{ id: crypto.randomUUID(), name: 'logo', url: `/api/studio/assets/${source}`, originalUrl: `/api/studio/assets/${source}`, width: 2048, height: 2048, provenance: 'uploaded' }];
@@ -54,6 +65,13 @@ grant usage on schema public,private,auth,storage to authenticated;grant select 
         assert.ok((await db.query<{id:string}>('select id from studio_assets')).rows.some(r=>r.id===adminSource));
         await login(admin,'aal2');
         const outputs=Object.fromEntries(['male','female'].flatMap(fit=>['XS','S','M','L','XL','XXL'].map(size=>[fit+'_'+size,'/api/studio/assets/'+adminAtlas])));
+        await db.query('select studio_variant_atlases($1,3,$2::jsonb)',[draft,JSON.stringify(outputs)]);
+        // Exercise the reported owner-account publication path as an enum too.
+        await db.exec('reset role');await db.query("update profiles set role='owner' where id=$1",[admin]);
+        await login(admin,'aal1');
+        await assert.rejects(db.query('select studio_variant_atlases($1,3,$2::jsonb)',[draft,JSON.stringify(outputs)]),/MFA/);
+        await assert.rejects(db.query('select studio_publish($1,3,500,$2,$3)',[draft,'Cotton','Owner without MFA must fail']),/MFA/);
+        await login(admin,'aal2');
         await db.query('select studio_variant_atlases($1,3,$2::jsonb)',[draft,JSON.stringify(outputs)]);
         const published = await db.query<{
             id: string;

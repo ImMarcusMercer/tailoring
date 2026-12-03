@@ -24,6 +24,9 @@ height handles are documented in [the workspace and home report](STUDIO_WORKSPAC
 The main-toolbar AI Design tool, flat print prompts, preview/apply flow and
 Backspace/Delete shortcuts are covered in [the AI artwork report](STUDIO_AI_ARTWORK.md).
 
+Background save/publication rendering, asynchronous encoding and targeted draft
+reads are described in [the save responsiveness report](STUDIO_SAVE_PERFORMANCE.md).
+
 Implementation branch: `feature/salapang-design-studio`.
 This implements the consolidated brief in `salapang-design-studio-complete-agent-prompt.md`.
 Earlier uncommitted work was preserved. The pre-studio tracked diff and an
