@@ -5,7 +5,7 @@ import { OrbitControls, useTexture, useGLTF, Center, Html } from "@react-three/d
 import { SRGBColorSpace, CanvasTexture, ImageLoader, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, Material, Texture, Group, SkinnedMesh, Box3, Vector2, Vector3, PerspectiveCamera, OrthographicCamera, type Object3D } from "three";
 import { clone as cloneSkeleton } from "three/examples/jsm/utils/SkeletonUtils.js";
 import type { OrbitControls as OrbitControlsInstance } from "three-stdlib";
-import { Component, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Component, memo, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { assetUrl } from "@/lib/assets";
 import { garmentTemplatePath, mannequinTemplatePath, type PreviewSex } from "@/lib/garment-assets";
 import { fitPreviewArtwork } from "@/lib/preview-garment";
@@ -281,7 +281,7 @@ function FrameModel({ identity, children, preserveCameraOnResize }: { identity: 
   return <group ref={ref}>{children}</group>;
 }
 
-export default function Garment3D(props: PreviewProps) {
+function Garment3D(props: PreviewProps) {
   const [webgl,setWebgl]=useState<boolean|null>(null);
   useEffect(()=>{const probe=document.createElement('canvas');let context:WebGLRenderingContext|WebGL2RenderingContext|null=null;try{context=probe.getContext('webgl2')||probe.getContext('webgl');}catch{}const supported=Boolean(context);context?.getExtension('WEBGL_lose_context')?.loseContext();const timer=setTimeout(()=>setWebgl(supported),0);return()=>clearTimeout(timer);},[]);
   const flat=props.previewMode==='2d';
@@ -312,14 +312,14 @@ export default function Garment3D(props: PreviewProps) {
     orbit.object.lookAt(orbit.target);
     orbit.update();
   }
-  return <div className="garment-preview" role="group" aria-busy={readyVersion !== version} data-preview-mode={props.previewMode || '3d'} aria-label={uploadedModelUrl ? "Uploaded garment preview" : `${sex === "male" ? "Male" : "Female"} garment preview`}><div className="garment-stage"><PreviewBoundary key={`${props.previewMode}-${props.frontImage}-${props.backImage}-${props.modelPath}-${props.category}-${props.size}-${sex}-${lowerUrl}`}>
-    {webgl===false ? <p style={{color:'white',padding:20}}>3D preview unavailable on this device. The 2D editor, artwork exports and size selection remain available.</p> : webgl===null ? <p style={{color:'white',padding:20}}>Checking 3D support…</p> : <Canvas key={props.previewMode || '3d'} frameloop="demand" shadows orthographic={flat} camera={flat || props.straightOn ? straightCamera : previewCamera} dpr={[1, 1.5]} fallback={<p>3D requires WebGL. Size selection remains available.</p>}>
+  // Status/disabled-control changes must not invalidate the expensive 3D scene.
+  const scene=useMemo(()=>(<Canvas key={props.previewMode || '3d'} frameloop="demand" shadows orthographic={flat} camera={flat || props.straightOn ? straightCamera : previewCamera} dpr={[1, 1.5]} fallback={<p>3D requires WebGL. Size selection remains available.</p>}>
       <ambientLight intensity={0.7} />
       <hemisphereLight args={["#edf5ff", "#48515b", 1]} />
       <directionalLight position={[3, 5, 5]} intensity={2} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-2} shadow-camera-right={2} shadow-camera-top={2} shadow-camera-bottom={-2} shadow-bias={-0.00015} shadow-normalBias={0.004} shadow-radius={4} />
       <directionalLight position={[-4, 2, -3]} intensity={1.2} color="#d4e0eb" />
       <Suspense fallback={<Html center><span style={{ color: "white", whiteSpace: "nowrap" }}>Loading garment...</span></Html>}>
-        <FrameModel preserveCameraOnResize={props.preserveCameraOnResize} identity={`${uploadedModelUrl || templateUrl}-${sex}-${props.size}-${lowerUrl}-${resetVersion}`}><Center key={`${uploadedModelUrl || templateUrl}-${sex}-${props.size}-${lowerUrl}`}>{uploadedModelUrl ? <Model url={uploadedModelUrl} frontImage={props.frontImage} backImage={props.backImage} /> : <TemplateModel {...props} showBody={flat?false:props.showBody} url={templateUrl} lowerUrl={lowerUrl} sex={sex} placement={placement} />}</Center></FrameModel>
+        <FrameModel preserveCameraOnResize={props.preserveCameraOnResize} identity={`${uploadedModelUrl || templateUrl}-${sex}-${props.size}-${lowerUrl}-${resetVersion}`}><Center key={`${uploadedModelUrl || templateUrl}-${sex}-${props.size}-${lowerUrl}`}>{uploadedModelUrl ? <Model url={uploadedModelUrl} frontImage={props.frontImage} backImage={props.backImage} /> : <TemplateModel size={props.size} frontImage={props.frontImage} backImage={props.backImage} atlasCanvas={props.atlasCanvas} atlasImage={props.atlasImage} atlasVariants={props.atlasVariants} lowerAtlasCanvas={props.lowerAtlasCanvas} editTarget={props.editTarget} placing={props.placing} onSurfacePlace={props.onSurfacePlace} onPlacementEnd={props.onPlacementEnd} showBody={flat?false:props.showBody} url={templateUrl} lowerUrl={lowerUrl} sex={sex} placement={placement} />}</Center></FrameModel>
         <PreviewReady onReady={reportReady} />
       </Suspense>
       <OrbitControls ref={controls} makeDefault enabled={!props.placing && !flat && !props.thumbnail} enablePan={false} minDistance={0.6} maxDistance={12} minPolarAngle={0.3} maxPolarAngle={Math.PI - 0.3} autoRotate={rotating && !flat} autoRotateSpeed={0.65} />
@@ -327,7 +327,9 @@ export default function Garment3D(props: PreviewProps) {
       {props.onSnapshot && readyVersion===version && <CapturePreview onSnapshot={props.onSnapshot}/>}
       {props.atlasCanvas && <PreviewMetrics/>}
       <RotationFrames active={rotating && !flat} />
-    </Canvas>}
+    </Canvas>),[flat,props.previewMode,props.straightOn,props.preserveCameraOnResize,props.frontImage,props.backImage,props.size,props.atlasCanvas,props.atlasImage,props.atlasVariants,props.lowerAtlasCanvas,props.editTarget,props.showBody,props.placing,props.thumbnail,props.onSurfacePlace,props.onPlacementEnd,props.onSnapshot,sex,lowerUrl,uploadedModelUrl,templateUrl,placement,rotating,resetVersion,reportReady,readyVersion,version]);
+  return <div className="garment-preview" role="group" aria-busy={readyVersion !== version} data-preview-mode={props.previewMode || '3d'} aria-label={uploadedModelUrl ? "Uploaded garment preview" : `${sex === "male" ? "Male" : "Female"} garment preview`}><div className="garment-stage"><PreviewBoundary key={`${props.previewMode}-${props.frontImage}-${props.backImage}-${props.modelPath}-${props.category}-${props.size}-${sex}-${lowerUrl}`}>
+    {webgl===false ? <p style={{color:'white',padding:20}}>3D preview unavailable on this device. The 2D editor, artwork exports and size selection remain available.</p> : webgl===null ? <p style={{color:'white',padding:20}}>Checking 3D support…</p> : scene}
   </PreviewBoundary></div>
     {!props.thumbnail && <div className="garment-controls" role="group" aria-label="3D preview controls">
       {(flat ? ["Front", "Back"] as const : ["Front", "Back", "Side"] as const).map(candidate => <button type="button" key={candidate} onClick={() => showView(candidate)}>{candidate}</button>)}
@@ -354,3 +356,5 @@ export default function Garment3D(props: PreviewProps) {
     {!props.thumbnail && !uploadedModelUrl && <span className="preview-fit-note">{canAddLower && lower !== "none" && !props.onLowerGarmentChange ? "Lower garment is preview only. " : ""}Provisional sizing · confirm fit with the shop</span>}
   </div>;
 }
+
+export default memo(Garment3D);

@@ -22,11 +22,20 @@ export const studioDocumentSchema = z.object({ version: z.literal(1), requestId:
     }
 });
 export type StudioDocument = z.infer<typeof studioDocumentSchema>;
+function sameDocumentValue(a:unknown,b:unknown):boolean{
+    if(a===b)return true;
+    if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;
+    if(Array.isArray(a)||Array.isArray(b))return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((value,index)=>sameDocumentValue(value,b[index]));
+    const left=a as Record<string,unknown>,right=b as Record<string,unknown>;
+    const keys=Object.keys(left).filter(key=>left[key]!==undefined),other=Object.keys(right).filter(key=>right[key]!==undefined);
+    return keys.length===other.length&&keys.every(key=>Object.hasOwn(right,key)&&sameDocumentValue(left[key],right[key]));
+}
 export function studioDocumentsEqual(a:StudioDocument,b:StudioDocument){
     // Live form values can be incomplete while typing. Invalid input remains
     // unsaved, without throwing during React render. Save/import still validate.
     const left=studioDocumentSchema.safeParse(a),right=studioDocumentSchema.safeParse(b);
-    return left.success && right.success && JSON.stringify(left.data)===JSON.stringify(right.data);
+    // Compare source strings directly rather than serializing entire embedded images.
+    return left.success && right.success && sameDocumentValue(left.data,right.data);
 }
 export function createStudioDocument(category: StudioDocument["category"] = "Jersey"): StudioDocument { return { version: 1, templateVersion: "retail-panels-v2-uv1", category, sex: "male", size: "M", mode: "C", atlasConfirmed: false, name: "Untitled design", baseColor: "#e5edf2", sources: [], layers: [], pattern: { repeatCm: 15, rotation: 0, offsetX: 0, offsetY: 0, panels: [...panelNames] }, confirmedBlankPanels: [], inputKind: "flat" }; }
 export function applicablePanels(category: string): PanelName[] { return (category === "Pants" || category === "Shorts") ? ["front", "back", "waistband"] : (category === "Dress" || category === "Sleeveless Jersey") ? ["front", "back", "collar"] : ["front", "back", "leftSleeve", "rightSleeve", "collar", ...(category === "Dress Shirt" ? ["leftCuff", "rightCuff"] as PanelName[] : [])]; }
