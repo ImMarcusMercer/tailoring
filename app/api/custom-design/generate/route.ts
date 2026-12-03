@@ -1,4 +1,5 @@
 import { z } from "zod";
+import {cloudflareImageInput,readCloudflareImage} from "@/lib/cloudflare-image";
 import { compileCustomDesignPrompt, customDesignGenerationSchema, customDesignNegativePrompt } from "@/lib/custom-design-prompt";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -31,20 +32,6 @@ function modelPath(model: string) {
   return model.split("/").map((part) => encodeURIComponent(part)).join("/");
 }
 
-async function readGeneratedImage(response: Response) {
-  const contentType = response.headers.get("content-type") || "";
-  if (contentType.includes("image/")) {
-    const bytes = Buffer.from(await response.arrayBuffer());
-    return `data:${contentType.split(";", 1)[0]};base64,${bytes.toString("base64")}`;
-  }
-
-  const payload = (await response.json()) as { result?: unknown };
-  if (typeof payload.result === "string" && payload.result.length > 0) {
-    return payload.result.startsWith("data:") ? payload.result : `data:image/png;base64,${payload.result}`;
-  }
-  return "";
-}
-
 export async function POST(request: Request) {
   if (!(await getStaffAccess())) return errorResponse("Only staff, admin, or owner accounts can generate design drafts.", 403);
 
@@ -63,23 +50,16 @@ export async function POST(request: Request) {
   if (!parsed.success) return errorResponse(parsed.error.issues[0]?.message || "Complete the design request first.", 400);
 
   const prompt = compileCustomDesignPrompt(parsed.data);
+  let input;
+  try{input=cloudflareImageInput(model,prompt,parsed.data.outputMode==='fabric-pattern'?`${customDesignNegativePrompt}, garment, clothing mockup, sewing pattern, fabric folds, perspective, baked lighting, shadows`:customDesignNegativePrompt,parsed.data.seed);}
+  catch(error){return errorResponse(error instanceof Error?error.message:'Invalid generation request.',400);}
   const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${modelPath(model)}`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiToken}`,
       "Content-Type": "application/json",
     },
-    body: JSON.stringify({
-      prompt,
-      negative_prompt: parsed.data.outputMode === "fabric-pattern"
-        ? `${customDesignNegativePrompt}, garment, clothing mockup, sewing pattern, fabric folds, perspective, baked lighting, shadows`
-        : customDesignNegativePrompt,
-      width: 1024,
-      height: 1024,
-      num_steps: 8,
-      guidance: 7,
-      ...(parsed.data.seed ? { seed: parsed.data.seed } : {}),
-    }),
+    body: JSON.stringify(input),
   });
 
   if (!response.ok) {
@@ -87,7 +67,7 @@ export async function POST(request: Request) {
     return errorResponse("Cloudflare Workers AI could not generate the design draft.", 502);
   }
 
-  const image = await readGeneratedImage(response);
+  const image = await readCloudflareImage(response);
   if (!image) return errorResponse("Cloudflare returned no image. Try a more specific design request.", 502);
   return Response.json({ image, prompt, model, outputMode: parsed.data.outputMode });
 }

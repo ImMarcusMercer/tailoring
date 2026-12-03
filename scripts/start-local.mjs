@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 import { checkLocalPort, migrateLocalDatabase } from './local-db.mjs';
 
 export function localDemoEnvironment(environment) {
@@ -8,6 +9,9 @@ export function localDemoEnvironment(environment) {
   // Empty values remain explicit in the child environment, preventing .env.local
   // from supplying hosted credentials to this isolated demo process.
   for(const key of ['NEXT_PUBLIC_SUPABASE_URL','NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY','NEXT_PUBLIC_SUPABASE_ANON_KEY','SUPABASE_SECRET_KEY','SUPABASE_SERVICE_ROLE_KEY','LOCAL_DATABASE_URL','CLOUDFLARE_ACCOUNT_ID','CLOUDFLARE_API_TOKEN','GEMINI_API_KEY','NEXT_PUBLIC_GEMINI_API_KEY']) env[key]='';
+  if(environment.LOCAL_ENABLE_CLOUDFLARE_AI==='true'){
+    for(const key of ['CLOUDFLARE_ACCOUNT_ID','CLOUDFLARE_API_TOKEN','CLOUDFLARE_AI_MODEL'])if(environment[key])env[key]=environment[key];
+  }
   return env;
 }
 
@@ -34,10 +38,12 @@ async function start() {
     }
     throw error;
   }
+  const {loadEnvConfig}=createRequire(import.meta.url)('@next/env');
+  loadEnvConfig(root,true,{info(){},error(){}});
   migrateLocalDatabase();
   console.log('\nStarting http://127.0.0.1:3000/designs/studio');
   console.log('No sign-in: the app uses browser demo data. PostgreSQL is available separately for SQL tests.');
-  console.log('Hosted Supabase/AI credentials are disabled for this process. Press Ctrl+C to stop.\n');
+  console.log(`Hosted Supabase and payments remain disabled. Cloudflare AI is ${process.env.LOCAL_ENABLE_CLOUDFLARE_AI==='true'?'enabled for this loopback server':'disabled (set LOCAL_ENABLE_CLOUDFLARE_AI=true to enable)'}. Press Ctrl+C to stop.\n`);
   const child=spawn(process.execPath,[path.join(root,'node_modules/next/dist/bin/next'),'dev','--hostname','127.0.0.1','--port','3000'],{cwd:root,env:localDemoEnvironment(process.env),stdio:'inherit',windowsHide:true});
   child.on('error',error=>{console.error(error.message);process.exitCode=1;});
   child.on('exit',code=>{process.exitCode=code ?? 1;});

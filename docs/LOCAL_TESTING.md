@@ -86,3 +86,11 @@ browser verification confirmed no sign-in redirect, a real garment preview,
 draft save/reopen in browser storage, and HTTP 401 for private database API access.
 The full unit/security suite passed 43 tests. Evidence and the pre-migration
 backup are under `artifacts/local-db/`.
+# Optional Cloudflare generation
+
+Set `LOCAL_ENABLE_CLOUDFLARE_AI=true` in `.env.local` along with the existing
+`CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` and model. Stop the running launcher
+and run `start.bat` again. This enables real, potentially billable Cloudflare
+generation only on the launcher bound to `127.0.0.1`; hosted Supabase, payment
+credentials and other AI providers remain isolated. Default is false. Changing
+the flag requires a restart; reopening the batch file reuses an existing server.

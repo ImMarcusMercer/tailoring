@@ -21,6 +21,9 @@ The searchable shapes, patterns and editable layout library is documented in
 The Studio home menu, exact fit-specific panel outlines and independent width/
 height handles are documented in [the workspace and home report](STUDIO_WORKSPACE_AND_HOME.md).
 
+The main-toolbar AI Design tool, flat print prompts, preview/apply flow and
+Backspace/Delete shortcuts are covered in [the AI artwork report](STUDIO_AI_ARTWORK.md).
+
 Implementation branch: `feature/salapang-design-studio`.
 This implements the consolidated brief in `salapang-design-studio-complete-agent-prompt.md`.
 Earlier uncommitted work was preserved. The pre-studio tracked diff and an
