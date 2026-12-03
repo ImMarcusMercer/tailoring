@@ -11,7 +11,8 @@ test("Supabase migration: transactional operations, balances, RLS and role permi
       create schema auth; create schema storage;
       create table auth.users(id uuid primary key, email text, raw_user_meta_data jsonb default '{}'::jsonb);
       create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
-      create table storage.buckets(id text primary key,name text,public boolean);
+      create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
+      create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
       create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text);
       create function storage.foldername(name text) returns text[] language sql immutable as $$select string_to_array(name,'/')$$;
       grant usage on schema public,auth,storage to authenticated,anon;
@@ -37,6 +38,12 @@ test("Supabase migration: transactional operations, balances, RLS and role permi
         "utf8",
       ),
     );
+    for (const migration of [
+      "20260912_v1_2_security_auth.sql",
+      "20260913_v1_3_role_design_controls.sql",
+    ]) {
+      await db.exec(await readFile(`supabase/migrations/${migration}`, "utf8"));
+    }
     const owner = crypto.randomUUID(),
       customer = crypto.randomUUID(),
       other = crypto.randomUUID();
@@ -48,10 +55,13 @@ test("Supabase migration: transactional operations, balances, RLS and role permi
     await db.query("update public.profiles set role='owner' where id=$1", [
       owner,
     ]);
-    const as = async (id: string) => {
+    const as = async (id: string, aal = "aal2") => {
       await db.exec("reset role");
       await db.query("select set_config('request.jwt.claim.sub',$1,false)", [
         id,
+      ]);
+      await db.query("select set_config('request.jwt.claims',$1,false)", [
+        JSON.stringify({ sub: id, aal }),
       ]);
       await db.exec("set role authenticated");
     };
@@ -59,6 +69,12 @@ test("Supabase migration: transactional operations, balances, RLS and role permi
       db.query("select public.atelier_mutate($1::jsonb)", [
         JSON.stringify(command),
       ]);
+    await as(owner, "aal1");
+    await assert.rejects(run({ type: "design.save", data: { id: crypto.randomUUID() } }), /Two-factor/);
+    await assert.rejects(run({ type: "profile.role", id: other, role: "staff" }), /Two-factor/);
+    await as(customer);
+    await db.query("update public.profiles set display_name=$1, phone=$2 where id=$3", ["Updated Customer", "09123456789", customer]);
+    assert.equal((await db.query<{ display_name: string }>("select display_name from public.profiles where id=$1", [customer])).rows[0].display_name, "Updated Customer");
     await as(owner);
     const did = crypto.randomUUID();
     await run({
@@ -97,6 +113,15 @@ test("Supabase migration: transactional operations, balances, RLS and role permi
       };
     await run(create);
     await run(create);
+    const customOrder = (actor: string) => ({ ...create, id: crypto.randomUUID(), design_id: null, custom: {
+      name: "Custom shirt", category: "Shirt", fabric: "Cotton", notes: "Custom request",
+      front: `asset://custom-artwork/${actor}/front.png`, back: `asset://custom-artwork/${actor}/back.png`,
+    } });
+    await assert.rejects(run(customOrder(customer)), /administrators only/);
+    await assert.rejects(run({ ...create, id: crypto.randomUUID(), method: "ewallet", simulate: true }), /Demo payments are disabled/);
+    await as(owner, "aal1");
+    await assert.rejects(run(customOrder(owner)), /Two-factor/);
+    await as(customer);
     const orders = await db.query<{ total: string }>(
       "select total from public.orders",
     );

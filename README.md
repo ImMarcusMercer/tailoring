@@ -4,6 +4,9 @@ Salapang Tailors is a Next.js + Supabase tailoring-shop and inventory management
 
 ## Main features
 
+- Integrated [Design Studio](docs/DESIGN_STUDIO_IMPLEMENTATION.md) at `/designs/studio`: UV-ready artwork, panel-image mapping, fabric repeats/solid color, shared 2D/3D layers, circle/square/rectangle logo cropping, local masks, private drafts, administrator review and publication. Apply `20261203_design_studio.sql` after the custom-request migration; private writes require the existing server-only Supabase writer credential.
+- The [Design Studio UI revision](docs/DESIGN_STUDIO_UI_REVISION.md) adds a garment-first preview, beginner tools, phone editing sheets and progressive Advanced controls; it preserves the existing compositor, storage and review/order workflow.
+
 - Email/password account creation, email confirmation, sign-in, password recovery, password update, local/global sign-out and TOTP authenticator MFA.
 - Roles: `owner`, `admin`, `staff`, `customer`.
 - Customer access is limited to customer-facing workflows: browse published designs, ratings/comments, place orders, view own orders, measurements, fittings, payments, and edit their own account profile.
@@ -83,7 +86,7 @@ For a new Supabase project:
 4. Optionally run `supabase/seed.sql` for sample records.
 5. Run `supabase/verify_v1.3.sql` and check the results.
 
-`setup_v1.3.sql` installs the base schema, all v1.2 security/functionality changes, and the v1.3 role/custom-design restrictions.
+`setup_v1.3.sql` installs the base schema, all v1.2 security/functionality changes, the v1.3 role/custom-design restrictions, and the jersey-details migrations through December 1, 2026.
 
 ### Upgrade an existing v1.2 database
 
@@ -103,9 +106,12 @@ If the v1.3 database is already installed, also run:
 
 ```text
 supabase/migrations/20261129_bulk_jersey_details.sql
+supabase/migrations/20261201_checkout_validation.sql
 ```
 
 Back up important data before applying database migrations.
+
+Apply the two jersey migrations in the order shown. If the November 29 migration is already installed, apply only the December 1 validation migration. It closes a database validation gap where an omitted `jersey_details` property could bypass the required details check. These migrations do not fill in missing details for historical orders.
 
 ## 4. Supabase Auth configuration
 
@@ -273,7 +279,7 @@ If all commands pass, push the project to your Git provider and redeploy Vercel.
 /dashboard
 /designs
 /designs/admin
-/designs/custom       # admin-only redirect to dialog
+/designs/custom       # customer briefs and private staff-generated draft review
 /orders
 /orders/new
 /orders/[id]

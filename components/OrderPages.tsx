@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import PageHeader from "./PageHeader";
+import Garment3D from "./Garment3D";
 import { useShop } from "./ShopProvider";
 import { assetUrl } from "@/lib/assets";
 import {
@@ -32,8 +33,8 @@ import {
 const CUSTOM_DRAFT_KEY = "salapang-custom-draft";
 const SERVER_DRAFT_SENTINEL = "__server_draft_pending__";
 
-function blankJerseyDetail(size: JerseyDetail["size"]): JerseyDetail {
-  return { size, surname: "", jersey_number: "", sex: "unisex" };
+function blankJerseyDetail(size: JerseyDetail["size"], sex: JerseyDetail["sex"] = "unisex"): JerseyDetail {
+  return { size, surname: "", jersey_number: "", sex };
 }
 
 function formatOrderDate(value: string) {
@@ -163,22 +164,26 @@ export function Orders() {
 export function Checkout({
   designId,
   selectedSize,
+  selectedSex = "unisex",
 }: {
   designId: string;
   selectedSize: string;
+  selectedSex?: string;
 }) {
   const { state, user, execute } = useShop();
   const router = useRouter();
   const demoPaymentsEnabled =
     user.demo || process.env.NEXT_PUBLIC_ENABLE_DEMO_PAYMENTS === "true";
+  const design = state.designs.find((d) => d.id === designId && d.is_published);
+  const availableSizes = design?.available_sizes || sizes;
+  const size = availableSizes.includes(selectedSize as (typeof sizes)[number])
+    ? (selectedSize as (typeof sizes)[number])
+    : availableSizes[0] || "M";
   const [customer, setCustomer] = useState("");
   const [quantity, setQuantity] = useState(1);
+  const initialSex = jerseySexes.includes(selectedSex as JerseyDetail["sex"]) ? selectedSex as JerseyDetail["sex"] : "unisex";
   const [jerseyDetails, setJerseyDetails] = useState<JerseyDetail[]>(() => [
-    blankJerseyDetail(
-      sizes.includes(selectedSize as (typeof sizes)[number])
-        ? (selectedSize as (typeof sizes)[number])
-        : "M",
-    ),
+    blankJerseyDetail(size, initialSex),
   ]);
   const customDraftRaw = useSyncExternalStore<string | null>(
     subscribeCustomDraft,
@@ -198,15 +203,11 @@ export function Checkout({
     new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
   );
   const [requestId] = useState(() => crypto.randomUUID());
-  const design = state.designs.find((d) => d.id === designId && d.is_published);
-  const size = sizes.includes(selectedSize as (typeof sizes)[number])
-    ? (selectedSize as (typeof sizes)[number])
-    : "M";
   function changeQuantity(raw: string) {
-    const next = Math.max(1, Math.min(100, Number(raw) || 1));
+    const next = Math.max(1, Math.min(100, Math.trunc(Number(raw) || 1)));
     setQuantity(next);
     setJerseyDetails((current) =>
-      Array.from({ length: next }, (_, index) => current[index] || blankJerseyDetail(size)),
+      Array.from({ length: next }, (_, index) => current[index] || blankJerseyDetail(size, initialSex)),
     );
   }
   function updateJerseyDetail(index: number, patch: Partial<JerseyDetail>) {
@@ -338,6 +339,7 @@ export function Checkout({
                   type="number"
                   min={1}
                   max={100}
+                  step={1}
                   value={quantity}
                   onChange={(e) => changeQuantity(e.target.value)}
                   required
@@ -364,7 +366,7 @@ export function Checkout({
                             onChange={(e) => updateJerseyDetail(index, { size: e.target.value as JerseyDetail["size"] })}
                             required
                           >
-                            {sizes.map((option) => <option key={option} value={option}>{option}</option>)}
+                            {availableSizes.map((option) => <option key={option} value={option}>{option}</option>)}
                           </select>
                         </label>
                         <label className="input-group">
@@ -373,6 +375,7 @@ export function Checkout({
                             className="input"
                             aria-label={`Jersey ${index + 1} surname`}
                             value={detail.surname}
+                            pattern=".*\S.*"
                             maxLength={40}
                             onChange={(e) => updateJerseyDetail(index, { surname: e.target.value })}
                             required
@@ -582,6 +585,7 @@ export function OrderDetails({ id }: { id: string }) {
               {i.garment_type} · {i.selected_size} × {i.quantity}
             </h2>
             <p>{currency(i.unit_price)} per item</p>
+            {i.studio_snapshot && <details><summary>View saved design revision {i.studio_snapshot.revision}</summary><p>This preview uses the artwork revision saved with this order.</p><div className="preview-3d"><Garment3D size={i.selected_size} category={i.studio_snapshot.category || state.designs.find(d=>d.id===i.design_id)?.category} atlasImage={assetUrl(i.studio_snapshot.atlasUrl)} atlasVariants={i.studio_snapshot.variantAtlases} /></div></details>}
             {i.measurement_profile_id && (
               <p>
                 Measurements:{" "}

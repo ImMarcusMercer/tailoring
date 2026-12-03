@@ -78,6 +78,7 @@ export const designSchema = z.object({
   front_asset_path: z.string().nullable(),
   back_asset_path: z.string().nullable(),
   model_asset_path: z.string().nullable().default(null),
+  studio_snapshot: z.object({ draftId:z.string(), revision:z.number(), templateVersion:z.string(), category:z.string().optional(), atlasUrl:z.string(), variantAtlases:z.record(z.string(),z.string()).optional(), document:z.unknown().optional() }).nullable().optional(),
   is_published: z.boolean(),
   available_sizes: z
     .array(z.enum(sizes))
@@ -233,6 +234,7 @@ export type ShopOrder = {
   created_at: string;
 };
 export type OrderItem = {
+  studio_snapshot?: ShopDesign["studio_snapshot"];
   id: string;
   order_id: string;
   design_id: string | null;
@@ -719,6 +721,7 @@ export function applyCommand(
         unit_price: price,
         measurement_profile_id: c.measurement_profile_id,
         custom_design: c.custom,
+        studio_snapshot: design?.studio_snapshot ? structuredClone(design.studio_snapshot) : null,
         jersey_details: c.jersey_details || null,
         instructions: c.notes,
       });

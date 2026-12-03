@@ -142,13 +142,16 @@ function AuthPageContent() {
             <label className="input-group">
               <span>Password</span>
               <input
+                key={mode}
                 name="password"
+                aria-label="Password"
                 className="input"
                 type="password"
                 minLength={mode === "signup" ? 12 : undefined}
                 maxLength={128}
                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                aria-describedby={passwordError ? "password-error" : undefined}
+                aria-invalid={passwordError ? true : undefined}
+                aria-describedby={passwordError ? "password-error" : mode === "signup" ? "password-help" : undefined}
                 value={mode === "signup" ? signupPassword : undefined}
                 onChange={mode === "signup" ? (e) => {
                   setSignupPassword(e.target.value);
@@ -157,7 +160,7 @@ function AuthPageContent() {
                 } : undefined}
                 required
               />
-              {mode === "signup" && !passwordError && <small>Use 12+ characters with uppercase, lowercase, a number and a symbol.</small>}
+              {mode === "signup" && !passwordError && <small id="password-help">Use 12+ characters with uppercase, lowercase, a number and a symbol.</small>}
               {passwordError && <small id="password-error" className="field-error">{passwordError}</small>}
             </label>
           )}
@@ -166,6 +169,7 @@ function AuthPageContent() {
               <span>Confirm password</span>
               <input
                 name="confirm_password"
+                aria-label="Confirm password"
                 className="input"
                 type="password"
                 minLength={12}

@@ -4,7 +4,7 @@ export default function ForbiddenPage() {
   return (
     <main className="auth-shell">
       <section className="glass auth-card">
-        <div className="brand-mark">A</div>
+        <div className="brand-mark">ST</div>
         <h1>Access restricted</h1>
         <p>Your account does not have permission to open this area.</p>
         <Link className="btn btn-primary" href="/dashboard">

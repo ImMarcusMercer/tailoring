@@ -28,9 +28,32 @@ supabase/.branches/
 /blob-report/
 /test-results/
 
+# Generated visual QA, screenshots, benchmarks and local source backups.
+# These fixtures are inputs to the browser regression tests, not test output.
+/artifacts/*
+!/artifacts/design-studio/
+/artifacts/design-studio/*
+!/artifacts/design-studio/fixtures/
+!/artifacts/garment-quality/
+/artifacts/garment-quality/*
+!/artifacts/garment-quality/fixtures/
+
+# Editor caches and temporary/backup files (keep authored .blend sources)
+.idea/
+.cache/
+*.blend[0-9]
+*.blend[0-9][0-9]
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+
 # Logs and local archives
 *.log
 *.zip
+__pycache__/
+*.pyc
 
 # Operating system files
 .DS_Store

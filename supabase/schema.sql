@@ -289,10 +289,9 @@ alter table public.custom_design_requests enable row level security;
 revoke all on public.custom_design_requests from anon;
 revoke insert, update, delete on public.custom_design_requests from authenticated;
 grant select, insert on public.custom_design_requests to authenticated;
-create policy "custom requests read own or staff" on public.custom_design_requests for select to authenticated
-  using (requester_id=auth.uid() or public.current_role() in ('owner','admin','staff'));
-create policy "custom requests submit" on public.custom_design_requests for insert to authenticated
-  with check (requester_id=auth.uid() or public.current_role() in ('owner','admin','staff'));
+-- Keep this table inaccessible until 20261202_custom_design_requests.sql installs
+-- its policies using private.current_role(). The security upgrade removes the
+-- legacy public role helper, so new policies must not depend on it here.
 create policy "reviews read" on public.design_reviews for select to authenticated using (is_visible or public.current_role() in ('owner','admin'));
 create policy "reviews create own" on public.design_reviews for insert to authenticated with check (author_id=auth.uid());
 create policy "reviews update own" on public.design_reviews for update to authenticated using (author_id=auth.uid() or public.current_role() in ('owner','admin'));

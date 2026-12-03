@@ -78,6 +78,8 @@ test("customer, measurements, order, receipt and production persist across reloa
   await page
     .getByLabel("Measurement profile")
     .selectOption({ label: "Formal fit" });
+  await page.getByLabel("Jersey 1 surname", { exact: true }).fill("Regression");
+  await page.getByLabel("Jersey 1 number", { exact: true }).fill("7");
   await page.getByRole("button", { name: "Place order", exact: true }).click();
   await expect(page).toHaveURL(/\/orders\/[a-f0-9-]{36}$/);
   const orderUrl = page.url();
@@ -131,6 +133,8 @@ test("supplier and stock ledger reject over-reservation and persist purchases", 
   await page.getByLabel("Quantity", { exact: true }).fill("10");
   await page.getByLabel("Reason / reference").fill("Opening purchase");
   await page.getByRole("button", { name: "Save movement" }).click();
+  // Wait for the asynchronous save to update the ledger before testing reload persistence.
+  await expect(page.getByRole("row").filter({ hasText: "REG-FAB-01" })).toContainText("10 m");
   await page.reload();
   const row = page.getByRole("row").filter({ hasText: "REG-FAB-01" });
   await expect(row).toContainText("10 m");
@@ -208,7 +212,7 @@ test("design uploads publish to the catalog and custom artwork reaches the order
   await expect(
     page.getByRole("button", { name: /Regression Shirt/ }),
   ).toBeVisible();
-  await page.goto("/designs/custom");
+  await page.goto("/designs/admin?custom=1");
   await page.getByLabel("Front artwork", { exact: true }).setInputFiles(png);
   await page.getByLabel("Back artwork", { exact: true }).setInputFiles(png);
   await expect(page.getByText("Back artwork ready")).toBeVisible();
@@ -222,6 +226,8 @@ test("design uploads publish to the catalog and custom artwork reaches the order
     .getByLabel("Customer name", { exact: true })
     .fill("Custom Customer");
   await page.getByLabel("Contact number").fill("09123456789");
+  await page.getByLabel("Jersey 1 surname", { exact: true }).fill("Custom");
+  await page.getByLabel("Jersey 1 number", { exact: true }).fill("10");
   await page.getByRole("button", { name: "Place order", exact: true }).click();
   await expect(page).toHaveURL(/\/orders\/[a-f0-9-]{36}$/);
   await page.reload();
@@ -260,6 +266,8 @@ test("fitting updates and simulated checkout are retained", async ({page}) => {
   await page.getByLabel("Existing customer").selectOption({label:"Juan Dela Cruz"});
   await page.getByLabel("Payment method").selectOption("ewallet");
   await page.getByLabel("Payment simulation").selectOption("true");
+  await page.getByLabel("Jersey 1 surname", { exact: true }).fill("Dela Cruz");
+  await page.getByLabel("Jersey 1 number", { exact: true }).fill("12");
   await page.getByRole("button",{name:"Place order",exact:true}).click();
   await expect(page).toHaveURL(/\/orders\/[a-f0-9-]{36}$/);
   await expect(page.locator(".page-header")).toContainText("Payment received");

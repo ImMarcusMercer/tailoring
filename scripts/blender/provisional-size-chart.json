@@ -1,0 +1,11 @@
+{
+  "status": "provisional-default",
+  "basis": "M uses measured supplied mannequin; preview grading only, replace with shop-approved measurements",
+  "sizes": ["XS", "S", "M", "L", "XL", "XXL"],
+  "base_size": "M",
+  "grading_method": "regional torso blocks with original mannequin skin weights blending shoulder/arm transitions",
+  "circumference_step_m": { "chest": 0.04, "waist": 0.04, "hip": 0.04 },
+  "shoulder_width_step_m": 0.012,
+  "limb_girth_factor_step": 0.032,
+  "stature": "preserve source height and pose for every preview size"
+}

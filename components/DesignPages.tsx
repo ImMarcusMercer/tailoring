@@ -1,17 +1,21 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PageHeader from "./PageHeader";
 import Garment3D from "./Garment3D";
 import { useShop } from "./ShopProvider";
-import { Field, LiquidDialog, LoadingSpinner, SaveForm, number, value } from "./ShopUI";
+import { Action, Field, LiquidDialog, LoadingSpinner, SaveForm, number, value } from "./ShopUI";
 import { currency, isAdmin, sizes, type ShopDesign } from "@/lib/shop";
 import { assetUrl, imageUrl, saveAsset } from "@/lib/assets";
+import type { PreviewSex } from "@/lib/garment-assets";
 
 const CUSTOM_DRAFT_KEY = "salapang-custom-draft";
+function usePreviewUrlCleanup(url: string | undefined) {
+  useEffect(() => () => { if (url?.startsWith("blob:")) URL.revokeObjectURL(url); }, [url]);
+}
 export const garmentCategories = ["Dress Shirt", "Polo", "T-Shirt", "Jersey", "Blazer", "Pants", "Dress"];
 
 export function Designs() {
@@ -33,6 +37,7 @@ export function Designs() {
         subtitle="Browse available styles, inspect them from every angle, choose your size, and place an order."
         action={
           <div className="kpi-row">
+            <Link className="btn btn-ghost" href="/designs/studio">Design Studio</Link>
             {isAdmin(user.role) ? (
               <>
                 <Link className="btn btn-primary" href="/designs/admin?create=1">
@@ -119,6 +124,7 @@ export function Designs() {
 function DesignPreview({ id, onClose }: { id: string; onClose: () => void }) {
   const { state, user, execute } = useShop();
   const [size, setSize] = useState("M");
+  const [previewSex, setPreviewSex] = useState<PreviewSex>();
   const d = state.designs.find((design) => design.id === id);
   if (!d) return null;
 
@@ -131,6 +137,7 @@ function DesignPreview({ id, onClose }: { id: string; onClose: () => void }) {
     <LiquidDialog open onClose={onClose} title={`${d.name} design preview`} className="design-dialog">
       <div className="dialog-top">
         <strong>{d.category}</strong>
+        <Link className="btn btn-ghost" href={`/designs/studio?design=${encodeURIComponent(d.id)}`}>Customize in Studio</Link>
         <button className="btn btn-ghost" onClick={onClose} aria-label="Close preview">Close</button>
       </div>
 
@@ -141,7 +148,11 @@ function DesignPreview({ id, onClose }: { id: string; onClose: () => void }) {
             frontImage={imageUrl(d.front_asset_path)}
             backImage={imageUrl(d.back_asset_path)}
             modelPath={d.model_asset_path}
+            atlasImage={d.studio_snapshot ? imageUrl(d.studio_snapshot.atlasUrl) : undefined}
+            atlasVariants={d.studio_snapshot?.variantAtlases}
             category={d.category}
+            sex={previewSex}
+            onSexChange={setPreviewSex}
           />
           <div className="model-overlay">
             <b>{d.name}</b>
@@ -182,7 +193,7 @@ function DesignPreview({ id, onClose }: { id: string; onClose: () => void }) {
           </div>
           <p className="editor">Final fit can be refined using your saved measurements or an in-shop fitting.</p>
           <div className="dialog-actions">
-            <Link className="btn btn-accent" href={`/orders/new?design=${d.id}&size=${chosen}`}>
+            <Link className="btn btn-accent" href={`/orders/new?design=${d.id}&size=${chosen}${previewSex ? `&sex=${previewSex}` : ""}`}>
               Select {chosen} · Continue
             </Link>
           </div>
@@ -327,9 +338,9 @@ export function DesignAdmin({ initialCreate = false, initialCustom = false }: { 
                 <p>{author?.display_name || "Customer"}: {review.comment}</p>
                 <span className="badge">{review.is_visible ? "Visible" : "Hidden"}</span>
               </div>
-              <button className="btn btn-ghost" onClick={() => void execute({ type: "review.moderate", id: review.id, is_visible: !review.is_visible })}>
+              <Action run={() => execute({ type: "review.moderate", id: review.id, is_visible: !review.is_visible })}>
                 {review.is_visible ? "Hide" : "Show"}
-              </button>
+              </Action>
             </div>
           );
         })}
@@ -368,6 +379,9 @@ function CatalogDesignDialog({
   const [backPreview, setBackPreview] = useState<string | undefined>(imageUrl(edit?.back_asset_path));
   const [modelPreview, setModelPreview] = useState<string | undefined>(assetUrl(edit?.model_asset_path, "garment-models"));
   const [previewSize, setPreviewSize] = useState("M");
+  usePreviewUrlCleanup(frontPreview);
+  usePreviewUrlCleanup(backPreview);
+  usePreviewUrlCleanup(modelPreview);
 
   function previewFile(file: File | undefined, setter: (url: string | undefined) => void) {
     if (!file) return;
@@ -448,7 +462,7 @@ function CatalogDesignDialog({
               <Field label="Design name" name="name" value={edit?.name} minLength={2} maxLength={200} />
               <label className="input-group">
                 <span>Category</span>
-                <select name="category" className="select" value={category} onChange={(e) => setCategory(e.target.value)} required>
+                <select aria-label="Category" name="category" className="select" value={category} onChange={(e) => setCategory(e.target.value)} required>
                   {garmentCategories.map((c) => <option key={c}>{c}</option>)}
                 </select>
               </label>
@@ -498,6 +512,7 @@ export function CustomDesignDialog({ open, onClose }: { open: boolean; onClose: 
   const [front, setFront] = useState<string>();
   const [back, setBack] = useState<string>();
   const [category, setCategory] = useState("Dress Shirt");
+  const [previewSex, setPreviewSex] = useState<PreviewSex>();
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState<"front" | "back" | null>(null);
 
@@ -531,7 +546,7 @@ export function CustomDesignDialog({ open, onClose }: { open: boolean; onClose: 
       <div className="custom-dialog-grid">
         <section className="custom-preview-panel">
           <div className="preview-3d">
-            <Garment3D size={size} frontImage={imageUrl(front)} backImage={imageUrl(back)} category={category} />
+            <Garment3D size={size} frontImage={imageUrl(front)} backImage={imageUrl(back)} category={category} sex={previewSex} onSexChange={setPreviewSex} />
           </div>
           <div className="kpi-row size-button-row" aria-label="Choose garment size">
             {sizes.map((s) => (
@@ -545,6 +560,7 @@ export function CustomDesignDialog({ open, onClose }: { open: boolean; onClose: 
         <section className="custom-form-panel">
           <SaveForm
             button="Continue to checkout"
+            disabled={Boolean(uploading)}
             onSave={async (f) => {
               if (!front || !back) throw new Error("Please add both front and back artwork before continuing.");
               sessionStorage.setItem(CUSTOM_DRAFT_KEY, JSON.stringify({
@@ -555,7 +571,7 @@ export function CustomDesignDialog({ open, onClose }: { open: boolean; onClose: 
                 back,
                 notes: value(f, "notes"),
               }));
-              router.push(`/orders/new?design=custom&size=${size}`);
+              router.push(`/orders/new?design=custom&size=${size}${previewSex ? `&sex=${previewSex}` : ""}`);
             }}
           >
             <div className="form-grid">

@@ -1,0 +1,6 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import sharp from 'sharp';
+import { normalizeStudioRaster } from '../lib/studio-raster';
+test('server raster validation rejects spoofed SVG, malformed, oversized and over-dimensioned files', async () => { await assert.rejects(normalizeStudioRaster(Buffer.from('<svg><script/></svg>')), /SVG/); await assert.rejects(normalizeStudioRaster(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3]))); await assert.rejects(normalizeStudioRaster(Buffer.alloc(8388609)), /8 MB/); const large = await sharp({ create: { width: 4097, height: 2, channels: 4, background: '#ffffff' } }).png().toBuffer(); await assert.rejects(normalizeStudioRaster(large), /dimensions/); });
+test('server normalizes source orientation and retains real transparent PNG pixels without metadata', async () => { const input = await sharp({ create: { width: 32, height: 24, channels: 4, background: { r: 80, g: 120, b: 160, alpha: 0 } } }).png().toBuffer(); const result = await normalizeStudioRaster(input); assert.equal(result.info.width, 32); const { data } = await sharp(result.data).raw().toBuffer({ resolveWithObject: true }); assert.equal(data[3], 0); assert.equal((await sharp(result.data).metadata()).exif, undefined); });

@@ -1,0 +1,86 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { PGlite } from '@electric-sql/pglite';
+import { createStudioDocument } from '../lib/studio-document';
+test('studio RLS, revisions, MFA approval, private originals, publishing and pinned order snapshot', async () => {
+    const db = new PGlite();
+    try {
+        await db.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create schema private;create schema storage;
+create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;
+create table public.profiles(id uuid primary key,role text);create function private.current_role() returns text language sql stable security definer as $$select role from public.profiles where id=auth.uid()$$;
+create table public.designs(id uuid primary key default gen_random_uuid(),name text,category text,description text,base_price numeric,fabric text,front_asset_path text,back_asset_path text,is_published boolean,created_by uuid);
+create table public.custom_design_requests(id uuid primary key,requester_id uuid,status text);
+create table public.customers(id uuid primary key,auth_user_id uuid);create table public.orders(id uuid primary key,customer_id uuid);create table public.order_items(id uuid primary key,order_id uuid,design_id uuid);
+create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);create table storage.objects(bucket_id text,name text);alter table storage.objects enable row level security;create function storage.foldername(name text) returns text[] language sql as $$select string_to_array(name,'/')$$;
+grant usage on schema public,private,auth,storage to authenticated;grant select on public.profiles,public.designs,public.customers,public.orders,public.order_items to authenticated;`);
+        await db.exec(await readFile('supabase/migrations/20261203_design_studio.sql', 'utf8'));
+        const customer = crypto.randomUUID(), other = crypto.randomUUID(), admin = crypto.randomUUID(), draft = crypto.randomUUID(), source = crypto.randomUUID(), atlas = crypto.randomUUID(), adminAtlas = crypto.randomUUID(), adminSource=crypto.randomUUID(), requestId=crypto.randomUUID();
+        await db.query('insert into profiles values($1,$2),($3,$4),($5,$6)', [customer, 'customer', other, 'customer', admin, 'admin']);
+        await db.query('insert into custom_design_requests values($1,$2,$3)',[requestId,customer,'submitted']);
+        await db.exec('grant select on public.custom_design_requests to authenticated');
+        for (const [id, owner, kind] of [[source, customer, 'source'], [atlas, customer, 'atlas'], [adminAtlas, admin, 'atlas'], [adminSource, admin, 'source']])
+            await db.query('insert into studio_assets(id,owner_id,path,kind,mime,bytes,width,height) values($1,$2,$3,$4,$5,100,2048,2048)', [id, owner, `${owner}/${id}.png`, kind, 'image/png']);
+        const login = async (id: string, aal = 'aal1') => { await db.exec('reset role'); await db.query("select set_config('request.jwt.claim.sub',$1,false),set_config('request.jwt.claims',$2,false)", [id, JSON.stringify({ aal })]); await db.exec('set role authenticated'); };
+        const doc = createStudioDocument();
+        doc.requestId=requestId;
+        doc.sources = [{ id: crypto.randomUUID(), name: 'logo', url: `/api/studio/assets/${source}`, originalUrl: `/api/studio/assets/${source}`, width: 2048, height: 2048, provenance: 'uploaded' }];
+        const save = async (rev: number, status: string, asset = atlas, document = doc) => db.query('select public.studio_save($1,$2,$3::jsonb,$4,$5,$6) as draft', [draft, rev, JSON.stringify(document), asset, status, 'Reviewed']);
+        await login(customer);
+        await save(0, 'draft');
+        await assert.rejects(save(0, 'draft'), /Revision conflict/);
+        await assert.rejects(save(1, 'approved'), /MFA/);
+        await save(1, 'submitted');
+        assert.equal((await db.query<{status:string}>('select status from custom_design_requests')).rows[0].status,'artwork_review');
+        await login(other);
+        assert.equal((await db.query('select * from studio_drafts')).rows.length, 0);
+        assert.equal((await db.query('select * from studio_assets')).rows.length, 0);
+        await assert.rejects(save(2, 'draft'), /access denied/);
+        await assert.rejects(db.query('update studio_drafts set status=$1', ['approved']), /permission denied/);
+        await login(admin);
+        await assert.rejects(save(2, 'approved', adminAtlas), /access denied|MFA/);
+        await db.query("select set_config('request.jwt.claims','{}',false)");
+        await assert.rejects(save(2,'approved',adminAtlas),/access denied|MFA/);
+        await assert.rejects(db.query('select studio_publish($1,2,500,$2,$3)',[draft,'Cotton','Unverified session must fail']),/MFA/);
+        await login(admin, 'aal2');
+        doc.sources.push({id:crypto.randomUUID(),name:'Admin-refined logo',url:`/api/studio/assets/${adminSource}`,originalUrl:`/api/studio/assets/${adminSource}`,width:2048,height:2048,provenance:'uploaded'});
+        await save(2, 'approved', adminAtlas);
+        await login(customer);
+        assert.ok((await db.query<{id:string}>('select id from studio_assets')).rows.some(r=>r.id===adminSource));
+        await login(admin,'aal2');
+        const outputs=Object.fromEntries(['male','female'].flatMap(fit=>['XS','S','M','L','XL','XXL'].map(size=>[fit+'_'+size,'/api/studio/assets/'+adminAtlas])));
+        await db.query('select studio_variant_atlases($1,3,$2::jsonb)',[draft,JSON.stringify(outputs)]);
+        const published = await db.query<{
+            id: string;
+        }>('select studio_publish($1,3,500,$2,$3) as id', [draft, 'Cotton', 'Verified studio catalog design']);
+        const design = published.rows[0].id;
+        await login(other);
+        const visible = (await db.query<{
+            id: string;
+        }>('select id from studio_assets')).rows.map(r => r.id);
+        assert.deepEqual(visible, [adminAtlas]);
+        assert.equal((await db.query('select * from studio_revisions')).rows.length, 0);
+        await db.exec('reset role');
+        const cust = crypto.randomUUID(), order = crypto.randomUUID();
+        await db.query('insert into customers values($1,$2)', [cust, other]);
+        await db.query('insert into orders values($1,$2)', [order, cust]);
+        await db.query('insert into order_items values($1,$2,$3)', [crypto.randomUUID(), order, design]);
+        const snapshot = (await db.query<{
+            studio_snapshot: unknown;
+        }>('select studio_snapshot from order_items')).rows[0].studio_snapshot;
+        assert.ok(snapshot);
+        await db.query('update designs set is_published=false');
+        await login(other);
+        assert.deepEqual((await db.query<{
+            id: string;
+        }>('select id from studio_assets')).rows.map(r => r.id), [adminAtlas]);
+        await db.exec('reset role');
+        assert.deepEqual((await db.query<{
+            studio_snapshot: unknown;
+        }>('select studio_snapshot from order_items')).rows[0].studio_snapshot, snapshot);
+    }
+    finally {
+        await db.close();
+    }
+});
