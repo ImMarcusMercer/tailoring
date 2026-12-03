@@ -254,7 +254,8 @@ def build_oxford(body, bones, sex, size="M", simulate=True, category="Dress Shir
     shoulder = Vector(bones["upperarm01.L"])
     neck = Vector(bones["neck01"])
     chest = measurements["chest"]; waist = measurements["waist"]; hip = measurements["hip"]
-    short = category in ("Polo", "T-Shirt", "Jersey")
+    sleeveless = category == "Sleeveless Jersey"
+    short = category in ("Polo", "T-Shirt", "Jersey", "Sleeveless Jersey")
     dress = category == "Dress"
     blazer = category == "Blazer"
     hem_z = Vector(bones["upperleg01.L"]).z - (.35 if dress else .16 if blazer else .08 if short else .13)
@@ -268,7 +269,7 @@ def build_oxford(body, bones, sex, size="M", simulate=True, category="Dress Shir
     front_depth = lambda z: interpolate([(hem_z,abs(hip["front_m"]-cy)+(.070 if dress else .023)),(waist["height_m"],abs(waist["front_m"]-cy)+0.025),(chest["height_m"],abs(chest_front-cy)+0.038),(shoulder_z-.06,abs(chest_front-cy)+0.038),(neck_z,0.09)],z)
     back_depth = lambda z: interpolate([(hem_z,abs(hip["back_m"]-cy)+(.085 if dress else .055)),(waist["height_m"],abs(waist["back_m"]-cy)+0.045),(chest["height_m"],abs(chest["back_m"]-cy)+0.035),(neck_z,0.075)],z)
     U,V = 48,40
-    neck_column = 5
+    neck_column = 8 if sleeveless else 5
     underarm_row = round(V*(shoulder_z-(.16 if sex=='female' else .18)-hem_z)/(shoulder_z-hem_z))
     verts, uv, faces, slots, seams = [],[],[],[],[]
     face_uvs={}
@@ -306,15 +307,15 @@ def build_oxford(body, bones, sex, size="M", simulate=True, category="Dress Shir
                     blend=(v-.84)/.16;blend=blend*blend*(3-2*blend)
                     if n<=neck_fraction:
                         angle=u/neck_fraction*math.pi/2
-                        edge_x=math.sin(angle)*(0.066 if sex=="female" else 0.075)
-                        edge_y=neck.y+(1 if back else -1)*(0.044 if sex=="female" else 0.052)*math.cos(angle)
+                        edge_x=math.sin(angle)*((.086 if sex=="female" else .095) if sleeveless else (0.066 if sex=="female" else 0.075))
+                        edge_y=neck.y+(1 if back else -1)*((.065 if sleeveless else .044) if sex=="female" else (.072 if sleeveless else .052))*math.cos(angle)
                     else:
                         along=(n-neck_fraction)/(1-neck_fraction)
-                        edge_x=math.copysign((0.066 if sex=="female" else .075)*(1-along)+(abs(shoulder.x)+.026)*along,u)
+                        edge_x=math.copysign((0.066 if sex=="female" else .075)*(1-along)+(abs(shoulder.x)+(-.022 if sleeveless else .026))*along,u)
                         edge_y=neck.y+(1 if back else -1)*.035*math.sin(along*math.pi)
-                    drop = .004 if back else (.075 if category=="Jersey" else .035 if category in ("T-Shirt","Dress") else .025)
+                    drop = (.025 if sleeveless else .004) if back else (.105 if sleeveless else .075 if category=="Jersey" else .035 if category in ("T-Shirt","Dress") else .025)
                     edge_z=neck_z-drop*(1-min(1,n/neck_fraction)) if n<=neck_fraction else neck_z+(shoulder_z-neck_z)*(n-neck_fraction)/(1-neck_fraction)
-                    if category=='T-Shirt' and not back and n<=neck_fraction:
+                    if (category=='T-Shirt' or sleeveless) and not back and n<=neck_fraction:
                         edge_z=neck_z-drop*math.sqrt(max(0,1-(n/neck_fraction)**2))
                     if blazer and not back:
                         edge_z=waist["height_m"]+.10+(neck_z-waist["height_m"]-.10)*min(1,n/(neck_fraction+.12))
@@ -341,11 +342,11 @@ def build_oxford(body, bones, sex, size="M", simulate=True, category="Dress Shir
             p=Vector(verts[index]);u=(abs(p.x)-(.066 if sex=='female' else .075))*.8+.02
             x,y,w,h=ATLAS[side]
             return (x+max(.005,min(w-.005,u)),.84+(p.y-neck.y)*.8)
-        face_uvs[len(faces)]=[shoulder_uv(i) for i in (front[V][col],back[V][col],back[V][col+1],front[V][col+1])]
+        face_uvs[len(faces)]=[panel_uv('collar',col/U,0),panel_uv('collar',col/U,1),panel_uv('collar',(col+1)/U,1),panel_uv('collar',(col+1)/U,0)] if sleeveless else [shoulder_uv(i) for i in (front[V][col],back[V][col],back[V][col+1],front[V][col+1])]
         faces.append((front[V][col],back[V][col],back[V][col+1],front[V][col+1])); slots.append(0)
 
     # Match each sleeve-cap edge one-for-one to its front/back armscye edge.
-    for column,side in (() if dress else ((0,"R"),(U,"L"))):
+    for column,side in (() if dress or sleeveless else ((0,"R"),(U,"L"))):
         root = [front[row][column] for row in range(underarm_row,V+1)] + [back[row][column] for row in range(V-1,underarm_row,-1)]
         centre = sum((Vector(verts[i]) for i in root),Vector())/len(root)
         arm = Vector(bones[f"upperarm01.{side}"])
@@ -398,6 +399,17 @@ def build_oxford(body, bones, sex, size="M", simulate=True, category="Dress Shir
                     face_uvs[len(faces)]=[sleeve_uv(angular_u[j],t-1/34),sleeve_uv(1,t-1/34),sleeve_uv(1,t),sleeve_uv(angular_u[j],t)]
                 faces.append((previous[j],previous[(j+1)%len(root)],current[(j+1)%len(root)],current[j]));slots.append(1 if t>.88 else 0)
             previous=current
+    if sleeveless:
+        # Narrow sewn armhole bindings follow the open armscye, with no sleeve geometry.
+        for column in (0,U):
+            root=[front[row][column] for row in range(underarm_row,V+1)]+[back[row][column] for row in range(V-1,underarm_row-1,-1)]
+            current=[]
+            for j,index in enumerate(root):
+                p=Vector(verts[index]);p.x-=math.copysign(.008,p.x)
+                current.append(len(verts));verts.append(tuple(p));uv.append(panel_uv('collar',j/len(root),.9))
+            for j in range(len(root)):
+                k=(j+1)%len(root);face_uvs[len(faces)]=[panel_uv('collar',j/len(root),.7),panel_uv('collar',(j+1)/len(root),.7),panel_uv('collar',(j+1)/len(root),.9),panel_uv('collar',j/len(root),.9)]
+                faces.append((root[j],root[k],current[k],current[j]));slots.append(1)
     # Neckline loop, split at center front for the collar stand and fall.
     left=U//2-neck_column; right=U//2+neck_column
     neckline=[front[V][c] for c in range(left,right+1)]+[back[V][c] for c in range(right,left-1,-1)]
@@ -409,7 +421,7 @@ def build_oxford(body, bones, sex, size="M", simulate=True, category="Dress Shir
         collar_path=[back[V][c] for c in range(right,left-1,-1)]
     previous=collar_path
     collar_start=len(verts)
-    collar_rings=3 if category in ("T-Shirt","Jersey","Dress") else 7
+    collar_rings=3 if category in ("T-Shirt","Jersey","Dress","Sleeveless Jersey") else 7
     for ring in range(1,collar_rings+1):
         t=ring/7
         current=[]
@@ -469,6 +481,8 @@ def build_oxford(body, bones, sex, size="M", simulate=True, category="Dress Shir
         add_tailored_details(shirt,bones,waist)
     if dress:
         shirt["construction"]="fitted front/back bodice panels, open armscyes, A-line skirt flare, narrow neckline binding"
+    elif sleeveless:
+        shirt["construction"]="scoop-neck sports jersey, joined shoulder straps, open armscyes, sewn narrow neck and armhole bindings, curved front/back panels"
     elif short:
         shirt["construction"]=f"{category} front/back panels, sewn short sleeve caps, {'V neck binding' if category=='Jersey' else 'crew binding' if category=='T-Shirt' else 'folded collar and three-button placket'}"
     return shirt,measurements
@@ -720,8 +734,10 @@ def render_views(shirt,bones,directory,condition="plain",resolution=640,jpeg=Fal
         ("collar",(.15,-3,.6),Vector(bones["neck01"])-Vector((0,0,.035)),.36),
         ("shoulder-armpit",(2,-3,.35),Vector(bones["upperarm01.L"])-Vector((0,0,.06)),.47),
         ("cuffs-hem",(.5,-3,.15),Vector((0,-.04,Vector(bones["upperleg01.L"]).z-.04)),.92)]
-    if shirt.get('category')=='Pants':
+    if shirt.get('category') in ('Pants','Shorts'):
         views[-3:]=[("collar",(.15,-3,.6),Vector((0,-.02,bones['spine04'][2]-.025)),.45),("shoulder-armpit",(2,-3,.35),Vector((0,0,bones['upperleg01.L'][2]-.08)),.48),("cuffs-hem",(.5,-3,.15),Vector((0,0,.20)),.68)]
+    if shirt.get('category')=='Shorts':
+        views[-1]=("cuffs-hem",(.5,-3,.15),Vector((0,0,min(p.z for p in bounds)+.025)),.65)
     elif shirt.get('category')=='Dress':
         views[-1]=("cuffs-hem",(.5,-3,.15),Vector((0,0,Vector(bones['upperleg01.L']).z-.30)),.85)
     if resolution<=256 or jpeg:

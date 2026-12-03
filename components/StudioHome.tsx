@@ -1,0 +1,54 @@
+"use client";
+import {useEffect,useMemo,useState} from 'react';
+import Link from 'next/link';
+import {Plus,Clock,FolderOpen,RefreshCw,Shirt} from 'lucide-react';
+import PageHeader from './PageHeader';
+import {useShop} from './ShopProvider';
+import {localDrafts,type StudioDraft} from '@/lib/studio-store';
+
+type DesignSummary=Pick<StudioDraft,'id'|'owner_id'|'name'|'status'|'revision'|'updated_at'>&{category:string};
+export default function StudioHome(){
+  const {user}=useShop();
+  const [drafts,setDrafts]=useState<DesignSummary[]>([]),[recoveries,setRecoveries]=useState<StudioDraft[]>([]);
+  const [tab,setTab]=useState<'recent'|'owned'>('recent'),[search,setSearch]=useState(''),[loading,setLoading]=useState(true),[error,setError]=useState(''),[reload,setReload]=useState(0);
+  useEffect(()=>{
+    let cancelled=false;
+    const read=async()=>{
+      const local=(await localDrafts().catch(error=>{if(user.demo)throw error;return [];})).filter(d=>d.owner_id===user.id);
+      if(!cancelled)setRecoveries(local.filter(d=>d.id.startsWith('recovery-')));
+      let rows:DesignSummary[]=local.filter(d=>!d.id.startsWith('recovery-')).map(d=>({...d,category:d.document.category}));
+      if(!user.demo){
+        rows=[];let offset:number|null=0;
+        while(offset!==null&&!cancelled){
+          const response:Response=await fetch(`/api/studio/drafts?library=1&offset=${offset}`);
+          const data:{drafts:DesignSummary[];nextOffset?:number|null;error?:string}=await response.json();
+          if(!response.ok)throw new Error(data.error || 'Could not load your saved designs.');
+          rows.push(...data.drafts.filter(d=>d.owner_id===user.id));
+          offset=typeof data.nextOffset==='number'&&data.nextOffset>offset?data.nextOffset:null;
+        }
+      }
+      if(!cancelled){setDrafts(rows.sort((a,b)=>b.updated_at.localeCompare(a.updated_at)));setError('');}
+    };
+    void read().catch(e=>{if(!cancelled)setError(e.message);}).finally(()=>{if(!cancelled)setLoading(false);});
+    return()=>{cancelled=true;};
+  },[user.id,user.demo,reload]);
+  const rows=useMemo(()=>{
+    const matches=drafts.filter(d=>`${d.name} ${d.category}`.toLowerCase().includes(search.toLowerCase()));
+    return tab==='recent'?matches.slice(0,12):matches;
+  },[drafts,search,tab]);
+  return <div className="studio-home">
+    <PageHeader title="Design Studio" subtitle="Start something new or pick up where you left off." action={<Link className="btn btn-primary" href="/designs/studio/editor?new=1"><Plus size={18}/>New design</Link>}/>
+    <div className="studio-home-start">
+      <Link className="glass card studio-home-new" href="/designs/studio/editor?new=1"><Plus size={28}/><h2>Create a new design</h2><p>Choose your clothing, add colors, artwork and text, and preview it in 3D.</p></Link>
+      <Link className="glass card" href="/designs"><Shirt size={28}/><h2>Explore the catalog</h2><p>Find a published design and customize a private copy.</p></Link>
+    </div>
+    {recoveries.length>0 && <section className="studio-home-recovery" aria-label="Browser drafts"><h2>Continue on this device</h2><p className="muted">Unsaved work recovered in this browser. Account designs are listed below.</p><div className="studio-home-recovery-grid">{recoveries.map(d=>{
+      const slot=d.id===`recovery-${user.id}`?'upper':d.id.endsWith('-outfit-shorts')?'Shorts':d.id.endsWith('-outfit-pants')?'Pants':d.id.startsWith(`recovery-${user.id}-archive-`)?d.id.slice(`recovery-${user.id}-`.length):null;
+      return slot&&<Link className="glass card" key={d.id} href={`/designs/studio/editor?recovery=${slot}`}><Clock size={18}/><strong>{d.name || 'Untitled design'}</strong><span>{d.document.category} · {new Date(d.updated_at).toLocaleString()}</span><b>Continue editing →</b></Link>;
+    })}</div></section>}
+    <section aria-label="Your saved designs">
+      <div className="studio-home-toolbar"><div role="group" aria-label="Design library filter"><button className={`btn ${tab==='recent'?'btn-accent':'btn-ghost'}`} aria-pressed={tab==='recent'} onClick={()=>setTab('recent')}><Clock size={17}/>Recent</button><button className={`btn ${tab==='owned'?'btn-accent':'btn-ghost'}`} aria-pressed={tab==='owned'} onClick={()=>setTab('owned')}><FolderOpen size={17}/>My designs</button></div><input className="input" aria-label="Search my designs" placeholder="Search your designs" value={search} onChange={e=>setSearch(e.target.value)}/><button className="btn btn-ghost" onClick={()=>setReload(n=>n+1)} aria-label="Refresh design library"><RefreshCw size={17}/></button></div>
+      {loading?<p role="status">Loading your designs…</p>:error?<p role="alert">{error}</p>:!rows.length?<div className="glass card empty-state"><h2>{search?'No matching designs':'Your next idea starts here'}</h2><p>{search?'Try another name or clothing type.':'Create a design and save a draft to find it here.'}</p></div>:<div className="studio-home-designs">{rows.map(d=><article key={d.id} className="glass card studio-home-design"><div className="studio-home-design-icon"><Shirt size={40}/><span>{d.category}</span></div><h2>{d.name}</h2><span className="muted">{d.status} · Revision {d.revision}</span><time dateTime={d.updated_at}>{new Date(d.updated_at).toLocaleString()}</time><Link className="btn btn-accent" href={`/designs/studio/editor?draft=${encodeURIComponent(d.id)}`}>Open design</Link></article>)}</div>}
+    </section>
+  </div>;
+}

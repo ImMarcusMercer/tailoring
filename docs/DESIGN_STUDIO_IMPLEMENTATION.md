@@ -5,6 +5,22 @@ studio. See [the UI revision report](DESIGN_STUDIO_UI_REVISION.md) for the curre
 controls, before/after screenshots and UI acceptance results. The architecture,
 asset matrices, storage and security requirements below still apply.
 
+The current garment expansion and creation routing are documented in
+[Studio garment additions](STUDIO_GARMENT_ADDITIONS.md). Coverage is now 108
+garments across nine UV template families, including sleeveless jerseys and shorts,
+with optional shorts/pants in upper-garment previews. See the
+[exact asset matrix](studio-asset-coverage.csv).
+The upper and lower can now be edited together on the same page; see
+[the outfit editor report](STUDIO_OUTFIT_EDITOR.md) for controls, independent
+draft saving, recovery and validation evidence.
+The first-visit spotlight guide and replayable **?** help control are described in
+[the tutorial report](STUDIO_TUTORIAL.md).
+The searchable shapes, patterns and editable layout library is documented in
+[the premade artwork report](STUDIO_PREMADE_ARTWORK.md).
+
+The Studio home menu, exact fit-specific panel outlines and independent width/
+height handles are documented in [the workspace and home report](STUDIO_WORKSPACE_AND_HOME.md).
+
 Implementation branch: `feature/salapang-design-studio`.
 This implements the consolidated brief in `salapang-design-studio-complete-agent-prompt.md`.
 Earlier uncommitted work was preserved. The pre-studio tracked diff and an

@@ -2,7 +2,7 @@
 No geometry is changed. Physical panel dimensions are approximate UV derivative
 calibrations, explicitly labelled provisional and local to a panel centre.
 """
-import json,struct,hashlib,math
+import json,struct,hashlib,math,sys
 from collections import defaultdict
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFilter
@@ -14,7 +14,12 @@ def glb(path):
         a=j['accessors'][i];v=j['bufferViews'][a['bufferView']];width={'SCALAR':1,'VEC2':2,'VEC3':3}[a['type']];fmt={5126:'f',5125:'I',5123:'H'}[a['componentType']];step=struct.calcsize(fmt)*width;stride=v.get('byteStride',step);start=offset+v.get('byteOffset',0)+a.get('byteOffset',0)
         return [struct.unpack_from('<'+fmt*width,data,start+k*stride) for k in range(a['count'])]
     return j,acc
-manifest=json.loads((ROOT/'public/assets/3d/v2/manifest.json').read_text());registry={ 'version':VERSION,'resolution':2048,'origin':'top-left glTF UV0','bleedPixels':4,'sizing':'approximate; local UV calibration, provisional bodies; shop validation required','templates':[] }
+additions='--additions' in sys.argv
+manifest=json.loads((ROOT/('public/assets/3d/additions/manifest.json' if additions else 'public/assets/3d/v2/manifest.json')).read_text())
+registry=json.loads((OUT/'registry.json').read_text()) if additions else { 'version':VERSION,'resolution':2048,'origin':'top-left glTF UV0','bleedPixels':4,'sizing':'approximate; local UV calibration, provisional bodies; shop validation required','templates':[] }
+if additions:
+    categories={r['category'] for r in manifest['variants']}
+    registry['templates']=[t for t in registry['templates'] if t['category'] not in categories]
 for category in sorted({r['category'] for r in manifest['variants']}):
     slug=category.lower().replace(' ','-');directory=OUT/slug;directory.mkdir(exist_ok=True)
     records=[r for r in manifest['variants'] if r['category']==category];variants={};canonical=[]
@@ -75,4 +80,4 @@ for category in sorted({r['category'] for r in manifest['variants']}):
     (directory/'guide.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2048 2048"><g fill="none" stroke="#526575" stroke-width="0.5">'+''.join('<path d="'+p+'"/>' for p in paths)+'</g>'+''.join(f'<text x="{p["rect"][0]*2048+12}" y="{p["rect"][1]*2048+30}" font-size="24">{p["id"]} UP</text>' for p in panels)+'</svg>')
     registry['templates'].append({'id':slug,'category':category,'version':VERSION,'resolution':2048,'printableMaterials':['Fabric_Atlas','Fabric_Trim'],'panels':panels,'mask':f'/assets/3d/studio/{slug}/mask.png','guidePng':f'/assets/3d/studio/{slug}/guide.png','guideSvg':f'/assets/3d/studio/{slug}/guide.svg','blank':f'/assets/3d/studio/{slug}/blank.png','example':f'/assets/3d/studio/{slug}/example.png','variants':variants})
     print(slug,'12 fitted variants',flush=True)
-(OUT/'registry.json').write_text(json.dumps(registry,indent=2));print('EXPORTED_84_VARIANTS_7_TEMPLATES')
+(OUT/'registry.json').write_text(json.dumps(registry,indent=2));print('EXPORTED',sum(len(t['variants']) for t in registry['templates']),'VARIANTS',len(registry['templates']),'TEMPLATES')

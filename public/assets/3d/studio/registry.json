@@ -4085,6 +4085,1172 @@
           "triangles": 91952
         }
       }
+    },
+    {
+      "id": "shorts",
+      "category": "Shorts",
+      "version": "retail-panels-v2-uv1",
+      "resolution": 2048,
+      "printableMaterials": [
+        "Fabric_Atlas",
+        "Fabric_Trim"
+      ],
+      "panels": [
+        {
+          "id": "front",
+          "rect": [
+            0,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "back",
+          "rect": [
+            0.5,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "leftSleeve",
+          "rect": [
+            0,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "rightSleeve",
+          "rect": [
+            0.26,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "collar",
+          "rect": [
+            0.52,
+            0.32,
+            0.46,
+            0.08
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "leftCuff",
+          "rect": [
+            0.52,
+            0.24000000000000005,
+            0.22,
+            0.05
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "rightCuff",
+          "rect": [
+            0.76,
+            0.24000000000000005,
+            0.22,
+            0.05
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "waistband",
+          "rect": [
+            0,
+            0.005000000000000039,
+            1,
+            0.04
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        }
+      ],
+      "mask": "/assets/3d/studio/shorts/mask.png",
+      "guidePng": "/assets/3d/studio/shorts/guide.png",
+      "guideSvg": "/assets/3d/studio/shorts/guide.svg",
+      "blank": "/assets/3d/studio/shorts/blank.png",
+      "example": "/assets/3d/studio/shorts/example.png",
+      "variants": {
+        "female_L": {
+          "asset": "/assets/3d/additions/glb/garment_shorts_female_L.glb",
+          "sha256": "194faa7fea968e486c43798f1dbb9a803738249efda08336b701238f02a15583",
+          "panelCm": {
+            "front": [
+              64.27,
+              32.3
+            ],
+            "back": [
+              61.54,
+              29.95
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              30,
+              50
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              105.34,
+              3.58
+            ]
+          },
+          "triangles": 117536
+        },
+        "female_M": {
+          "asset": "/assets/3d/additions/glb/garment_shorts_female_M.glb",
+          "sha256": "58ac66533843e9401099603db0f8e7a9d04fd7b626b1edebd2d57a79c4176c55",
+          "panelCm": {
+            "front": [
+              62.59,
+              31.9
+            ],
+            "back": [
+              59.97,
+              29.9
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              30,
+              50
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              101.16,
+              3.6
+            ]
+          },
+          "triangles": 117536
+        },
+        "female_S": {
+          "asset": "/assets/3d/additions/glb/garment_shorts_female_S.glb",
+          "sha256": "2e1cd3d530d353a7b83e6b9e7e8ef8776fa1e8e5ec42fbe5caf5f96676db9945",
+          "panelCm": {
+            "front": [
+              59.4,
+              29.82
+            ],
+            "back": [
+              58.07,
+              30.05
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              30,
+              50
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              96.09,
+              3.58
+            ]
+          },
+          "triangles": 117536
+        },
+        "female_XL": {
+          "asset": "/assets/3d/additions/glb/garment_shorts_female_XL.glb",
+          "sha256": "5a8e80fa970e168f88028835e084b380976403bda836c715649f9c582af32934",
+          "panelCm": {
+            "front": [
+              66.37,
+              32.59
+            ],
+            "back": [
+              63.47,
+              30.0
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              30,
+              50
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              110.91,
+              3.55
+            ]
+          },
+          "triangles": 117536
+        },
+        "female_XS": {
+          "asset": "/assets/3d/additions/glb/garment_shorts_female_XS.glb",
+          "sha256": "ef4ffee318de740b662f7ab0f084da6ef23f1383776eff91bc7f9ab2391b9658",
+          "panelCm": {
+            "front": [
+              55.62,
+              29.47
+            ],
+            "back": [
+              55.44,
+              29.86
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              30,
+              50
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              91.04,
+              3.56
+            ]
+          },
+          "triangles": 117536
+        },
+        "female_XXL": {
+          "asset": "/assets/3d/additions/glb/garment_shorts_female_XXL.glb",
+          "sha256": "7f9895597118ec8109411a53de3cf33da1e0ac34b54e3ccc1f014b3da1aa940f",
+          "panelCm": {
+            "front": [
+              68.48,
+              32.95
+            ],
+            "back": [
+              65.4,
+              30.05
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              30,
+              50
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              114.66,
+              3.56
+            ]
+          },
+          "triangles": 117536
+        },
+        "male_L": {
+          "asset": "/assets/3d/additions/glb/garment_shorts_male_L.glb",
+          "sha256": "48b21f5a258dc3750ec8a2a1327bbfd6d7f2b7aede1326204ae4032c19febd08",
+          "panelCm": {
+            "front": [
+              65.09,
+              38.62
+            ],
+            "back": [
+              64.99,
+              38.76
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              30,
+              50
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              99.78,
+              3.6
+            ]
+          },
+          "triangles": 117536
+        },
+        "male_M": {
+          "asset": "/assets/3d/additions/glb/garment_shorts_male_M.glb",
+          "sha256": "54d2be877600976d770dbe350c5f9fefb4b982534c0eaf01f1f3bb769991dde1",
+          "panelCm": {
+            "front": [
+              62.96,
+              38.59
+            ],
+            "back": [
+              62.91,
+              38.75
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              30,
+              50
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              95.69,
+              3.6
+            ]
+          },
+          "triangles": 117536
+        },
+        "male_S": {
+          "asset": "/assets/3d/additions/glb/garment_shorts_male_S.glb",
+          "sha256": "e274055e612bfd399fb1f8659d6ba0c200398a9d7794501d17c181bee6c5f400",
+          "panelCm": {
+            "front": [
+              60.82,
+              38.55
+            ],
+            "back": [
+              60.77,
+              38.72
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              30,
+              50
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              91.61,
+              3.6
+            ]
+          },
+          "triangles": 117536
+        },
+        "male_XL": {
+          "asset": "/assets/3d/additions/glb/garment_shorts_male_XL.glb",
+          "sha256": "bc056ee933667df6e7bed6071b362da0981bf55f3e72fa68fe698b113bc97ea4",
+          "panelCm": {
+            "front": [
+              67.2,
+              38.66
+            ],
+            "back": [
+              67.15,
+              38.79
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              30,
+              50
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              103.63,
+              3.6
+            ]
+          },
+          "triangles": 117536
+        },
+        "male_XS": {
+          "asset": "/assets/3d/additions/glb/garment_shorts_male_XS.glb",
+          "sha256": "9157df5c2735aef073e8b61268f8257c318e339251b0bc9a937590e373631ac4",
+          "panelCm": {
+            "front": [
+              58.66,
+              38.53
+            ],
+            "back": [
+              58.66,
+              38.7
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              30,
+              50
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              87.76,
+              3.6
+            ]
+          },
+          "triangles": 117536
+        },
+        "male_XXL": {
+          "asset": "/assets/3d/additions/glb/garment_shorts_male_XXL.glb",
+          "sha256": "78bda28c266b9fbf32664d2cb0ccc5bf550a383f659eb8c96ccc40ed659613d0",
+          "panelCm": {
+            "front": [
+              69.36,
+              38.72
+            ],
+            "back": [
+              69.27,
+              38.81
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              30,
+              50
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              107.72,
+              3.6
+            ]
+          },
+          "triangles": 117536
+        }
+      }
+    },
+    {
+      "id": "sleeveless-jersey",
+      "category": "Sleeveless Jersey",
+      "version": "retail-panels-v2-uv1",
+      "resolution": 2048,
+      "printableMaterials": [
+        "Fabric_Atlas",
+        "Fabric_Trim"
+      ],
+      "panels": [
+        {
+          "id": "front",
+          "rect": [
+            0,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "back",
+          "rect": [
+            0.5,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "leftSleeve",
+          "rect": [
+            0,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "rightSleeve",
+          "rect": [
+            0.26,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "collar",
+          "rect": [
+            0.52,
+            0.32,
+            0.46,
+            0.08
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "leftCuff",
+          "rect": [
+            0.52,
+            0.24000000000000005,
+            0.22,
+            0.05
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "rightCuff",
+          "rect": [
+            0.76,
+            0.24000000000000005,
+            0.22,
+            0.05
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "waistband",
+          "rect": [
+            0,
+            0.005000000000000039,
+            1,
+            0.04
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        }
+      ],
+      "mask": "/assets/3d/studio/sleeveless-jersey/mask.png",
+      "guidePng": "/assets/3d/studio/sleeveless-jersey/guide.png",
+      "guideSvg": "/assets/3d/studio/sleeveless-jersey/guide.svg",
+      "blank": "/assets/3d/studio/sleeveless-jersey/blank.png",
+      "example": "/assets/3d/studio/sleeveless-jersey/example.png",
+      "variants": {
+        "female_L": {
+          "asset": "/assets/3d/additions/glb/garment_sleeveless-jersey_female_L.glb",
+          "sha256": "f5e84c7245da75366e4358f93d04add977f77de9d6ea6b41510aa2e0aad5ba0f",
+          "panelCm": {
+            "front": [
+              54.11,
+              59.72
+            ],
+            "back": [
+              53.97,
+              59.41
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              55.7,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 65008
+        },
+        "female_M": {
+          "asset": "/assets/3d/additions/glb/garment_sleeveless-jersey_female_M.glb",
+          "sha256": "71b1b65604118493db1bb3aa5b2595f9302dd8597f25b9a431698695ad07fc6b",
+          "panelCm": {
+            "front": [
+              52.09,
+              59.7
+            ],
+            "back": [
+              51.95,
+              59.4
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              56.44,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 65008
+        },
+        "female_S": {
+          "asset": "/assets/3d/additions/glb/garment_sleeveless-jersey_female_S.glb",
+          "sha256": "2f0974f867fd29760a8997f3da33b6d5be71241f533a7d30ae122810ccb5f628",
+          "panelCm": {
+            "front": [
+              50.04,
+              59.68
+            ],
+            "back": [
+              49.91,
+              59.4
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              55.61,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 65008
+        },
+        "female_XL": {
+          "asset": "/assets/3d/additions/glb/garment_sleeveless-jersey_female_XL.glb",
+          "sha256": "820958b5575c0f201a446bf07adb76ba2b268733402e1dd4eed0631f6366cf65",
+          "panelCm": {
+            "front": [
+              56.15,
+              59.76
+            ],
+            "back": [
+              56.0,
+              59.42
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              56.61,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 65008
+        },
+        "female_XS": {
+          "asset": "/assets/3d/additions/glb/garment_sleeveless-jersey_female_XS.glb",
+          "sha256": "3344c2167891fb1ef3ef7112b3e331bc9ba7dda1c8159bb7b052040794f6c906",
+          "panelCm": {
+            "front": [
+              48.02,
+              59.66
+            ],
+            "back": [
+              47.88,
+              59.39
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              55.64,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 65008
+        },
+        "female_XXL": {
+          "asset": "/assets/3d/additions/glb/garment_sleeveless-jersey_female_XXL.glb",
+          "sha256": "592a2bc4e65667067afa5710cec6afd8bd5804d31eb98cc7db57050705beea36",
+          "panelCm": {
+            "front": [
+              58.18,
+              59.78
+            ],
+            "back": [
+              58.03,
+              59.43
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              56.76,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 65008
+        },
+        "male_L": {
+          "asset": "/assets/3d/additions/glb/garment_sleeveless-jersey_male_L.glb",
+          "sha256": "b3596931d63cef43657a587450ac53fb345a6b249b03c6163c7fa4318b61671b",
+          "panelCm": {
+            "front": [
+              58.17,
+              64.66
+            ],
+            "back": [
+              58.2,
+              64.38
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              61.92,
+              1.62
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 65088
+        },
+        "male_M": {
+          "asset": "/assets/3d/additions/glb/garment_sleeveless-jersey_male_M.glb",
+          "sha256": "f265350a02d8b2c64c7ae37255014d80eb92b336afcbee0a42fe5bb84edf2415",
+          "panelCm": {
+            "front": [
+              56.0,
+              64.66
+            ],
+            "back": [
+              56.03,
+              64.39
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              62.04,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 65088
+        },
+        "male_S": {
+          "asset": "/assets/3d/additions/glb/garment_sleeveless-jersey_male_S.glb",
+          "sha256": "660f5b7d43e2ca22ac53c940db606dd6b254895068edeacd5fad0dd17513e5b6",
+          "panelCm": {
+            "front": [
+              53.85,
+              64.67
+            ],
+            "back": [
+              53.88,
+              64.38
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              62.01,
+              1.62
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 65088
+        },
+        "male_XL": {
+          "asset": "/assets/3d/additions/glb/garment_sleeveless-jersey_male_XL.glb",
+          "sha256": "85d0b2bf47ac36bff0e0c9e30aad7a715deaf355644b0b6160105d41ab489266",
+          "panelCm": {
+            "front": [
+              60.34,
+              64.65
+            ],
+            "back": [
+              60.39,
+              64.39
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              61.78,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 65088
+        },
+        "male_XS": {
+          "asset": "/assets/3d/additions/glb/garment_sleeveless-jersey_male_XS.glb",
+          "sha256": "61c578478a72ecd81ac6d1c5b43c59ad3c79a20e75b53c68e81dee4d18d42025",
+          "panelCm": {
+            "front": [
+              51.74,
+              64.68
+            ],
+            "back": [
+              51.7,
+              64.38
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              62.26,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 65088
+        },
+        "male_XXL": {
+          "asset": "/assets/3d/additions/glb/garment_sleeveless-jersey_male_XXL.glb",
+          "sha256": "dc059a9d1b2a7809ad4bcfe8f698bc9190c12c0d5dae2a47bdebece596d6fd12",
+          "panelCm": {
+            "front": [
+              62.52,
+              64.64
+            ],
+            "back": [
+              62.57,
+              64.38
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              61.8,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 65088
+        }
+      }
     }
   ]
 }

@@ -1,0 +1,109 @@
+category,sex,size,asset,sha256,bytes,technical_validation,action
+Blazer,female,XS,/assets/3d/v2/glb/garment_blazer_female_XS.glb,eb7a6d48fdd81c8d010289f4564383a4b8d51dd08040cf6e3c91e2fc5a2a195b,2017604,pass,preserved
+Blazer,female,S,/assets/3d/v2/glb/garment_blazer_female_S.glb,611aacbdac8a353adc214a94d5ed6e7b938375376958377cbf6bb0c7f145e5bf,2017132,pass,preserved
+Blazer,female,M,/assets/3d/v2/glb/garment_blazer_female_M.glb,0e554d3552309f785a40a68d3182df5340564a45815ffe13b0725ff32037f6af,2017128,pass,preserved
+Blazer,female,L,/assets/3d/v2/glb/garment_blazer_female_L.glb,5822248102e8a662542fb35c2651cf669f5e5e1f556af11378acb2bdce649e77,2017136,pass,preserved
+Blazer,female,XL,/assets/3d/v2/glb/garment_blazer_female_XL.glb,d2a4fa1259081ae7a02f979cd773ad7949848ec559dc94092b7ae7d4c4a0a143,2017136,pass,preserved
+Blazer,female,XXL,/assets/3d/v2/glb/garment_blazer_female_XXL.glb,5dc5f0b26dd0af640a47074727911d01866e792ad23bf44229f6c814563322ca,2017140,pass,preserved
+Blazer,male,XS,/assets/3d/v2/glb/garment_blazer_male_XS.glb,ab1ac0802989038c3f8521ce580033c0791a96bfa535d8bb8a8dca44177f1233,2066628,pass,preserved
+Blazer,male,S,/assets/3d/v2/glb/garment_blazer_male_S.glb,c08b1b8ce5d6567adda7d515f2aead2d123e7eaf4b02f68e0122c9402d5e6340,2066628,pass,preserved
+Blazer,male,M,/assets/3d/v2/glb/garment_blazer_male_M.glb,2cae6e7c4f1c5e033d680dac14d24d933756b8ba4eb65cc311aaf1812187482c,2067092,pass,preserved
+Blazer,male,L,/assets/3d/v2/glb/garment_blazer_male_L.glb,fab813fbfe8b13b9dcb04eebb1fefff3cd8d0f3daa4e874596b6e3784a941b46,2066632,pass,preserved
+Blazer,male,XL,/assets/3d/v2/glb/garment_blazer_male_XL.glb,daec0fc957c004f26964ae947af7df7faad2cd4a98430a069032f7db670f5a11,2066628,pass,preserved
+Blazer,male,XXL,/assets/3d/v2/glb/garment_blazer_male_XXL.glb,467a0f692f53a6ee63ab7af27397c411930d38783d7978e8376e92dd0a1fc0b2,2066640,pass,preserved
+Dress,female,XS,/assets/3d/v2/glb/garment_dress_female_XS.glb,71b490d923e1267db9a1dc77f846c597b0acb647315e822186ed8fe5cf9d5bdf,1430112,pass,preserved
+Dress,female,S,/assets/3d/v2/glb/garment_dress_female_S.glb,9e8988d9699c1b62589dd86fc0f6575bd1d63bcdf3b74e024d2972f6895f8d57,1430108,pass,preserved
+Dress,female,M,/assets/3d/v2/glb/garment_dress_female_M.glb,e3e217478e7d30db01a0cc3ff9024791cd814b8c95adaed12304e172b397225a,1436064,pass,preserved
+Dress,female,L,/assets/3d/v2/glb/garment_dress_female_L.glb,9b74c09caf0331b46c6bc33757fcfcab6830c73edf2d56aa7c955c49cec9c494,1429936,pass,preserved
+Dress,female,XL,/assets/3d/v2/glb/garment_dress_female_XL.glb,0602d40d991887e5ff8db2969a78d3431010bb4d28ca12817e4702083a35c047,1430116,pass,preserved
+Dress,female,XXL,/assets/3d/v2/glb/garment_dress_female_XXL.glb,2b69e2a9e61e2505887dde06bd40fe50e6ef3eaf8b615b1ce8196acd60568514,1429944,pass,preserved
+Dress,male,XS,/assets/3d/v2/glb/garment_dress_male_XS.glb,f95edb0fbf861717441d7b82e2b64495287a811158297dd10f2615bc8d522bbe,1430332,pass,preserved
+Dress,male,S,/assets/3d/v2/glb/garment_dress_male_S.glb,a2db87f19d25aed1b9e79ebe80dfda526591892b0be78ffd8d50d3f0211c29ae,1430328,pass,preserved
+Dress,male,M,/assets/3d/v2/glb/garment_dress_male_M.glb,663b18f036f6eb39fe35c987caf9224c923d7e871c012c4c9875329d306cb4b1,1430324,pass,preserved
+Dress,male,L,/assets/3d/v2/glb/garment_dress_male_L.glb,7639c732acc7ddc63bc2cc59ea1e78b503d4a666b6f24e7e6b640d8b600a5b5c,1434740,pass,preserved
+Dress,male,XL,/assets/3d/v2/glb/garment_dress_male_XL.glb,48f79bd98692c8982f44b73635268243319efa030a69c386324577e7addd4502,1433720,pass,preserved
+Dress,male,XXL,/assets/3d/v2/glb/garment_dress_male_XXL.glb,b3061cf3ba5a248e4dccf89114b8b7a9f0dfebc36c5d502c160fc726f0aaac07,1433788,pass,preserved
+Dress Shirt,female,XS,/assets/3d/v2/glb/garment_dress-shirt_female_XS.glb,383026f53c0f1fa8edcaf73963476d49692dce500fe2f4bc5a33988caf6f1f49,2104744,pass,preserved
+Dress Shirt,female,S,/assets/3d/v2/glb/garment_dress-shirt_female_S.glb,52ab2d04c65d7b2307143e9f5eb9230415ed84824e7dd831e2728fb4287f58ad,2104756,pass,preserved
+Dress Shirt,female,M,/assets/3d/v2/glb/garment_dress-shirt_female_M.glb,1f7067280fd776c6858cde00dcc519b3d70cede64f3bacf55896c2ec80251f3a,2109808,pass,preserved
+Dress Shirt,female,L,/assets/3d/v2/glb/garment_dress-shirt_female_L.glb,bd0762195aae903562e032fbae230e36e0e96b16d57eda46274b8059f78be3d1,2104740,pass,preserved
+Dress Shirt,female,XL,/assets/3d/v2/glb/garment_dress-shirt_female_XL.glb,c08fa626ce1b220956c6f958bcc3434088d57dff1c37ea602f38182efa09c4e5,2104756,pass,preserved
+Dress Shirt,female,XXL,/assets/3d/v2/glb/garment_dress-shirt_female_XXL.glb,46ea4d76c7749c776f829270885fa9e36ae2bd9c9f864e1474e48650c55d6c00,2104756,pass,preserved
+Dress Shirt,male,XS,/assets/3d/v2/glb/garment_dress-shirt_male_XS.glb,572a6ed9f32a6ca1e333c20cd75f7b699e70b0fc4a11ac34cc83d2f29932df92,2154372,pass,preserved
+Dress Shirt,male,S,/assets/3d/v2/glb/garment_dress-shirt_male_S.glb,7705a1bb8283061876b856f9a714db76d28bdaa442c1f58553545dc9efab67ab,2154368,pass,preserved
+Dress Shirt,male,M,/assets/3d/v2/glb/garment_dress-shirt_male_M.glb,7e0539ab9f594cda43ec643d0a180ce09bc4ffb1c621a8ced8b37adbaa955055,2154368,pass,preserved
+Dress Shirt,male,L,/assets/3d/v2/glb/garment_dress-shirt_male_L.glb,b3d259ad4c1e27585b50cc5540b36e46c7fdb818da21736ea8180508e0662035,2159492,pass,preserved
+Dress Shirt,male,XL,/assets/3d/v2/glb/garment_dress-shirt_male_XL.glb,ceee3ec9a5ad27d31e0e34be1e20e947bda144dad38da1ab781daaa134aa4fa8,2159556,pass,preserved
+Dress Shirt,male,XXL,/assets/3d/v2/glb/garment_dress-shirt_male_XXL.glb,214242c394ca7655dc33b75358d4d1ef363195d2e01a4adcac1aa8d71ce64bf7,2160080,pass,preserved
+Jersey,female,XS,/assets/3d/v2/glb/garment_jersey_female_XS.glb,84186bfa98921a57cb64948857c2fee559daf35c48ce52687f9a6576a1254c19,2041008,pass,preserved
+Jersey,female,S,/assets/3d/v2/glb/garment_jersey_female_S.glb,c8354d0b9e8464d9690c955b89e465596b6247c271c2deca96404e160aa62041,2040972,pass,preserved
+Jersey,female,M,/assets/3d/v2/glb/garment_jersey_female_M.glb,8ce64d23f9609ac81364ffe20d11b9b6de970214c55145c8a4d0951ccffab0a0,2046544,pass,preserved
+Jersey,female,L,/assets/3d/v2/glb/garment_jersey_female_L.glb,e8ae90749eb5eac96bcb382e39acaa1f1a7b74d9098084b273976b31fe01df0f,2040976,pass,preserved
+Jersey,female,XL,/assets/3d/v2/glb/garment_jersey_female_XL.glb,97e61930c8cbab9830bbdd93cb2a571d5021afd0dac2ce44397f8563a5adae92,2040976,pass,preserved
+Jersey,female,XXL,/assets/3d/v2/glb/garment_jersey_female_XXL.glb,9e67d3aea712585ed1ba0f07768a5050b6e50f91a4ce06f3bda7d95768a35186,2040980,pass,preserved
+Jersey,male,XS,/assets/3d/v2/glb/garment_jersey_male_XS.glb,a7baedee73335be0e8ad99f20bb5e6a49f229f8d10d54ebd65d30995fbeae2c7,2090604,pass,preserved
+Jersey,male,S,/assets/3d/v2/glb/garment_jersey_male_S.glb,16d9d15b6516a5e2162796bd94f83101830df05f3aefd8f2ebb39887bbb4410a,2090596,pass,preserved
+Jersey,male,M,/assets/3d/v2/glb/garment_jersey_male_M.glb,a0078fe26c360e5e058a90aa9d05675ad328a7bfe2d6b12b1bac5b1258056f0e,2090604,pass,preserved
+Jersey,male,L,/assets/3d/v2/glb/garment_jersey_male_L.glb,e71f9040985207f98fcd708aac585de6235d6eac03d6a3635acdeda3fa014c8b,2095912,pass,preserved
+Jersey,male,XL,/assets/3d/v2/glb/garment_jersey_male_XL.glb,b87d6790dcb137fdef163fb3cb01a1713e5676ed78dda24e3dc03fbdfda96f8c,2095596,pass,preserved
+Jersey,male,XXL,/assets/3d/v2/glb/garment_jersey_male_XXL.glb,1366548afb456b2f1581149adef84592880c899ef1f356dcc0372ac4a2ce4f7f,2096876,pass,preserved
+Pants,female,XS,/assets/3d/v2/glb/garment_pants_female_XS.glb,2c43705aec3e2939c3f29dc48a4989c53bbc48506609e0c2a939fc383010fadc,2626968,pass,preserved
+Pants,female,S,/assets/3d/v2/glb/garment_pants_female_S.glb,94f935597e5eeb482d8db26735ee5af08cbd7d2cb00016e9dbaf2dc78c99622a,2626956,pass,preserved
+Pants,female,M,/assets/3d/v2/glb/garment_pants_female_M.glb,8ef8ffd4329a0f466bfecb78a965cac3be635b9033147be3a8e04621cf355076,2626952,pass,preserved
+Pants,female,L,/assets/3d/v2/glb/garment_pants_female_L.glb,f9ac5c83c8b36193f06768623d6d4b064a19c0edc2c7d23a4e4a846476d9df3a,2626948,pass,preserved
+Pants,female,XL,/assets/3d/v2/glb/garment_pants_female_XL.glb,f115afe6bd7f9f7994a7ed9a8c1dfdd5f2c4131386d2a464797ed660b6ebcd47,2626956,pass,preserved
+Pants,female,XXL,/assets/3d/v2/glb/garment_pants_female_XXL.glb,118a0df13dd1aa8ca22aeae0a5f1c35bfe1ceb08d0d649b6cf87ecea821d4a05,2626960,pass,preserved
+Pants,male,XS,/assets/3d/v2/glb/garment_pants_male_XS.glb,dbcc401821eb6766be9ae69afc5cfb277108ffea284141a153695c8c734aa695,2627468,pass,preserved
+Pants,male,S,/assets/3d/v2/glb/garment_pants_male_S.glb,c04ac9f3a2f41eb495a8a0e46464fb26987dd63aef730b8f8f79e585bda7b832,2627456,pass,preserved
+Pants,male,M,/assets/3d/v2/glb/garment_pants_male_M.glb,34274875f87ae03af8d5945e8577bfcddc51c48858f735e5023808d3ee334897,2627460,pass,preserved
+Pants,male,L,/assets/3d/v2/glb/garment_pants_male_L.glb,6061645464c82371aee48a8514b28ff93b348f30872577ae72005ba1d315ac85,2627460,pass,preserved
+Pants,male,XL,/assets/3d/v2/glb/garment_pants_male_XL.glb,4ea77e3e345da49e32f95b3e0275cbf21064aab83c90e89e35b9a373f6c78832,2627464,pass,preserved
+Pants,male,XXL,/assets/3d/v2/glb/garment_pants_male_XXL.glb,ad768fdb45087c019ca8c73dcf0430ca55b117b670177beba6afdab402879acc,2627460,pass,preserved
+Polo,female,XS,/assets/3d/v2/glb/garment_polo_female_XS.glb,61f453963a97014a50b3995b3a4b852fbee99cca3e66efdc2fb86b3203136b39,2094408,pass,preserved
+Polo,female,S,/assets/3d/v2/glb/garment_polo_female_S.glb,95037029a6c961364316d86611adedd16480b428af697edd8f2243741127c1ed,2094412,pass,preserved
+Polo,female,M,/assets/3d/v2/glb/garment_polo_female_M.glb,49d2e88df4555a9938f956ab57cc7d684ac39b960be83d0927732e836e33bb38,2099720,pass,preserved
+Polo,female,L,/assets/3d/v2/glb/garment_polo_female_L.glb,392d763fdf47e3bb2557875d69d2b40eeb9055026dc757b8e6e02751019367db,2094408,pass,preserved
+Polo,female,XL,/assets/3d/v2/glb/garment_polo_female_XL.glb,0d181a0303f6990e85c3c8987f53c30c9269219fdbe7e7236acb2ea95f065f6b,2094412,pass,preserved
+Polo,female,XXL,/assets/3d/v2/glb/garment_polo_female_XXL.glb,e0ba1d41dfe5227e804f9a2b47162690b07c20c59c091875a594ff999e2ecdc4,2094412,pass,preserved
+Polo,male,XS,/assets/3d/v2/glb/garment_polo_male_XS.glb,3bb878018ff11606abcf7bd44d4aba2623bf8b37fbdcb1131e93fe4b880fa526,2144036,pass,preserved
+Polo,male,S,/assets/3d/v2/glb/garment_polo_male_S.glb,277571e80303b477a30921c2f711a5a9883aa8fed50a23db07122b26c17323a5,2144032,pass,preserved
+Polo,male,M,/assets/3d/v2/glb/garment_polo_male_M.glb,c7d6dbd9848703f4ccb216edce5d4b6668bcc9d3589b6cdb4ccc449e615f20c3,2144032,pass,preserved
+Polo,male,L,/assets/3d/v2/glb/garment_polo_male_L.glb,fc5858c88a948cbd9dcba595efc95a9ada3dba1d718dc34d8a570eaf7de0d41f,2149152,pass,preserved
+Polo,male,XL,/assets/3d/v2/glb/garment_polo_male_XL.glb,0f9bcc8e93ce0097b7037aec095e115db5d571fb2d75ebbce7027ad36c52eb49,2149544,pass,preserved
+Polo,male,XXL,/assets/3d/v2/glb/garment_polo_male_XXL.glb,a73d9ab582173fd2815deaeb55abe0bbfab875ebea1b534c9a34f9e06591be9a,2150060,pass,preserved
+T-Shirt,female,XS,/assets/3d/v2/glb/garment_t-shirt_female_XS.glb,c602a04feeaa48a512facde2b6df6f58abebe3d14b6fb7543a859a635328dcec,2040980,pass,preserved
+T-Shirt,female,S,/assets/3d/v2/glb/garment_t-shirt_female_S.glb,6fc367af08f62e07db6e0c30eb2ef5510aeec444bd51c145e5b1cf4f00585f18,2040976,pass,preserved
+T-Shirt,female,M,/assets/3d/v2/glb/garment_t-shirt_female_M.glb,6132438a50f89c4c0ce06ac818037c51b0eccbeaf81e1265fc88deb005fb1301,2047056,pass,preserved
+T-Shirt,female,L,/assets/3d/v2/glb/garment_t-shirt_female_L.glb,6d29e22c767f5b5d500675943577729b0b2d1ce0d73f65da8d48172b1a64b2c4,2040800,pass,preserved
+T-Shirt,female,XL,/assets/3d/v2/glb/garment_t-shirt_female_XL.glb,edd7c707275ec7398372b163ea442e5725f60e6fdd08e888528191d384002b58,2040916,pass,preserved
+T-Shirt,female,XXL,/assets/3d/v2/glb/garment_t-shirt_female_XXL.glb,6e19392f9ab54e322b902269650e905951552236166badc72456132680b7db42,2040744,pass,preserved
+T-Shirt,male,XS,/assets/3d/v2/glb/garment_t-shirt_male_XS.glb,36dfc3bf9c1b174d64d8b17b8a486e8fec2998c57389b04c628f0ad40bdf8055,2090604,pass,preserved
+T-Shirt,male,S,/assets/3d/v2/glb/garment_t-shirt_male_S.glb,401dfbe62efdd39829a97286094e92ddb5f955a93f0dab00011f44f05dc5adc3,2090600,pass,preserved
+T-Shirt,male,M,/assets/3d/v2/glb/garment_t-shirt_male_M.glb,e81a4e656592c1c43915d7e25b7bd37151a527e840679e9c10a8f3e68a9ee139,2090600,pass,preserved
+T-Shirt,male,L,/assets/3d/v2/glb/garment_t-shirt_male_L.glb,77ffa6131fc3b02aa1ef63c76cdce7d820d7fc8fa5bffbf3906792b819e22561,2095340,pass,preserved
+T-Shirt,male,XL,/assets/3d/v2/glb/garment_t-shirt_male_XL.glb,0d8e4c99260d26373a5953fbc2c53befe1c6b590702a2de5ace71fc08cd16d58,2096236,pass,preserved
+T-Shirt,male,XXL,/assets/3d/v2/glb/garment_t-shirt_male_XXL.glb,ceeb0efae3faa27f2520ec98c9c2f8116d7767539aa4f56c79a24aeb61975f0f,2095856,pass,preserved
+Shorts,female,L,/assets/3d/additions/glb/garment_shorts_female_L.glb,194faa7fea968e486c43798f1dbb9a803738249efda08336b701238f02a15583,2603564,pass,new
+Shorts,female,M,/assets/3d/additions/glb/garment_shorts_female_M.glb,58ac66533843e9401099603db0f8e7a9d04fd7b626b1edebd2d57a79c4176c55,2603560,pass,new
+Shorts,female,S,/assets/3d/additions/glb/garment_shorts_female_S.glb,2e1cd3d530d353a7b83e6b9e7e8ef8776fa1e8e5ec42fbe5caf5f96676db9945,2603564,pass,new
+Shorts,female,XL,/assets/3d/additions/glb/garment_shorts_female_XL.glb,5a8e80fa970e168f88028835e084b380976403bda836c715649f9c582af32934,2603564,pass,new
+Shorts,female,XS,/assets/3d/additions/glb/garment_shorts_female_XS.glb,ef4ffee318de740b662f7ab0f084da6ef23f1383776eff91bc7f9ab2391b9658,2603564,pass,new
+Shorts,female,XXL,/assets/3d/additions/glb/garment_shorts_female_XXL.glb,7f9895597118ec8109411a53de3cf33da1e0ac34b54e3ccc1f014b3da1aa940f,2603564,pass,new
+Shorts,male,L,/assets/3d/additions/glb/garment_shorts_male_L.glb,48b21f5a258dc3750ec8a2a1327bbfd6d7f2b7aede1326204ae4032c19febd08,2606116,pass,new
+Shorts,male,M,/assets/3d/additions/glb/garment_shorts_male_M.glb,54d2be877600976d770dbe350c5f9fefb4b982534c0eaf01f1f3bb769991dde1,2606108,pass,new
+Shorts,male,S,/assets/3d/additions/glb/garment_shorts_male_S.glb,e274055e612bfd399fb1f8659d6ba0c200398a9d7794501d17c181bee6c5f400,2606108,pass,new
+Shorts,male,XL,/assets/3d/additions/glb/garment_shorts_male_XL.glb,bc056ee933667df6e7bed6071b362da0981bf55f3e72fa68fe698b113bc97ea4,2606116,pass,new
+Shorts,male,XS,/assets/3d/additions/glb/garment_shorts_male_XS.glb,9157df5c2735aef073e8b61268f8257c318e339251b0bc9a937590e373631ac4,2606116,pass,new
+Shorts,male,XXL,/assets/3d/additions/glb/garment_shorts_male_XXL.glb,78bda28c266b9fbf32664d2cb0ccc5bf550a383f659eb8c96ccc40ed659613d0,2606120,pass,new
+Sleeveless Jersey,female,L,/assets/3d/additions/glb/garment_sleeveless-jersey_female_L.glb,f5e84c7245da75366e4358f93d04add977f77de9d6ea6b41510aa2e0aad5ba0f,1470860,pass,new
+Sleeveless Jersey,female,M,/assets/3d/additions/glb/garment_sleeveless-jersey_female_M.glb,71b1b65604118493db1bb3aa5b2595f9302dd8597f25b9a431698695ad07fc6b,1470860,pass,new
+Sleeveless Jersey,female,S,/assets/3d/additions/glb/garment_sleeveless-jersey_female_S.glb,2f0974f867fd29760a8997f3da33b6d5be71241f533a7d30ae122810ccb5f628,1470860,pass,new
+Sleeveless Jersey,female,XL,/assets/3d/additions/glb/garment_sleeveless-jersey_female_XL.glb,820958b5575c0f201a446bf07adb76ba2b268733402e1dd4eed0631f6366cf65,1470864,pass,new
+Sleeveless Jersey,female,XS,/assets/3d/additions/glb/garment_sleeveless-jersey_female_XS.glb,3344c2167891fb1ef3ef7112b3e331bc9ba7dda1c8159bb7b052040794f6c906,1470864,pass,new
+Sleeveless Jersey,female,XXL,/assets/3d/additions/glb/garment_sleeveless-jersey_female_XXL.glb,592a2bc4e65667067afa5710cec6afd8bd5804d31eb98cc7db57050705beea36,1470868,pass,new
+Sleeveless Jersey,male,L,/assets/3d/additions/glb/garment_sleeveless-jersey_male_L.glb,b3596931d63cef43657a587450ac53fb345a6b249b03c6163c7fa4318b61671b,1473380,pass,new
+Sleeveless Jersey,male,M,/assets/3d/additions/glb/garment_sleeveless-jersey_male_M.glb,f265350a02d8b2c64c7ae37255014d80eb92b336afcbee0a42fe5bb84edf2415,1473384,pass,new
+Sleeveless Jersey,male,S,/assets/3d/additions/glb/garment_sleeveless-jersey_male_S.glb,660f5b7d43e2ca22ac53c940db606dd6b254895068edeacd5fad0dd17513e5b6,1473384,pass,new
+Sleeveless Jersey,male,XL,/assets/3d/additions/glb/garment_sleeveless-jersey_male_XL.glb,85d0b2bf47ac36bff0e0c9e30aad7a715deaf355644b0b6160105d41ab489266,1473384,pass,new
+Sleeveless Jersey,male,XS,/assets/3d/additions/glb/garment_sleeveless-jersey_male_XS.glb,61c578478a72ecd81ac6d1c5b43c59ad3c79a20e75b53c68e81dee4d18d42025,1473388,pass,new
+Sleeveless Jersey,male,XXL,/assets/3d/additions/glb/garment_sleeveless-jersey_male_XXL.glb,dc059a9d1b2a7809ad4bcfe8f698bc9190c12c0d5dae2a47bdebece596d6fd12,1473388,pass,new

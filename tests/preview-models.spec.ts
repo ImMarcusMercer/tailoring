@@ -51,8 +51,9 @@ test("catalog preview loads the supplied bodies and switches sex with size and v
 
 test("design editors expose the sex selector on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const route of ["/designs/admin?create=1", "/designs/admin?custom=1"]) {
+  for (const route of ["/designs/admin", "/designs/admin?custom=1"]) {
     await page.goto(route);
+    if (route === "/designs/admin") await page.getByRole("button", {name:"Edit",exact:true}).first().click();
     const dialog = page.getByRole("dialog");
     const selector = dialog.getByRole("group", { name: "Preview sex", exact: true });
     await selector.getByRole("button", { name: "Female", exact: true }).click();
@@ -102,8 +103,9 @@ test("AI textile passes through the design editor, catalog and order selection",
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.goto("/designs/admin?create=1");
-  const editor = page.getByRole("dialog", { name: "Create design", exact: true });
+  await page.goto("/designs/admin");
+  await page.getByRole("button", {name:"Edit",exact:true}).first().click();
+  const editor = page.getByRole("dialog", { name: /Edit / });
   await editor.getByLabel("Design name", { exact: true }).fill("QA Botanical Jersey");
   await editor.getByLabel("Description", { exact: true }).fill("AI generated botanical textile used for the garment atlas integration check.");
   await editor.getByLabel("Category", { exact: true }).selectOption("Jersey");
@@ -114,7 +116,7 @@ test("AI textile passes through the design editor, catalog and order selection",
   await editor.getByRole("group", { name: "Preview sex", exact: true }).getByRole("button", { name: "Female", exact: true }).click();
   await expect(editor.getByRole("group", { name: "Female garment preview", exact: true })).toHaveAttribute("aria-busy", "false");
   await editor.screenshot({ path: `${output}/ai-editor-female.png` });
-  await editor.getByRole("button", { name: "Save design", exact: true }).click();
+  await editor.getByRole("button", { name: "Update design", exact: true }).click();
   await expect(editor).toHaveCount(0);
   await page.goto("/designs");
   await page.getByRole("button", { name: /QA Botanical Jersey/ }).click();
@@ -140,7 +142,8 @@ test("AI textile passes through the design editor, catalog and order selection",
 
 test("existing shaded jersey can be reviewed as a reference without baking it into fabric", async ({ page }) => {
   await mkdir("artifacts/garment-quality/browser-after", { recursive: true });
-  await page.goto("/designs/admin?create=1");
+  await page.goto("/designs/admin");
+  await page.getByRole("button", {name:"Edit",exact:true}).first().click();
   const editor = page.getByRole("dialog");
   await editor.getByLabel("Category", { exact: true }).selectOption("Jersey");
   await editor.getByLabel("Front artwork (PNG, JPEG, or WebP)", { exact: true }).setInputFiles("public/assets/3d/renders/jersey_male_M_front.png");

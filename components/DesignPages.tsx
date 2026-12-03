@@ -1,28 +1,30 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PageHeader from "./PageHeader";
 import Garment3D from "./Garment3D";
+import CatalogGarmentPreview from "./CatalogGarmentPreview";
 import { useShop } from "./ShopProvider";
 import { Action, Field, LiquidDialog, LoadingSpinner, SaveForm, number, value } from "./ShopUI";
 import { currency, isAdmin, sizes, type ShopDesign } from "@/lib/shop";
 import { assetUrl, imageUrl, saveAsset } from "@/lib/assets";
+import { studioCategories } from "@/lib/studio-document";
 import type { PreviewSex } from "@/lib/garment-assets";
 
 const CUSTOM_DRAFT_KEY = "salapang-custom-draft";
 function usePreviewUrlCleanup(url: string | undefined) {
   useEffect(() => () => { if (url?.startsWith("blob:")) URL.revokeObjectURL(url); }, [url]);
 }
-export const garmentCategories = ["Dress Shirt", "Polo", "T-Shirt", "Jersey", "Blazer", "Pants", "Dress"];
+export const garmentCategories = [...studioCategories];
 
 export function Designs() {
   const { state, user } = useShop();
   const [selected, setSelected] = useState<string | null>(null);
   const [customOpen, setCustomOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [previewMode,setPreviewMode]=useState<'2d'|'3d'>('2d');
 
   const rows = state.designs.filter(
     (d) =>
@@ -40,7 +42,7 @@ export function Designs() {
             <Link className="btn btn-ghost" href="/designs/studio">Design Studio</Link>
             {isAdmin(user.role) ? (
               <>
-                <Link className="btn btn-primary" href="/designs/admin?create=1">
+                <Link className="btn btn-primary" href="/designs/studio">
                   Create design
                 </Link>
                 <button className="btn btn-ghost" onClick={() => setCustomOpen(true)}>
@@ -65,13 +67,13 @@ export function Designs() {
         </section>
       )}
 
-      <input
+      <div className="catalog-toolbar"><input
         className="input filter"
         aria-label="Search designs"
         placeholder="Search designs, fabric or category"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
-      />
+      /><label className="catalog-view-selector">View<select className="input" aria-label="Catalog preview type" value={previewMode} onChange={e=>setPreviewMode(e.target.value as '2d'|'3d')}><option value="2d">2D cutout</option><option value="3d">3D model</option></select></label></div>
 
       <div className="design-grid">
         {rows.map((d) => {
@@ -79,18 +81,8 @@ export function Designs() {
           return (
             <button className="glass card design-card" key={d.id} onClick={() => setSelected(d.id)}>
               <div className="design-preview">
-                {d.front_asset_path ? (
-                  <Image
-                    unoptimized
-                    width={400}
-                    height={240}
-                    className="design-art"
-                    src={imageUrl(d.front_asset_path)!}
-                    alt={d.name}
-                  />
-                ) : (
-                  <span className="shirt-glyph" aria-hidden="true">♧</span>
-                )}
+                <CatalogGarmentPreview key={JSON.stringify([previewMode,d])} design={d} mode={previewMode}/>
+                <span className="catalog-preview-badge">{previewMode==='2d'?'2D cutout':'3D preview'}</span>
               </div>
               <div className="design-body">
                 <h3>{d.name}</h3>
@@ -115,15 +107,16 @@ export function Designs() {
         </section>
       )}
 
-      {selected && <DesignPreview id={selected} onClose={() => setSelected(null)} />}
+      {selected && <DesignPreview id={selected} initialMode="3d" onClose={() => setSelected(null)} />}
       {isAdmin(user.role) && <CustomDesignDialog open={customOpen} onClose={() => setCustomOpen(false)} />}
     </>
   );
 }
 
-function DesignPreview({ id, onClose }: { id: string; onClose: () => void }) {
+function DesignPreview({ id, initialMode, onClose }: { id: string; initialMode:'2d'|'3d'; onClose: () => void }) {
   const { state, user, execute } = useShop();
   const [size, setSize] = useState("M");
+  const [previewMode,setPreviewMode]=useState(initialMode);
   const [previewSex, setPreviewSex] = useState<PreviewSex>();
   const d = state.designs.find((design) => design.id === id);
   if (!d) return null;
@@ -137,13 +130,15 @@ function DesignPreview({ id, onClose }: { id: string; onClose: () => void }) {
     <LiquidDialog open onClose={onClose} title={`${d.name} design preview`} className="design-dialog">
       <div className="dialog-top">
         <strong>{d.category}</strong>
-        <Link className="btn btn-ghost" href={`/designs/studio?design=${encodeURIComponent(d.id)}`}>Customize in Studio</Link>
+        <Link className="btn btn-ghost" href={`/designs/studio?design=${encodeURIComponent(d.id)}`}>Use this Design</Link>
         <button className="btn btn-ghost" onClick={onClose} aria-label="Close preview">Close</button>
       </div>
 
       <div className="reference-layout">
-        <section className="model-pane" aria-label={`${d.name} interactive 3D preview`}>
+        <section className="model-pane" aria-label={`${d.name} garment preview`}>
           <Garment3D
+            previewMode={previewMode}
+            onPreviewModeChange={setPreviewMode}
             size={chosen}
             frontImage={imageUrl(d.front_asset_path)}
             backImage={imageUrl(d.back_asset_path)}
@@ -156,7 +151,7 @@ function DesignPreview({ id, onClose }: { id: string; onClose: () => void }) {
           />
           <div className="model-overlay">
             <b>{d.name}</b>
-            <div>Size {chosen} · drag to rotate · scroll to zoom</div>
+            <div>Size {chosen} · {previewMode==='2d'?'Finished garment cutout':'drag to rotate · scroll to zoom'}</div>
           </div>
         </section>
 
@@ -248,19 +243,18 @@ function DesignPreview({ id, onClose }: { id: string; onClose: () => void }) {
   );
 }
 
-export function DesignAdmin({ initialCreate = false, initialCustom = false }: { initialCreate?: boolean; initialCustom?: boolean }) {
+export function DesignAdmin({ initialCustom = false }: { initialCustom?: boolean }) {
   const { state, user, execute } = useShop();
+  const router = useRouter();
   const [edit, setEdit] = useState<ShopDesign | null>(null);
-  const [editorOpen, setEditorOpen] = useState(initialCreate);
+  const [editorOpen, setEditorOpen] = useState(false);
   const [customOpen, setCustomOpen] = useState(initialCustom);
   const [notice, setNotice] = useState("");
 
   if (!isAdmin(user.role)) return <p role="alert">You do not have permission to manage designs.</p>;
 
   function openNew() {
-    setEdit(null);
-    setEditorOpen(true);
-    setNotice("");
+    router.push("/designs/studio");
   }
 
   function openEdit(design: ShopDesign) {

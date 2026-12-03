@@ -2,9 +2,18 @@ import { z } from "zod";
 import { studioDocumentSchema, incompletePanels } from "@/lib/studio-document";
 import { boundedBody, sameOrigin, studioAccess } from "@/lib/studio-server";
 const schema = z.object({ id: z.string().uuid(), revision: z.number().int().min(0), document: studioDocumentSchema, atlasId: z.string().uuid(), status: z.enum(["draft", "submitted", "approved", "rejected"]), note: z.string().max(2000).default("") });
-export async function GET(request: Request) { const current = await studioAccess(); if (!current)
-    return Response.json({ error: "Sign in required." }, { status: 401 }); const id = new URL(request.url).searchParams.get("id"); let query = current.sb.from("studio_drafts").select("*").order("updated_at", { ascending: false }).limit(100); if (id)
-    query = query.eq("id", id); const { data, error } = await query; return error ? Response.json({ error: "Apply the design studio migration before loading drafts." }, { status: 503 }) : Response.json({ drafts: data }); }
+export async function GET(request: Request) {
+    const current=await studioAccess();
+    if(!current)return Response.json({error:'Sign in required.'},{status:401});
+    const params=new URL(request.url).searchParams,library=params.get('library')==='1';
+    const offset=z.coerce.number().int().min(0).max(1000000).safeParse(params.get('offset') || 0);
+    if(!offset.success)return Response.json({error:'Invalid page offset.'},{status:400});
+    let query=current.sb.from('studio_drafts').select(library?'id,owner_id,revision,name,status,updated_at,category:document->>category':'*').order('updated_at',{ascending:false}).limit(100);
+    if(library)query=query.eq('owner_id',current.id).order('id',{ascending:true}).range(offset.data,offset.data+99);
+    const id=params.get('id');if(id)query=query.eq('id',id);
+    const {data,error}=await query;
+    return error?Response.json({error:'Apply the design studio migration before loading drafts.'},{status:503}):Response.json({drafts:data,nextOffset:library&&data.length===100?offset.data+100:null});
+}
 export async function POST(request: Request) { const current = await studioAccess(); if (!current)
     return Response.json({ error: "Sign in required." }, { status: 401 }); if (!sameOrigin(request))
     return Response.json({ error: "Origin denied." }, { status: 403 }); try {

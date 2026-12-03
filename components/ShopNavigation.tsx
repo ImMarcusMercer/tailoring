@@ -1,12 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { useShop } from "./ShopProvider";
 import { balance, isAdmin, isStaff } from "@/lib/shop";
 import { canAccess, type AppSection } from "@/lib/permissions";
-import { createClient } from "@/lib/supabase/client";
+import SignOutButton from "./SignOutButton";
 import {designStudioEnabled} from "@/lib/studio-flags";
 
 type NavItem = { name: string; href: string; section: AppSection };
@@ -68,11 +68,9 @@ export function Navigation({ onNavigate }: { onNavigate?: () => void }) {
 
 export function ShopTopbar() {
   const { state, user } = useShop();
-  const router = useRouter();
   const [search, setSearch] = useState("");
   const [show, setShow] = useState(false);
   const [menu, setMenu] = useState(false);
-  const [error, setError] = useState("");
 
   const low = isStaff(user.role)
     ? state.inventory_items.filter(
@@ -147,26 +145,7 @@ export function ShopTopbar() {
           <Link className="btn btn-primary" href="/designs">
             Place order
           </Link>
-          {!user.demo && (
-            <button
-              className="btn btn-ghost"
-              onClick={async () => {
-                const sb = createClient();
-                if (!sb) {
-                  setError("Sign out is temporarily unavailable. Please refresh and try again.");
-                  return;
-                }
-                const { error: signOutError } = await sb.auth.signOut({ scope: "local" });
-                if (signOutError) setError("We could not sign you out. Please try again.");
-                else {
-                  router.replace("/auth");
-                  router.refresh();
-                }
-              }}
-            >
-              Sign out
-            </button>
-          )}
+          {!user.demo && <SignOutButton/>}
         </div>
       </header>
 
@@ -197,7 +176,6 @@ export function ShopTopbar() {
           ))}
         </section>
       )}
-      {error && <p role="alert" className="topbar-error">{error}</p>}
     </>
   );
 }

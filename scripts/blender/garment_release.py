@@ -115,7 +115,7 @@ def add_tailored_details(shirt,bones,waist):
 q['build_oxford'].__globals__['add_tailored_details']=add_tailored_details
 
 
-def build_pants(body,bones,sex,size,simulate=True):
+def build_pants(body,bones,sex,size,simulate=True,shorts=False):
     measurements=base_measurements(body,bones,sex)
     fabric=material('Fabric_Atlas',(.34,.42,.50));trim=material('Fabric_Trim',(.32,.40,.48))
     waist=measurements['waist'];hip=measurements['hip'];waist_z=waist['height_m']-.025
@@ -125,7 +125,7 @@ def build_pants(body,bones,sex,size,simulate=True):
     verts,uv,faces,seams=[],[],[],[];panels={}
     for side,sign in (('L',1),('R',-1)):
         ankle=Vector(bones[f'foot.{side}']);knee=Vector(bones[f'lowerleg01.{side}']);thigh=Vector(bones[f'upperleg01.{side}'])
-        ankle_z=ankle.z+.07
+        ankle_z=knee.z+.13 if shorts else ankle.z+.07
         fork_row=round(V*(crotch_z-ankle_z)/(waist_z-ankle_z))
         for back in (False,True):
             grid=[]
@@ -135,7 +135,7 @@ def build_pants(body,bones,sex,size,simulate=True):
                 line=[]
                 center_x=interpolate([(ankle_z,abs(ankle.x)),(knee.z,abs(knee.x)),(crotch_z+.05,abs(thigh.x)),(waist_z,waist['half_width_m']/2)],z)
                 center_y=interpolate([(ankle_z,ankle.y),(knee.z,knee.y),(thigh.z,cy),(waist_z,cy)],z)
-                radius=interpolate([(ankle_z,.060),(knee.z,.080),(crotch_z,.123),(thigh.z,.130),(waist_z,.10)],z)
+                radius=interpolate([(ankle_z,.105),(max(ankle_z+.01,knee.z),.108 if shorts else .080),(crotch_z,.123),(thigh.z,.130),(waist_z,.10)],z)
                 if size!='M':radius*=1+(SIZES.index(size)-2)*.025
                 rise=max(0,min(1,(z-crotch_z)/max(.045,(hip['height_m']-crotch_z)*.55)))
                 # Above the fork, each leg panel becomes one half of the torso.
@@ -175,7 +175,7 @@ def build_pants(body,bones,sex,size,simulate=True):
             a=panels[('L',back)][row][0];b=panels[('R',back)][row][0]
             if verts[a][2]>=crotch_z:seams.append((a,b))
     pants=mesh_object(f'Pants_{sex}_{size}',verts,faces,uv,[fabric,trim],edges=seams)
-    pants['category']='Pants';pants['sex']=sex;pants['size']=size;pants['garment_version']='retail-panels-v2'
+    pants['category']='Shorts' if shorts else 'Pants';pants['sex']=sex;pants['size']=size;pants['garment_version']='retail-panels-v2'
     pants['uv_orientation_version']=2
     pants['seat_ease_version']=2
     pants['construction']='four curved trouser panels, joined inseams/outseams/centre rise, tapered legs, sewn waistband, fly and belt loops'
@@ -197,7 +197,7 @@ def build_pants(body,bones,sex,size,simulate=True):
     for row in range(5):
         for j in range(97):
             a=j/96*math.tau;x=math.sin(a)*width;depth=front if math.cos(a)>=0 else back
-            y=cy-math.cos(a)*depth;z=waist_z-.002+row*.009
+            y=cy-math.cos(a)*depth;z=waist_z+(-.026+row*.009 if shorts else -.002+row*.009)
             vs.append((x,y,z));uv.append(panel_uv('waistband',j/96,row/4))
             if row and j:
                 k=(row-1)*97+j-1;fs.append((k,k+1,k+98,k+97))
@@ -205,6 +205,9 @@ def build_pants(body,bones,sex,size,simulate=True):
     solid=band.modifiers.new('Folded waistband','SOLIDIFY');solid.thickness=.0015
     clear_penetration(band,body,.010)
     surface=BVHTree.FromObject(pants,bpy.context.evaluated_depsgraph_get())
+    if shorts:
+        pants['construction']='four sewn sports-short panels, relaxed legs, overlapping elastic waistband and open hems'
+        return pants,measurements
     for position in (-.14,-.075,.075,.14):
         for rear in (False,True):
             p,n,i,d=surface.ray_cast(Vector((position,2 if rear else -2,waist_z-.012)),Vector((0,-1 if rear else 1,0)))

@@ -1,10 +1,10 @@
-import {test,expect} from '@playwright/test';
+import {test,expect} from './studio-test';
 import {mkdir,readFile} from 'node:fs/promises';
 import sharp from 'sharp';
 test('download the actual UV guide, create external asymmetric artwork and reupload without generating geometry',async({page})=>{
   await mkdir('artifacts/design-studio/template-roundtrip',{recursive:true});
   const meshes:string[]=[];page.on('response',response=>{if(response.url().endsWith('.glb'))meshes.push(response.url());});
-  await page.goto('/designs/studio');await page.getByRole('button',{name:'Start customizing',exact:true}).click();await page.getByRole('button',{name:'Design tool',exact:true}).click();await page.getByRole('button',{name:'Upload a design template',exact:true}).click();
+  await page.goto('/designs/studio/editor');await page.getByRole('button',{name:'Start customizing',exact:true}).click();await page.getByRole('button',{name:'Design tool',exact:true}).click();await page.getByRole('button',{name:'Upload a design template',exact:true}).click();
   await expect(page.getByRole('group',{name:'Male garment preview',exact:true})).toHaveAttribute('aria-busy','false');
   const before=meshes.length,download=page.waitForEvent('download');await page.getByRole('link',{name:'Download template',exact:true}).click();const guide=await download;
   await guide.saveAs('artifacts/design-studio/template-roundtrip/downloaded-guide.png');expect((await sharp(await guide.path()).metadata()).width).toBe(2048);
