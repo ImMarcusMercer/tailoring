@@ -1,0 +1,60 @@
+{
+  "features": 22,
+  "garment_variants": 84,
+  "body_variants": 12,
+  "screenshots_and_exports": 26,
+  "performance": {
+    "390": {
+      "viewport": 390,
+      "elapsedReadyMs": 1800,
+      "environment": "Installed Chrome; SwiftShader software WebGL; emulated viewport, not physical mobile hardware",
+      "resources": [
+        {
+          "name": "mannequin_male_M.glb",
+          "milliseconds": 26.19999998807907,
+          "transferBytes": 300
+        },
+        {
+          "name": "garment_jersey_male_M.glb",
+          "milliseconds": 181.39999997615814,
+          "transferBytes": 1665101
+        }
+      ],
+      "heapBytes": 61080653,
+      "gpu": [
+        {
+          "triangles": 201016,
+          "geometries": 3,
+          "textures": 3
+        }
+      ],
+      "composition": "Last 1024 px composition: 75 ms"
+    },
+    "1440": {
+      "viewport": 1440,
+      "elapsedReadyMs": 2193,
+      "environment": "Installed Chrome; SwiftShader software WebGL; emulated viewport, not physical mobile hardware",
+      "resources": [
+        {
+          "name": "mannequin_male_M.glb",
+          "milliseconds": 238,
+          "transferBytes": 1876469
+        },
+        {
+          "name": "garment_jersey_male_M.glb",
+          "milliseconds": 129.69999998807907,
+          "transferBytes": 1665101
+        }
+      ],
+      "heapBytes": 50161117,
+      "gpu": [
+        {
+          "triangles": 201016,
+          "geometries": 3,
+          "textures": 3
+        }
+      ],
+      "composition": "Last 1024 px composition: 27 ms"
+    }
+  }
+}

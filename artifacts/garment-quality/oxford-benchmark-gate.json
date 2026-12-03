@@ -1,0 +1,52 @@
+{
+  "technical": {
+    "male": {
+      "topology": {
+        "vertices": 22768,
+        "faces": 22596,
+        "quad_faces": 22596,
+        "zero_area_faces": 0,
+        "loose_edges": 0,
+        "boundary_edges": 348,
+        "branch_edges": 0
+      },
+      "collision_samples": 45364,
+      "inside_samples": 0,
+      "min_clearance_m": 0.0073769269802141935,
+      "uv_bounds": [
+        0.0,
+        0.0,
+        1.0000001192092896,
+        0.9400001168251038
+      ],
+      "all_finite": true,
+      "technical_pass": true
+    },
+    "female": {
+      "topology": {
+        "vertices": 22220,
+        "faces": 22052,
+        "quad_faces": 22052,
+        "zero_area_faces": 0,
+        "loose_edges": 0,
+        "boundary_edges": 340,
+        "branch_edges": 0
+      },
+      "collision_samples": 44272,
+      "inside_samples": 0,
+      "min_clearance_m": 0.007012083631707355,
+      "uv_bounds": [
+        0.0,
+        0.0,
+        1.0000001192092896,
+        0.9400001168251038
+      ],
+      "all_finite": true,
+      "technical_pass": true
+    }
+  },
+  "visual": "plain, checker and pattern nine-view sets inspected; lower-back envelope corrected; folded collar and tapered sleeves present",
+  "artwork_limitation": "only shaded jersey render available; swatch is reference-only",
+  "grading": "provisional default authorized by user",
+  "gate_pass": true
+}

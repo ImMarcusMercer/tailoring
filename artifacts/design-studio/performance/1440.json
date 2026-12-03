@@ -1,0 +1,26 @@
+{
+  "viewport": 1440,
+  "elapsedReadyMs": 2193,
+  "environment": "Installed Chrome; SwiftShader software WebGL; emulated viewport, not physical mobile hardware",
+  "resources": [
+    {
+      "name": "mannequin_male_M.glb",
+      "milliseconds": 238,
+      "transferBytes": 1876469
+    },
+    {
+      "name": "garment_jersey_male_M.glb",
+      "milliseconds": 129.69999998807907,
+      "transferBytes": 1665101
+    }
+  ],
+  "heapBytes": 50161117,
+  "gpu": [
+    {
+      "triangles": 201016,
+      "geometries": 3,
+      "textures": 3
+    }
+  ],
+  "composition": "Last 1024 px composition: 27 ms"
+}

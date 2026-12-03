@@ -1,0 +1,26 @@
+{
+  "full_browser_suite": {
+    "passed": 44,
+    "duration": "4.8m",
+    "log": "acceptance-browser-tests.log"
+  },
+  "final_studio_suite": {
+    "passed": 11,
+    "duration": "2.3m",
+    "log": "final-studio-tests.log"
+  },
+  "unit_security_database": {
+    "passed": 35,
+    "skipped": 0,
+    "log": "unit-tests.log"
+  },
+  "typecheck": "pass",
+  "lint": "pass",
+  "production_build": "pass",
+  "npm_audit_vulnerabilities": 0,
+  "asset_hashes_verified": 96,
+  "hosted_migration_applied": false,
+  "production_deployed": false,
+  "local_url": "http://127.0.0.1:3000/designs/studio",
+  "local_anonymous_path": "/auth"
+}

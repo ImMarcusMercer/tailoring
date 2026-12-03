@@ -1,0 +1,100 @@
+{
+  "category": "Polo",
+  "sex": "female",
+  "size": "XL",
+  "asset": {
+    "url": "/assets/3d/v2/glb/garment_polo_female_XL.glb",
+    "bytes": 2094412,
+    "sha256": "0d181a0303f6990e85c3c8987f53c30c9269219fdbe7e7236acb2ea95f065f6b"
+  },
+  "body_url": "/assets/3d/v2/glb/mannequin_female_XL.glb",
+  "grading": {
+    "status": "provisional-default",
+    "method": "source-skin-weighted-regional",
+    "step": 2,
+    "targets_m": {
+      "chest": 0.9238428993579364,
+      "waist": 0.8776827877417289,
+      "hip": 1.0085825024374195
+    },
+    "measured": {
+      "height_m": 1.5919461250305176,
+      "shoulder_joint_width_m": 0.33378881216049194,
+      "arm_length_m": 0.4459630376324071,
+      "chest": {
+        "height_m": 1.1764171504974366,
+        "circumference_m": 0.922524021766815,
+        "half_width_m": 0.15462,
+        "front_m": -0.16058,
+        "back_m": 0.06023
+      },
+      "waist": {
+        "height_m": 0.9038525081705302,
+        "circumference_m": 0.8776520061117506,
+        "half_width_m": 0.16312,
+        "front_m": -0.14084,
+        "back_m": 0.06848
+      },
+      "hip": {
+        "height_m": 0.7819152688980102,
+        "circumference_m": 1.0085428800146643,
+        "half_width_m": 0.1939234882593155,
+        "front_m": -0.13630831241607666,
+        "back_m": 0.10109
+      }
+    },
+    "source_M": {
+      "height_m": 1.5919461250305176,
+      "shoulder_joint_width_m": 0.3097888231277466,
+      "arm_length_m": 0.4459630376324071,
+      "chest": {
+        "height_m": 1.1764171504974366,
+        "circumference_m": 0.8438428993579364,
+        "half_width_m": 0.14174,
+        "front_m": -0.14981,
+        "back_m": 0.05193
+      },
+      "waist": {
+        "height_m": 0.9038525081705302,
+        "circumference_m": 0.797682787741729,
+        "half_width_m": 0.14825,
+        "front_m": -0.13131,
+        "back_m": 0.05895
+      },
+      "hip": {
+        "height_m": 0.7819152688980102,
+        "circumference_m": 0.9285825024374195,
+        "half_width_m": 0.18148954212665558,
+        "front_m": -0.13190199434757233,
+        "back_m": 0.08978
+      }
+    },
+    "height_preserved": true,
+    "uniform_scale": false
+  },
+  "validation": {
+    "topology": {
+      "vertices": 22768,
+      "faces": 22596,
+      "quad_faces": 22596,
+      "zero_area_faces": 0,
+      "loose_edges": 0,
+      "boundary_edges": 348,
+      "branch_edges": 0
+    },
+    "collision_samples": 45364,
+    "inside_samples": 0,
+    "min_clearance_m": 0.007101692724972963,
+    "uv_bounds": [
+      0.0,
+      0.0,
+      1.0000001192092896,
+      0.9400001168251038
+    ],
+    "all_finite": true,
+    "technical_pass": true
+  },
+  "visual_status": "awaiting-inspection",
+  "artwork_status": "jersey shaded reference only; source artwork unavailable",
+  "ai_status": "built-in generated source; editor integration pending"
+}

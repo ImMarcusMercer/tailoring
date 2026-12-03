@@ -1,0 +1,18 @@
+feature,evidence,verified_scope
+Guided clothing entry and skip,after/entry-1440.png,Real registry clothing/fit/size and solid color
+3D-first desktop editing,after/editor-1440.png,Preview focus; contextual rail/drawers
+Mobile tool sheets,after/inspector-390.png,Preview-first phone UI and bottom tools
+Contextual inspector,after/inspector-1440.png,"Readable labels, proportions, dimensions and placement"
+Logo preparation,after/logo-crop-desktop.png,"Real crop/mask pipeline, original retained"
+Part-focused 2D layout,after/layout-1440.png,Resize/rotate handles and keyboard controls
+Progressive Advanced tools,after/advanced-1440.png,"Full atlas, exact transforms and exports remain"
+Review and submit,after/review-desktop.png,"Coverage and quality gates, no implied order"
+Touch placement/review,after/touch-review-390.png,"Mobile touch context, real UV raycast and orbit restoration"
+"Pattern, logo and text",after/pattern-logo-text-desktop.png,Shared compositor on the real garment
+Pants and incompatible clothing,after/pants-female-XXL-logo.png,"Actual female XXL garment, visible leg logo and saved-template guard"
+Clean atlas export,after/presentation-clean.png,2048 PNG; no editor controls baked in
+Base replacement / undo,browser-tests.log,Browser asserts overlays/originals preserved and old base restored
+Save/reopen/import/export,browser-tests.log,Existing regression assertions and unsaved guards
+Save failure / retry,browser-tests.log,Local storage fault injection preserves edits and honest status
+Camera / mesh reuse,browser-tests.log,Position inspection and GLB response count across texture/view edits
+Security and business regression,browser-tests.log,Local unit/PostgreSQL/RLS and complete browser suite

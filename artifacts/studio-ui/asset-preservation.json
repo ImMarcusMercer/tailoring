@@ -1,0 +1,10 @@
+[
+  {
+    "matrix": "asset-coverage.csv",
+    "matching_assets": 84
+  },
+  {
+    "matrix": "mannequin-coverage.csv",
+    "matching_assets": 12
+  }
+]

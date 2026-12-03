@@ -1,0 +1,284 @@
+"use client";
+/* Source tray uses local decoded images; Next image optimization cannot process private data URLs. */
+/* eslint-disable @next/next/no-img-element */
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import Garment3D from "./Garment3D";
+import StudioCropper from "./StudioCropper";
+import { useShop } from "./ShopProvider";
+import { applicablePanels, createStudioDocument, incompletePanels, initialCrop, parseStudioPackage, studioCategories, studioDocumentSchema, studioDocumentsEqual, type PanelName, type StudioDocument, type StudioLayer } from "@/lib/studio-document";
+import { composeStudio, layerBounds, layerCrossesSeam, panelCentimeters, panelRect, templateFor, uvToPanel } from "@/lib/studio-compositor";
+import { effectivePpi, processStudioCrop, readStudioFile, studioImageBlob, sampledAtlasCoverage } from "@/lib/studio-images";
+import { localDrafts, persistStudioDocument, saveLocalDraft, uploadStudioAsset, type StudioDraft } from "@/lib/studio-store";
+import { previewSizes } from "@/lib/garment-assets";
+import { imageUrl } from "@/lib/assets";
+type Source = StudioDocument['sources'][number];
+const LOGO_HELP = "Upload a PNG, JPG or WebP logo. Use the crop tool for simple circle, square or rectangular logos. If your logo has detailed or irregular edges, we recommend uploading a transparent PNG for the best results.";
+function download(name: string, url: string) { const a = document.createElement("a"); a.href = url; a.download = name; a.click(); }
+function jsonDownload(name: string, object: unknown) { const url = URL.createObjectURL(new Blob([JSON.stringify(object, null, 2)], { type: "application/json" })); download(name, url); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+export default function DesignStudio() {
+    const { state, user, execute, refresh } = useShop();
+    const [doc, setDoc] = useState<StudioDocument>(() => createStudioDocument()), [past, setPast] = useState<StudioDocument[]>([]), [future, setFuture] = useState<StudioDocument[]>([]), [selected, setSelected] = useState(""), [panel, setPanel] = useState<PanelName>("front"), [cropSource, setCropSource] = useState<Source | null>(null), [atlas, setAtlas] = useState<HTMLCanvasElement>(), [message, setMessage] = useState(""), [error, setError] = useState(""), [busy, setBusy] = useState(false), [draft, setDraft] = useState<StudioDraft | null>(null), [drafts, setDrafts] = useState<StudioDraft[]>([]), [placing, setPlacing] = useState(false), [showBody, setShowBody] = useState(true), [guide, setGuide] = useState(true), [aspect, setAspect] = useState(true), [snap, setSnap] = useState(true), [timing, setTiming] = useState(0), [reviewNote, setReviewNote] = useState(""), [price, setPrice] = useState(0), [fabric, setFabric] = useState(""), [description, setDescription] = useState(""), [prompt, setPrompt] = useState("");
+    const workspace = useRef<HTMLCanvasElement>(null), historyDoc = useRef(doc), generation = useRef(0), drag = useRef<{
+        layer: StudioLayer;
+        startX: number;
+        startY: number;
+    } | null>(null), autosaveSerial = useRef(Promise.resolve()), operation = useRef(false);
+    const admin = ["owner", "admin"].includes(user.role), template = templateFor(doc.category), panels = applicablePanels(doc.category), layer = doc.layers.find(l => l.id === selected), source = doc.sources.find(s => s.id === layer?.sourceId), missing = incompletePanels(doc), readOnly = draft?.status === "published" || (!admin && draft?.status === "submitted");
+    const change = useCallback((next: StudioDocument) => { setPast(p => [...p.slice(-29), historyDoc.current]); setFuture([]); historyDoc.current = next; setDoc(next); setMessage(""); }, []);
+    function patchLayer(patch: Partial<StudioLayer>) { if (!layer || layer.locked || readOnly)
+        return; let next = { ...layer, ...patch }; if (aspect && source) {
+        if (patch.widthCm)
+            next = { ...next, heightCm: patch.widthCm * source.height / source.width };
+        else if (patch.heightCm)
+            next = { ...next, widthCm: patch.heightCm * source.width / source.height };
+    } change({ ...doc, layers: doc.layers.map(l => l.id === layer.id ? next : l) }); }
+    const loadDrafts = useCallback(async () => { if (user.demo) {
+        setDrafts((await localDrafts()).filter(d => d.owner_id === user.id && !d.id.startsWith('recovery-')));
+        return;
+    } const response = await fetch('/api/studio/drafts'); const data = await response.json(); if (!response.ok)
+        throw new Error(data.error); setDrafts(data.drafts); }, [user.demo, user.id]);
+    useEffect(() => { const timer = setTimeout(() => void loadDrafts().catch(e => setError(e.message)), 0); return () => clearTimeout(timer); }, [loadDrafts]);
+    useEffect(() => { let cancelled = false; void localDrafts().then(rows => { const saved = rows.find(d => d.id === `recovery-${user.id}`); if (saved && !cancelled && !new URLSearchParams(window.location.search).has('design')) {
+        const value = studioDocumentSchema.parse(saved.document);
+        setDoc(value);
+        historyDoc.current = value;
+        setMessage("Recovered your browser draft. Saved account revisions are listed below.");
+    } }).catch(() => { }); return () => { cancelled = true; }; }, [user.id]);
+    useEffect(() => { let cancelled = false; const id = new URLSearchParams(window.location.search).get('design'); const legacy = state.designs.find(d => d.id === id); if (!legacy)
+        return; void (async () => { const next = createStudioDocument(legacy.category as StudioDocument['category']); next.name = legacy.name + ' customization'; next.mode = legacy.studio_snapshot ? 'A' : 'B'; for (const p of (legacy.studio_snapshot ? ['front'] : ['front', 'back'])) {
+        const url = imageUrl(legacy.studio_snapshot?.atlasUrl || (p === 'front' ? legacy.front_asset_path : legacy.back_asset_path));
+        if (!url)
+            continue;
+        const blob = await (await fetch(url)).blob();
+        const input = await readStudioFile(new File([blob], p + '.png', { type: blob.type }));
+        const s: Source = { id: crypto.randomUUID(), name: 'Catalog ' + p, url: input.url, originalUrl: input.url, width: input.width, height: input.height, provenance: 'legacy' };
+        next.sources.push(s);
+        if (legacy.studio_snapshot)
+            next.atlasSourceId = s.id;
+        else {
+            const [pw, ph] = panelCentimeters(next, p as PanelName);
+            next.layers.push({ id: crypto.randomUUID(), name: 'Imported ' + p, type: 'image', sourceId: s.id, text: '', color: '#ffffff', panel: p as PanelName, x: .5, y: .5, widthCm: pw, heightCm: ph, rotation: 0, opacity: 1, visible: true, locked: false, fit: 'contain', font: 'Noto Sans' });
+        }
+    } if (!cancelled) {
+        setDoc(next);
+        historyDoc.current = next;
+        setMessage('Catalog artwork copied into a private draft. Historical design remains unchanged. Review any missing panels.');
+    } })().catch(e => { if (!cancelled)
+        setError(e.message); }); return () => { cancelled = true; }; }, [state.designs]);
+    useEffect(() => { const timer = setTimeout(() => { const copy = structuredClone(doc); autosaveSerial.current = autosaveSerial.current.then(async () => { const previous = (await localDrafts()).find(d => d.id === `recovery-${user.id}`); await saveLocalDraft({ id: `recovery-${user.id}`, owner_id: user.id, revision: (previous?.revision || 0) + 1, name: copy.name, status: 'draft', document: copy, updated_at: new Date().toISOString() }); }).catch(() => setError("Browser recovery storage is unavailable. Export a package or save your account draft.")); }, 1200); return () => clearTimeout(timer); }, [doc, user.id]);
+    useEffect(() => { const id = ++generation.current, controller = new AbortController(); const timer = setTimeout(() => { void composeStudio(doc, 1024, controller.signal).then(result => { if (id === generation.current) {
+        setAtlas(result.canvas);
+        setTiming(result.milliseconds);
+    } }).catch(e => { if (e.name !== "AbortError")
+        setError(e.message); }); }, 100); return () => { clearTimeout(timer); controller.abort(); }; }, [doc]);
+    useEffect(() => { const c = workspace.current; if (!c || !atlas)
+        return; const ctx = c.getContext('2d')!; ctx.clearRect(0, 0, 1024, 1024); ctx.drawImage(atlas, 0, 0); if (guide) {
+        for (const p of template.panels.filter(p => panels.includes(p.id as PanelName))) {
+            const [x, y, w, h] = p.rect.map(v => v * 1024);
+            ctx.strokeStyle = '#243548';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x, y, w, h);
+            ctx.fillStyle = '#ffffffdd';
+            ctx.fillRect(x + 3, y + 3, 110, 20);
+            ctx.fillStyle = '#111';
+            ctx.font = '13px Arial';
+            ctx.fillText(p.id + ' ↑', x + 6, y + 17);
+        }
+    } for (const l of doc.layers.filter(l => l.visible)) {
+        const b = layerBounds(doc, l), [x, y, w, h] = panelRect(doc.category, l.panel);
+        ctx.save();
+        ctx.translate((x + b.x * w) * 1024, (y + b.y * h) * 1024);
+        ctx.rotate(l.rotation * Math.PI / 180);
+        ctx.strokeStyle = l.id === selected ? '#ffbe42' : '#ffffff88';
+        ctx.lineWidth = l.id === selected ? 3 : 1;
+        ctx.strokeRect(-b.w * w * 512, -b.h * h * 512, b.w * w * 1024, b.h * h * 1024);
+        ctx.restore();
+    } }, [atlas, doc, guide, selected, template, panels]);
+    async function action(fn: () => Promise<void>) { if (operation.current)
+        return; operation.current = true; setBusy(true); setError(""); try {
+        await fn();
+    }
+    catch (e) {
+        setError(e instanceof Error ? e.message : 'Could not complete action.');
+    }
+    finally {
+        setBusy(false);
+        operation.current = false;
+    } }
+    function addLayer(type: StudioLayer['type'], sourceId?: string, atPanel = panel, x = .5, y = .4, base = false, nextDoc = doc) { const s = nextDoc.sources.find(s => s.id === sourceId), [pw, ph] = panelCentimeters(nextDoc, atPanel); const width = base ? pw : 8, height = base ? ph : s ? width * s.height / s.width : 3; const l: StudioLayer = { id: crypto.randomUUID(), name: type === 'text' ? 'Text / name / number' : type === 'shape' ? 'Color shape' : s?.name || 'Artwork', type, sourceId, text: type === 'text' ? 'YOUR NAME' : '', color: '#122f45', panel: atPanel, x, y, widthCm: width, heightCm: height, rotation: 0, opacity: 1, visible: true, locked: false, fit: base ? 'cover' : 'contain', font: 'Noto Sans' }; change({ ...nextDoc, layers: [...nextDoc.layers, l] }); setSelected(l.id); setPanel(atPanel); }
+    async function upload(file: File, kind: 'base' | 'logo' | 'tray' = 'base', atPanel = panel) { const input = await readStudioFile(file); if (doc.mode === 'A' && kind === 'base' && (input.width !== 2048 || input.height !== 2048))
+        throw new Error('Mode A requires exactly 2048 × 2048 pixels for this selected template.'); const s: Source = { id: crypto.randomUUID(), name: file.name.slice(0, 160), url: input.url, originalUrl: input.url, width: input.width, height: input.height, provenance: 'uploaded' }; const next = { ...doc, sources: [...doc.sources, s] }; if (next.sources.length > 24)
+        throw new Error('This document supports at most 24 sources.'); if (kind === 'logo')
+        addLayer('image', s.id, atPanel, .5, .4, false, next);
+    else if (kind === 'tray')
+        change(next);
+    else if (doc.mode === 'A') {
+        const coverage = await sampledAtlasCoverage(s.url, template.mask);
+        change({ ...next, atlasSourceId: s.id, atlasConfirmed: false, atlasCoverage: coverage });
+        setMessage('Atlas mapped without segmentation. Confirm the template and inspect every panel, including transparent areas.');
+    }
+    else if (doc.mode === 'C') {
+        change({ ...next, pattern: { ...doc.pattern, sourceId: s.id } });
+        setMessage('Pattern applied. Non-seamless tiles can show joins; review edges and adjust repeat/rotation.');
+    }
+    else
+        addLayer('image', s.id, atPanel, .5, .5, true, next); }
+    async function save(status: StudioDraft['status'] = 'draft') {
+        if (readOnly)
+            throw new Error('Duplicate this design to edit it.');
+        if (status === 'published')
+            return;
+        if (['submitted', 'approved'].includes(status) && missing.length)
+            throw new Error('Map every panel or confirm intentional base-color panels before submitting.');
+        if (doc.mode === 'A' && status !== 'draft' && !doc.atlasConfirmed)
+            throw new Error('Confirm the selected UV template and intentional unpainted regions before submission.');
+        if (doc.mode === 'A' && !doc.atlasSourceId && doc.layers.length === 0)
+            throw new Error('Upload a UV-ready atlas or design in browser before submitting Mode A.');
+        const valid = studioDocumentSchema.parse(doc), result = await composeStudio(valid, 2048);
+        let next: StudioDraft;
+        if (user.demo) {
+            next = { id: draft?.id || crypto.randomUUID(), owner_id: draft?.owner_id || user.id, revision: (draft?.revision || 0) + 1, name: valid.name, status, document: valid, atlasUrl: result.canvas.toDataURL('image/png'), updated_at: new Date().toISOString(), review_note: reviewNote };
+            await saveLocalDraft(next);
+        }
+        else {
+            const persisted = await persistStudioDocument(valid), asset = await uploadStudioAsset(result.canvas.toDataURL('image/png'), 'atlas');
+            const response = await fetch('/api/studio/drafts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: draft?.id || crypto.randomUUID(), revision: draft?.revision || 0, document: persisted, atlasId: asset.id, status, note: reviewNote }) });
+            const data = await response.json();
+            if (!response.ok)
+                throw new Error(data.error);
+            next = data.draft;
+            historyDoc.current = next.document;
+            setDoc(next.document);
+        }
+        setDraft(next);
+        await loadDrafts();
+        setMessage(`Revision ${next.revision} ${status === 'draft' ? 'saved' : status}.`);
+    }
+    async function publish() { if (!draft || draft.status !== 'approved')
+        throw new Error('Approve the current saved revision first.'); if (price <= 0 || fabric.length < 2 || description.length < 10)
+        throw new Error('Enter the shop price, fabric and a description of at least 10 characters.'); if (!studioDocumentsEqual(doc,draft.document))
+        throw new Error('Save and approve your edited revision before publishing.');
+        const variantAtlases:Record<string,string>={};
+        for(const sex of ['male','female'] as const)for(const size of previewSizes){
+            setMessage('Preparing fitted atlas '+(Object.keys(variantAtlases).length+1)+' of 12...');const output=await composeStudio({...doc,sex,size},2048);
+            variantAtlases[`${sex}_${size}`]=user.demo?output.canvas.toDataURL('image/webp',.92):(await uploadStudioAsset(output.canvas.toDataURL('image/png'),'atlas')).url;
+            output.canvas.width=output.canvas.height=0;
+        }
+        if (user.demo) {
+        const id = crypto.randomUUID(), snapshot = { draftId: draft.id, revision: draft.revision, templateVersion: doc.templateVersion, category: doc.category, atlasUrl: draft.atlasUrl!, variantAtlases };
+        await execute({ type: 'design.save', data: { id, name: doc.name, category: doc.category, description, base_price: price, fabric, front_asset_path: draft.atlasUrl!, back_asset_path: draft.atlasUrl!, model_asset_path: null, is_published: true, available_sizes: [...previewSizes], studio_snapshot: snapshot } });
+        const next = { ...draft, status: 'published' as const, revision: draft.revision + 1 };
+        await saveLocalDraft(next);
+        setDraft(next);
+    }
+    else {
+        const response = await fetch('/api/studio/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: draft.id, revision: draft.revision, price, fabric, description,variantAtlases }) });
+        const data = await response.json();
+        if (!response.ok)
+            throw new Error(data.error);
+        await refresh();
+        setDraft({ ...draft, status: 'published' });
+    } await loadDrafts(); setMessage('Published to the existing catalog. Customers can select it through normal checkout.'); }
+    function surface(u: number, v: number, sourceId?: string) { const hit = uvToPanel(doc.category, u, v); if (!hit) {
+        setError('Choose a printable panel. Seam-crossing placement is constrained to one panel.');
+        return;
+    } const p = hit.p.id as PanelName, [x, y, w, h] = hit.r; const px = (u - x) / w, py = (v - y) / h; if (sourceId)
+        addLayer('image', sourceId, p, px, py);
+    else if (layer && !layer.locked) {
+        const next = { ...doc, layers: doc.layers.map(l => l.id === layer.id ? { ...l, panel: p, x: px, y: py } : l) };
+        change(next);
+        setPanel(p);
+    }
+    else
+        setMessage('Select an unlocked layer, then click the garment or drag a source from the asset tray.'); }
+    function pointer(e: React.PointerEvent<HTMLCanvasElement>) { const r = e.currentTarget.getBoundingClientRect(); return { u: (e.clientX - r.left) / r.width, v: (e.clientY - r.top) / r.height }; }
+    function beginDrag(e: React.PointerEvent<HTMLCanvasElement>) { if (readOnly)
+        return; const { u, v } = pointer(e), hit = uvToPanel(doc.category, u, v); if (!hit)
+        return; const p = hit.p.id as PanelName; setPanel(p); const l = [...doc.layers].reverse().find(l => { if (!l.visible || l.locked || l.panel !== p)
+        return false; const b = layerBounds(doc, l), [x, y, w, h] = hit.r; return Math.abs(u - x - b.x * w) <= b.w * w / 2 && Math.abs(v - y - b.y * h) <= b.h * h / 2; }); if (l) {
+        setSelected(l.id);
+        drag.current = { layer: l, startX: u, startY: v };
+        setPast(p => [...p.slice(-29), doc]);
+        setFuture([]);
+        e.currentTarget.setPointerCapture(e.pointerId);
+    } }
+    function dragLayer(e: React.PointerEvent<HTMLCanvasElement>) { const d = drag.current; if (!d)
+        return; const { u, v } = pointer(e), r = panelRect(doc.category, d.layer.panel); let x = Math.max(0, Math.min(1, d.layer.x + (u - d.startX) / r[2])), y = Math.max(0, Math.min(1, d.layer.y + (v - d.startY) / r[3])); if (snap) {
+        x = Math.round(x * 100) / 100;
+        y = Math.round(y * 100) / 100;
+    } setDoc(current => { const next = { ...current, layers: current.layers.map(l => l.id === d.layer.id ? { ...l, x, y } : l) }; historyDoc.current = next; return next; }); }
+    async function exportPackage() { const portable = structuredClone(doc); for (const s of portable.sources) {
+        for (const key of ['url', 'originalUrl'] as const)
+            if (!s[key].startsWith('data:')) {
+                const blob = await (await fetch(s[key])).blob();
+                s[key] = await new Promise<string>((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(String(r.result)); r.onerror = reject; r.readAsDataURL(blob); });
+            }
+    } jsonDownload('salapang-design.studio.json', portable); }
+    async function splitCombined() { const s = doc.sources.find(s => s.id === layer?.sourceId) || doc.sources.at(-1); if (!s)
+        throw new Error('Upload a combined front/back sheet first.'); const next = structuredClone(doc); next.mode = 'B'; next.inputKind = 'combined'; for (const [index, p] of ['front', 'back'].entries()) {
+        const crop = { ...initialCrop, x: index * .5, width: .5 };
+        const result = await processStudioCrop(s.originalUrl, crop);
+        const derived: Source = { ...s, id: crypto.randomUUID(), name: `${s.name} ${p}`, url: result.url, width: result.width, height: result.height, originalWidth: s.originalWidth || s.width, originalHeight: s.originalHeight || s.height, provenance: 'derived', crop };
+        next.sources.push(derived);
+        const [pw, ph] = panelCentimeters(next, p as PanelName);
+        next.layers.push({ id: crypto.randomUUID(), name: p + ' split candidate', type: 'image', sourceId: derived.id, text: '', color: '#ffffff', panel: p as PanelName, x: .5, y: .5, widthCm: pw, heightCm: ph, rotation: 0, opacity: 1, visible: true, locked: false, fit: 'contain', font: 'Noto Sans' });
+    } change(next); setMessage('Split candidates added. Inspect and correct each panel; sleeves and unseen areas are not invented.'); }
+    async function generatePanel() { if (!prompt.trim())
+        throw new Error('Describe the panel artwork first.'); const response = await fetch('/api/custom-design/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: doc.name, category: doc.category, description: prompt, colors: doc.baseColor, details: `Panel: ${panel}; match the existing design palette.`, outputMode: 'panel-artwork', panel }) }); const data = await response.json(); if (!response.ok || !data.image)
+        throw new Error(data.error || 'Generation unavailable. You can still upload and edit artwork.'); const image = await studioImageBlob(data.image), file = new File([image], 'generated-' + panel + '.png', { type: image.type }); const input = await readStudioFile(file); const s: Source = { id: crypto.randomUUID(), name: 'AI ' + panel, url: input.url, originalUrl: input.url, width: input.width, height: input.height, provenance: 'generated', prompt: data.prompt || prompt }; addLayer('image', s.id, panel, .5, .5, true, { ...doc, mode: 'B', inputKind: 'ai', sources: [...doc.sources, s] }); }
+    return <><header className="studio-heading"><div><h1>Salapang Design Studio</h1><p>Create on reusable garments. Save a private draft, then submit it for shop review.</p></div><Link href="/designs">Back to catalog</Link></header><div className="studio-mode-cards" role="group" aria-label="Base design mode">{[['A', 'UV-ready artwork', 'Upload a matching atlas or design in browser.'], ['B', 'Panel images', 'Map ordinary front/back images or an AI draft.'], ['C', 'Fabric or solid', 'Repeat a pattern or choose a fabric color.']].map(([mode, title, help]) => <button key={mode} aria-pressed={doc.mode === mode} disabled={readOnly} onClick={() => change({ ...doc, mode: mode as StudioDocument['mode'] })}><b>Mode {mode} · {title}</b><span>{help}</span></button>)}</div>
+ <div className="studio-settings" inert={busy}><label>Design name<input aria-label="Studio design name" value={doc.name} maxLength={120} onChange={e => change({ ...doc, name: e.target.value })}/></label><label>Garment<select aria-label="Studio garment" value={doc.category} disabled={readOnly} onChange={e => { if (doc.sources.length || doc.layers.length) {
+        setError('Changing garment templates requires a new draft. Export your package first, or start a new design.');
+        return;
+    } change(createStudioDocument(e.target.value as StudioDocument['category'])); }}>{studioCategories.map(c => <option key={c}>{c}</option>)}</select></label><label>Fit<select aria-label="Studio fit" value={doc.sex} onChange={e => change({ ...doc, sex: e.target.value as StudioDocument['sex'] })}><option value="male">Male</option><option value="female">Female</option></select></label><label>Size<select aria-label="Studio size" value={doc.size} onChange={e => change({ ...doc, size: e.target.value as StudioDocument['size'] })}>{previewSizes.map(s => <option key={s}>{s}</option>)}</select></label><label>Base fabric color<input type="color" aria-label="Base fabric color" value={doc.baseColor} disabled={readOnly} onChange={e => change({ ...doc, baseColor: e.target.value })}/></label></div>
+ <div className="studio-actions" inert={busy}><button onClick={() => { setDraft(null); setSelected(''); change(createStudioDocument(doc.category)); }}>New design</button><button disabled={!past.length || readOnly} onClick={() => { setFuture(f => [doc, ...f]); const next = past[past.length - 1]; setPast(p => p.slice(0, -1)); setDoc(next); historyDoc.current = next; }}>Undo</button><button disabled={!future.length || readOnly} onClick={() => { setPast(p => [...p, doc]); setDoc(future[0]); historyDoc.current = future[0]; setFuture(f => f.slice(1)); }}>Redo</button><button disabled={busy || readOnly} onClick={() => void action(() => save())}>Save draft</button><button disabled={busy || readOnly} onClick={() => void action(() => save('submitted'))}>Submit for review</button><button onClick={() => void action(async () => { download('garment-atlas.png', (await composeStudio(doc, 2048)).canvas.toDataURL('image/png')); })}>Export clean PNG</button><button onClick={() => void action(exportPackage)}>Export editable package</button><label className="studio-file">Import package<input aria-label="Import design package" type="file" accept=".json" onChange={e => { const f = e.target.files?.[0]; if (f)
+        void action(async () => { if (f.size > 24 * 1024 * 1024)
+            throw new Error('Package exceeds 24 MB.'); const next = parseStudioPackage(await f.text()); for (const s of next.sources) {
+            if (s.url.startsWith('data:')) {
+                const blob = await studioImageBlob(s.url);
+                await readStudioFile(new File([blob], s.name, { type: blob.type }));
+            }
+        } setDraft(null); change(next); setMessage('Package imported with editable source and crop state.'); }); e.target.value = ''; }}/></label></div>
+ {message && <p role="status" className="success-message">{message}</p>}{error && <p role="alert" className="field-error">{error}</p>}{busy && <p role="status">Processing… your current design is preserved.</p>}
+ <div className="studio-layout" inert={busy}><aside className="studio-tray glass card"><h2>Source assets</h2><label>Selected panel<select aria-label="Selected panel" value={panel} onChange={e => setPanel(e.target.value as PanelName)}>{panels.map(p => <option key={p}>{p}</option>)}</select></label><label className="studio-file">{doc.mode === 'A' ? 'Upload UV-ready PNG' : doc.mode === 'B' ? 'Upload panel image' : 'Upload fabric tile'}<input aria-label="Upload base artwork" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy || readOnly} onChange={e => { const f = e.target.files?.[0]; if (f)
+        void action(() => upload(f)); e.target.value = ''; }}/></label><label className="studio-file">Upload logo<input aria-label="Upload logo" type="file" accept="image/png,image/jpeg,image/webp" disabled={busy || readOnly} onChange={e => { const f = e.target.files?.[0]; if (f)
+        void action(() => upload(f, 'logo')); e.target.value = ''; }}/></label><p className="studio-help">{LOGO_HELP}</p>
+ {doc.sources.map(s => <article className="studio-source" key={s.id} draggable={!readOnly} onDragStart={e => e.dataTransfer.setData('application/x-studio-source', s.id)}><img src={s.url} alt={s.name}/><span>{s.name}<small>{s.provenance} · {s.width} × {s.height}</small></span><button disabled={readOnly} onClick={() => addLayer('image', s.id)}>Add layer</button><button disabled={readOnly} onClick={() => setCropSource(s)}>Crop / mask</button><button disabled={readOnly || doc.layers.some(l => l.sourceId === s.id) || doc.atlasSourceId === s.id || doc.pattern.sourceId === s.id} onClick={() => change({ ...doc, sources: doc.sources.filter(a => a.id !== s.id) })}>Remove source</button></article>)}
+ <div className="studio-actions" inert={busy}><button disabled={readOnly} onClick={() => addLayer('text')}>Add text / number</button><button disabled={readOnly} onClick={() => addLayer('shape')}>Add shape</button></div><p>Drag an asset onto a named 2D panel or the printable 3D garment. Click Add layer for the keyboard alternative.</p></aside>
+ <main className="studio-workspaces"><section className="glass card" inert={busy}><h2>2D panel workspace</h2><p>{template.category} · {template.version} · 2048 × 2048 final output</p><div className="studio-canvas-wrap"><canvas ref={workspace} width={1024} height={1024} aria-label="2D garment panel workspace" tabIndex={0} onPointerDown={beginDrag} onPointerMove={dragLayer} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }} onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(), hit = uvToPanel(doc.category, (e.clientX - r.x) / r.width, (e.clientY - r.y) / r.height); if (!hit)
+        return; const p = hit.p.id as PanelName; const sourceId = e.dataTransfer.getData('application/x-studio-source'); if (sourceId)
+        surface((e.clientX - r.x) / r.width, (e.clientY - r.y) / r.height, sourceId);
+    else if (e.dataTransfer.files[0])
+        void action(() => upload(e.dataTransfer.files[0], 'logo', p)); }} onKeyDown={e => { if (layer && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+        e.preventDefault();
+        const step = e.shiftKey ? .05 : .01;
+        patchLayer({ x: Math.max(0, Math.min(1, layer.x + (e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0))), y: Math.max(0, Math.min(1, layer.y + (e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0))) });
+    } }}/></div><label><input type="checkbox" checked={guide} onChange={e => setGuide(e.target.checked)}/> Show editor-only panel guides</label><label><input type="checkbox" checked={snap} onChange={e => setSnap(e.target.checked)}/> Snap to 1% panel grid</label><p>Guides, selection outlines and crop handles are excluded from the clean PNG.</p></section>
+ <section className="glass card" inert={busy}><h2>Live 3D preview</h2><div className="studio-3d"><Garment3D category={doc.category} size={doc.size} sex={doc.sex} onSexChange={sex => change({ ...doc, sex })} atlasCanvas={atlas} showBody={showBody} placing={placing} onSurfacePlace={surface}/></div><label><input type="checkbox" checked={showBody} onChange={e => setShowBody(e.target.checked)}/> Show mannequin</label><label><input type="checkbox" checked={placing} onChange={e => setPlacing(e.target.checked)}/> Place selected layer on 3D (orbit pauses)</label><p>Placement stays within one printable panel. Seam crossings are clipped; use separate layers on adjacent panels. Physical size is approximate until shop calibration.</p><output aria-label="Compositor timing">Last 1024 px composition: {timing.toFixed(0)} ms</output></section></main>
+ <aside className="studio-inspector glass card"><h2>Layers</h2>{doc.layers.length === 0 && <p>Add a logo, text, shape or panel image.</p>}{[...doc.layers].reverse().map(l => <div className="studio-layer-row" key={l.id}><button aria-pressed={selected === l.id} onClick={() => { setSelected(l.id); setPanel(l.panel); }}>{l.name} · {l.panel}</button><button aria-label={`Toggle ${l.name} visibility`} disabled={readOnly} onClick={() => change({ ...doc, layers: doc.layers.map(a => a.id === l.id ? { ...a, visible: !a.visible } : a) })}>{l.visible ? 'Hide' : 'Show'}</button></div>)}
+ {layer && <fieldset disabled={readOnly}><legend>Selected layer</legend><label>Name<input aria-label="Layer name" value={layer.name} onChange={e => patchLayer({ name: e.target.value })}/></label><label>Panel<select aria-label="Layer panel" value={layer.panel} onChange={e => patchLayer({ panel: e.target.value as PanelName })}>{panels.map(p => <option key={p}>{p}</option>)}</select></label>{layer.type === 'text' && <label>Text / name / number<input aria-label="Layer text" value={layer.text} maxLength={200} onChange={e => patchLayer({ text: e.target.value })}/></label>}{layer.type !== 'image' && <label>Layer color<input type="color" aria-label="Layer color" value={layer.color} onChange={e => patchLayer({ color: e.target.value })}/></label>}
+ {(['x', 'y', 'widthCm', 'heightCm', 'rotation', 'opacity'] as const).map(key => <label key={key}>{key}<input aria-label={`Layer ${key}`} type="number" step={key === 'rotation' ? 1 : .01} min={key === 'rotation' ? -180 : key === 'widthCm' || key === 'heightCm' ? .1 : 0} max={key === 'rotation' ? 180 : key === 'widthCm' ? 150 : key === 'heightCm' ? 200 : 1} value={layer[key]} onChange={e => patchLayer({ [key]: Number(e.target.value) })}/></label>)}<label><input type="checkbox" checked={aspect} onChange={e => setAspect(e.target.checked)}/> Lock source aspect ratio</label><label><input type="checkbox" checked={layer.locked} onChange={e => change({ ...doc, layers: doc.layers.map(l => l.id === layer.id ? { ...l, locked: e.target.checked } : l) })}/> Lock layer</label><label>Image fit<select aria-label="Layer fit" value={layer.fit} onChange={e => patchLayer({ fit: e.target.value as StudioLayer['fit'] })}><option value="contain">Fit / contain</option><option value="cover">Fill / crop</option><option value="stretch">Stretch (may distort)</option></select></label>
+ <label>Placement preset<select aria-label="Placement preset" defaultValue="" onChange={e => { const placements: Record<string, Partial<StudioLayer>> = { left: { panel: 'front', x: .72, y: .28 }, right: { panel: 'front', x: .28, y: .28 }, center: { panel: 'front', x: .5, y: .35 }, back: { panel: 'back', x: .5, y: .25 }, leftSleeve: { panel: 'leftSleeve', x: .5, y: .5 }, rightSleeve: { panel: 'rightSleeve', x: .5, y: .5 }, leg: { panel: 'front', x: .72, y: .55 } }; patchLayer(placements[e.target.value] || {}); }}><option value="">Choose wearer-relative position</option>{doc.category === 'Pants' ? <option value="leg">Wearer?s left leg</option> : <><option value="left">Wearer?s left chest</option><option value="right">Wearer?s right chest</option></>}<option value="center">Center front</option><option value="back">Upper back</option>{panels.includes('leftSleeve') && <><option value="leftSleeve">Wearer?s left sleeve</option><option value="rightSleeve">Wearer?s right sleeve</option></>}</select></label>
+ {source && <><label><input type="checkbox" checked={layer.flipX || false} onChange={e => patchLayer({ flipX: e.target.checked })}/> Mirror image explicitly (reverses lettering)</label><p>{Math.round(effectivePpi(source.width / (source.crop?.zoom || 1), source.height / (source.crop?.zoom || 1), layer.widthCm, layer.heightCm))} effective PPI {effectivePpi(source.width / (source.crop?.zoom || 1), source.height / (source.crop?.zoom || 1), layer.widthCm, layer.heightCm) < 300 ? '— low for a 300 PPI target. Original detail is not recovered by resizing.' : ''}</p><button onClick={() => setCropSource(source)}>Re-edit crop / mask</button></>}{layerCrossesSeam(doc, layer) && <p role="status" className="field-error">Layer crosses its panel boundary and will be clipped. Reduce size or use separate layers across the seam.</p>}
+ <div className="studio-actions" inert={busy}><button disabled={layer.locked} onClick={() => { const copy = { ...layer, id: crypto.randomUUID(), name: layer.name + ' copy' }; change({ ...doc, layers: [...doc.layers, copy] }); setSelected(copy.id); }}>Duplicate layer</button><button disabled={layer.locked} onClick={() => { change({ ...doc, layers: doc.layers.filter(l => l.id !== layer.id) }); setSelected(''); }}>Remove layer</button><button onClick={() => { const next = [...doc.layers], i = next.findIndex(l => l.id === layer.id); if (i < next.length - 1) {
+            [next[i], next[i + 1]] = [next[i + 1], next[i]];
+            change({ ...doc, layers: next });
+        } }}>Bring forward</button><button onClick={() => { const next = [...doc.layers], i = next.findIndex(l => l.id === layer.id); if (i > 0) {
+            [next[i], next[i - 1]] = [next[i - 1], next[i]];
+            change({ ...doc, layers: next });
+        } }}>Send backward</button><button onClick={() => patchLayer({ x: .5, y: .5 })}>Align center</button></div>
+ {layer.type === 'image' && <details><summary>Four-corner correction</summary><p>Adjust source corners in layer-local coordinates. Preview every correction.</p>{(layer.warp || [[0, 0], [1, 0], [1, 1], [0, 1]]).map((point, i) => <div key={i}>{['x', 'y'].map((a, j) => <label key={a}>Corner {i + 1} {a}<input aria-label={`Warp corner ${i + 1} ${a}`} type="number" min="0" max="1" step=".01" value={point[j]} onChange={e => { const warp = structuredClone(layer.warp || [[0, 0], [1, 0], [1, 1], [0, 1]]); warp[i][j] = Math.min(1, Math.max(0, Number(e.target.value))); patchLayer({ warp: warp as [
+                number,
+                number
+            ][] }); }}/></label>)}</div>)}<button onClick={() => patchLayer({ warp: undefined })}>Reset correction</button></details>}
+ </fieldset>}</aside></div>
+ {doc.mode === 'A' && <section className="glass card" inert={busy}><h2>Mode A · Template and browser design</h2><p>Select the garment template before uploading. A PNG cannot prove its layout: confirm the selected version and inspect every panel. Design inside the garment panels, hide the guide layer, and export a PNG using the original canvas dimensions.</p><div className="studio-actions" inert={busy}>{[['PNG guide', template.guidePng], ['SVG guide', template.guideSvg], ['Blank canvas', template.blank], ['Completed example', template.example], ['Panel mask', template.mask]].map(([label, url]) => <a key={label} href={url} download>{label}</a>)}<button onClick={() => jsonDownload('garment-template.json', template)}>Download template metadata</button><button onClick={() => { setGuide(true); workspace.current?.focus(); setMessage('Use the source tray, shapes, text and logos to design in browser. The guide is editor-only.'); }}>Design in browser</button></div><p>Transparent areas receive the base fabric color. Low or incomplete atlas coverage needs visual confirmation; template guides are not manufacturing patterns.</p><p>{doc.atlasCoverage === undefined ? 'No uploaded atlas coverage measured. Review your browser design on every panel.' : `Sampled printable-panel coverage: ${Math.round(doc.atlasCoverage * 100)}%. Inspect the preview for gaps and misplaced artwork.`}</p><label><input type="checkbox" aria-label="Confirm UV layout and coverage" checked={doc.atlasConfirmed} disabled={readOnly} onChange={e => change({ ...doc, atlasConfirmed: e.target.checked })}/>I have checked this template version, UV layout and coverage on every garment panel.</label></section>}
+ {doc.mode === 'B' && <section className="glass card" inert={busy}><h2>Mode B · Map and review panels</h2><label>Input classification<select aria-label="Input classification" value={doc.inputKind} onChange={e => change({ ...doc, inputKind: e.target.value as StudioDocument['inputKind'] })}><option value="flat">Flat panel artwork</option><option value="combined">Combined front / back</option><option value="photo">Photo or shaded mockup</option><option value="ai">AI draft</option></select></label><p>Photos and generated mockups contain perspective, folds, shadows and occluded areas. Crop, mask and correct visible artwork; unseen surfaces are not recovered. Choose base color or supply each missing view.</p><button disabled={busy || readOnly} onClick={() => void action(splitCombined)}>Split combined front / back</button><button disabled={!source || readOnly} onClick={() => { if (source)
+        setCropSource(source); }}>Crop selected panel source</button><button disabled={!source || readOnly} onClick={() => { if (source)
+        addLayer('image', source.id, panel, .5, .5, true); }}>Auto-map selected source to panel (candidate)</button><p>Inspect each candidate; remove its layer to reject it. No confidence percentage or automatic approval is assumed.</p><div className="studio-panel-status">{panels.map(p => <label key={p}><b>{p}</b> {doc.layers.some(l => l.panel === p && l.visible) ? 'mapped' : 'missing image'} <input type="checkbox" checked={doc.confirmedBlankPanels.includes(p)} onChange={e => change({ ...doc, confirmedBlankPanels: e.target.checked ? [...doc.confirmedBlankPanels, p] : doc.confirmedBlankPanels.filter(a => a !== p) })}/> Intentional base color</label>)}</div><p role="status">{missing.length ? `Needs mapping or confirmation: ${missing.join(', ')}` : 'All panels mapped or intentionally base color.'}</p><h3>Existing AI draft source</h3><textarea aria-label="Panel generation description" placeholder="Describe flat panel artwork, palette and motif" value={prompt} onChange={e => setPrompt(e.target.value)}/><button disabled={busy || !['owner', 'admin', 'staff'].includes(user.role)} onClick={() => void action(generatePanel)}>Generate selected panel draft</button><p>Uses the existing staff-authorized provider. Uploads and manual editing remain available when generation is unavailable.</p></section>}
+ {doc.mode === 'C' && <section className="glass card" inert={busy}><h2>Mode C · Fabric repeat</h2><p>Upload a seamless tile or use a solid base color. Non-seamless artwork can show repeat edges. Direction and physical repeat size are shared across selected panels; seam registration must be inspected.</p><div className="studio-properties">{(['repeatCm', 'rotation', 'offsetX', 'offsetY'] as const).map(key => <label key={key}>{key}<input aria-label={`Pattern ${key}`} type="number" min={key === 'repeatCm' ? 1 : key === 'rotation' ? -180 : -100} max={key === 'rotation' ? 180 : 100} value={doc.pattern[key]} onChange={e => change({ ...doc, pattern: { ...doc.pattern, [key]: Number(e.target.value) } })}/></label>)}</div>{panels.map(p => <label key={p}><input type="checkbox" checked={doc.pattern.panels.includes(p)} onChange={e => change({ ...doc, pattern: { ...doc.pattern, panels: e.target.checked ? [...doc.pattern.panels, p] : doc.pattern.panels.filter(a => a !== p) } })}/>{p}</label>)}<button onClick={() => change({ ...doc, pattern: { ...doc.pattern, sourceId: undefined } })}>Use solid color</button></section>}
+ <section className="glass card" inert={busy}><h2>{admin ? 'Drafts and administrator review' : 'My saved drafts'}</h2><p>Browser recovery autosaves after edits. Save draft stores a versioned account revision. Submitted and published designs stay protected; duplicate to start another revision.</p><button onClick={() => void action(loadDrafts)}>Refresh saved drafts</button>{draft && <p>Current: {draft.name} · {draft.status} · revision {draft.revision}</p>}<div className="studio-draft-list">{drafts.map(d => <article key={d.id}><b>{d.name}</b><span>{d.status} · r{d.revision}</span><button onClick={() => { const next = studioDocumentSchema.parse(d.document); setDraft(d); setDoc(next); historyDoc.current = next; setPast([]); setFuture([]); setSelected(''); setMessage(`Opened revision ${d.revision}.`); }}>Open draft</button><button onClick={() => { setDraft(null); change({ ...d.document, name: d.name + ' copy' }); }}>Duplicate as new draft</button></article>)}</div>{admin && <><h3>Review current revision</h3><textarea aria-label="Administrator review note" value={reviewNote} maxLength={2000} onChange={e => setReviewNote(e.target.value)}/><div className="studio-actions" inert={busy}><button disabled={busy || !draft || !['submitted', 'approved', 'rejected'].includes(draft.status)} onClick={() => void action(() => save('approved'))}>Approve revision</button><button disabled={busy || !draft || !['submitted', 'approved', 'rejected'].includes(draft.status)} onClick={() => void action(() => save('rejected'))}>Reject revision</button></div><div className="studio-properties"><label>Shop price<input aria-label="Studio publication price" type="number" min=".01" value={price} onChange={e => setPrice(Number(e.target.value))}/></label><label>Fabric<input aria-label="Studio publication fabric" value={fabric} onChange={e => setFabric(e.target.value)}/></label><label>Catalog description<textarea aria-label="Studio publication description" value={description} onChange={e => setDescription(e.target.value)}/></label></div><button disabled={busy || draft?.status !== 'approved'} onClick={() => void action(publish)}>Publish approved design</button></>}</section>
+ {cropSource && <div className="studio-modal-backdrop"><StudioCropper source={cropSource} onClose={() => setCropSource(null)} onApply={(crop, result) => { const next = { ...doc, sources: doc.sources.map(s => s.id === cropSource.id ? { ...s, url: result.url, width: result.width, height: result.height, originalWidth: s.originalWidth || s.width, originalHeight: s.originalHeight || s.height, crop } : s) }; change(next); setCropSource(null); setMessage(result.alpha ? 'Alpha-preserving crop applied. Original retained for re-edit.' : 'Crop applied with intentional background retained.'); }}/></div>}
+ </>;
+}

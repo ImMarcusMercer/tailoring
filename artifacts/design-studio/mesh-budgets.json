@@ -1,0 +1,482 @@
+[
+  {
+    "file": "garment_blazer_female_L.glb",
+    "bytes": 2017136,
+    "triangles": 88760
+  },
+  {
+    "file": "garment_blazer_female_M.glb",
+    "bytes": 2017128,
+    "triangles": 88760
+  },
+  {
+    "file": "garment_blazer_female_S.glb",
+    "bytes": 2017132,
+    "triangles": 88760
+  },
+  {
+    "file": "garment_blazer_female_XL.glb",
+    "bytes": 2017136,
+    "triangles": 88760
+  },
+  {
+    "file": "garment_blazer_female_XS.glb",
+    "bytes": 2017604,
+    "triangles": 88760
+  },
+  {
+    "file": "garment_blazer_female_XXL.glb",
+    "bytes": 2017140,
+    "triangles": 88760
+  },
+  {
+    "file": "garment_blazer_male_L.glb",
+    "bytes": 2066632,
+    "triangles": 90952
+  },
+  {
+    "file": "garment_blazer_male_M.glb",
+    "bytes": 2067092,
+    "triangles": 90952
+  },
+  {
+    "file": "garment_blazer_male_S.glb",
+    "bytes": 2066628,
+    "triangles": 90952
+  },
+  {
+    "file": "garment_blazer_male_XL.glb",
+    "bytes": 2066628,
+    "triangles": 90952
+  },
+  {
+    "file": "garment_blazer_male_XS.glb",
+    "bytes": 2066628,
+    "triangles": 90952
+  },
+  {
+    "file": "garment_blazer_male_XXL.glb",
+    "bytes": 2066640,
+    "triangles": 90952
+  },
+  {
+    "file": "garment_dress-shirt_female_L.glb",
+    "bytes": 2104740,
+    "triangles": 92704
+  },
+  {
+    "file": "garment_dress-shirt_female_M.glb",
+    "bytes": 2109808,
+    "triangles": 92704
+  },
+  {
+    "file": "garment_dress-shirt_female_S.glb",
+    "bytes": 2104756,
+    "triangles": 92704
+  },
+  {
+    "file": "garment_dress-shirt_female_XL.glb",
+    "bytes": 2104756,
+    "triangles": 92704
+  },
+  {
+    "file": "garment_dress-shirt_female_XS.glb",
+    "bytes": 2104744,
+    "triangles": 92704
+  },
+  {
+    "file": "garment_dress-shirt_female_XXL.glb",
+    "bytes": 2104756,
+    "triangles": 92704
+  },
+  {
+    "file": "garment_dress-shirt_male_L.glb",
+    "bytes": 2159492,
+    "triangles": 94896
+  },
+  {
+    "file": "garment_dress-shirt_male_M.glb",
+    "bytes": 2154368,
+    "triangles": 94896
+  },
+  {
+    "file": "garment_dress-shirt_male_S.glb",
+    "bytes": 2154368,
+    "triangles": 94896
+  },
+  {
+    "file": "garment_dress-shirt_male_XL.glb",
+    "bytes": 2159556,
+    "triangles": 94896
+  },
+  {
+    "file": "garment_dress-shirt_male_XS.glb",
+    "bytes": 2154372,
+    "triangles": 94896
+  },
+  {
+    "file": "garment_dress-shirt_male_XXL.glb",
+    "bytes": 2160080,
+    "triangles": 94896
+  },
+  {
+    "file": "garment_dress_female_L.glb",
+    "bytes": 1429936,
+    "triangles": 63576
+  },
+  {
+    "file": "garment_dress_female_M.glb",
+    "bytes": 1436064,
+    "triangles": 63584
+  },
+  {
+    "file": "garment_dress_female_S.glb",
+    "bytes": 1430108,
+    "triangles": 63584
+  },
+  {
+    "file": "garment_dress_female_XL.glb",
+    "bytes": 1430116,
+    "triangles": 63584
+  },
+  {
+    "file": "garment_dress_female_XS.glb",
+    "bytes": 1430112,
+    "triangles": 63584
+  },
+  {
+    "file": "garment_dress_female_XXL.glb",
+    "bytes": 1429944,
+    "triangles": 63576
+  },
+  {
+    "file": "garment_dress_male_L.glb",
+    "bytes": 1434740,
+    "triangles": 63600
+  },
+  {
+    "file": "garment_dress_male_M.glb",
+    "bytes": 1430324,
+    "triangles": 63600
+  },
+  {
+    "file": "garment_dress_male_S.glb",
+    "bytes": 1430328,
+    "triangles": 63600
+  },
+  {
+    "file": "garment_dress_male_XL.glb",
+    "bytes": 1433720,
+    "triangles": 63600
+  },
+  {
+    "file": "garment_dress_male_XS.glb",
+    "bytes": 1430332,
+    "triangles": 63600
+  },
+  {
+    "file": "garment_dress_male_XXL.glb",
+    "bytes": 1433788,
+    "triangles": 63600
+  },
+  {
+    "file": "garment_jersey_female_L.glb",
+    "bytes": 2040976,
+    "triangles": 89760
+  },
+  {
+    "file": "garment_jersey_female_M.glb",
+    "bytes": 2046544,
+    "triangles": 89760
+  },
+  {
+    "file": "garment_jersey_female_S.glb",
+    "bytes": 2040972,
+    "triangles": 89760
+  },
+  {
+    "file": "garment_jersey_female_XL.glb",
+    "bytes": 2040976,
+    "triangles": 89760
+  },
+  {
+    "file": "garment_jersey_female_XS.glb",
+    "bytes": 2041008,
+    "triangles": 89744
+  },
+  {
+    "file": "garment_jersey_female_XXL.glb",
+    "bytes": 2040980,
+    "triangles": 89760
+  },
+  {
+    "file": "garment_jersey_male_L.glb",
+    "bytes": 2095912,
+    "triangles": 91952
+  },
+  {
+    "file": "garment_jersey_male_M.glb",
+    "bytes": 2090604,
+    "triangles": 91952
+  },
+  {
+    "file": "garment_jersey_male_S.glb",
+    "bytes": 2090596,
+    "triangles": 91952
+  },
+  {
+    "file": "garment_jersey_male_XL.glb",
+    "bytes": 2095596,
+    "triangles": 91952
+  },
+  {
+    "file": "garment_jersey_male_XS.glb",
+    "bytes": 2090604,
+    "triangles": 91952
+  },
+  {
+    "file": "garment_jersey_male_XXL.glb",
+    "bytes": 2096876,
+    "triangles": 91952
+  },
+  {
+    "file": "garment_pants_female_L.glb",
+    "bytes": 2626948,
+    "triangles": 117792
+  },
+  {
+    "file": "garment_pants_female_M.glb",
+    "bytes": 2626952,
+    "triangles": 117792
+  },
+  {
+    "file": "garment_pants_female_S.glb",
+    "bytes": 2626956,
+    "triangles": 117792
+  },
+  {
+    "file": "garment_pants_female_XL.glb",
+    "bytes": 2626956,
+    "triangles": 117792
+  },
+  {
+    "file": "garment_pants_female_XS.glb",
+    "bytes": 2626968,
+    "triangles": 117792
+  },
+  {
+    "file": "garment_pants_female_XXL.glb",
+    "bytes": 2626960,
+    "triangles": 117792
+  },
+  {
+    "file": "garment_pants_male_L.glb",
+    "bytes": 2627460,
+    "triangles": 117792
+  },
+  {
+    "file": "garment_pants_male_M.glb",
+    "bytes": 2627460,
+    "triangles": 117792
+  },
+  {
+    "file": "garment_pants_male_S.glb",
+    "bytes": 2627456,
+    "triangles": 117792
+  },
+  {
+    "file": "garment_pants_male_XL.glb",
+    "bytes": 2627464,
+    "triangles": 117792
+  },
+  {
+    "file": "garment_pants_male_XS.glb",
+    "bytes": 2627468,
+    "triangles": 117792
+  },
+  {
+    "file": "garment_pants_male_XXL.glb",
+    "bytes": 2627460,
+    "triangles": 117792
+  },
+  {
+    "file": "garment_polo_female_L.glb",
+    "bytes": 2094408,
+    "triangles": 92096
+  },
+  {
+    "file": "garment_polo_female_M.glb",
+    "bytes": 2099720,
+    "triangles": 92096
+  },
+  {
+    "file": "garment_polo_female_S.glb",
+    "bytes": 2094412,
+    "triangles": 92096
+  },
+  {
+    "file": "garment_polo_female_XL.glb",
+    "bytes": 2094412,
+    "triangles": 92096
+  },
+  {
+    "file": "garment_polo_female_XS.glb",
+    "bytes": 2094408,
+    "triangles": 92096
+  },
+  {
+    "file": "garment_polo_female_XXL.glb",
+    "bytes": 2094412,
+    "triangles": 92096
+  },
+  {
+    "file": "garment_polo_male_L.glb",
+    "bytes": 2149152,
+    "triangles": 94288
+  },
+  {
+    "file": "garment_polo_male_M.glb",
+    "bytes": 2144032,
+    "triangles": 94288
+  },
+  {
+    "file": "garment_polo_male_S.glb",
+    "bytes": 2144032,
+    "triangles": 94288
+  },
+  {
+    "file": "garment_polo_male_XL.glb",
+    "bytes": 2149544,
+    "triangles": 94288
+  },
+  {
+    "file": "garment_polo_male_XS.glb",
+    "bytes": 2144036,
+    "triangles": 94288
+  },
+  {
+    "file": "garment_polo_male_XXL.glb",
+    "bytes": 2150060,
+    "triangles": 94288
+  },
+  {
+    "file": "garment_t-shirt_female_L.glb",
+    "bytes": 2040800,
+    "triangles": 89752
+  },
+  {
+    "file": "garment_t-shirt_female_M.glb",
+    "bytes": 2047056,
+    "triangles": 89760
+  },
+  {
+    "file": "garment_t-shirt_female_S.glb",
+    "bytes": 2040976,
+    "triangles": 89760
+  },
+  {
+    "file": "garment_t-shirt_female_XL.glb",
+    "bytes": 2040916,
+    "triangles": 89728
+  },
+  {
+    "file": "garment_t-shirt_female_XS.glb",
+    "bytes": 2040980,
+    "triangles": 89760
+  },
+  {
+    "file": "garment_t-shirt_female_XXL.glb",
+    "bytes": 2040744,
+    "triangles": 89720
+  },
+  {
+    "file": "garment_t-shirt_male_L.glb",
+    "bytes": 2095340,
+    "triangles": 91952
+  },
+  {
+    "file": "garment_t-shirt_male_M.glb",
+    "bytes": 2090600,
+    "triangles": 91952
+  },
+  {
+    "file": "garment_t-shirt_male_S.glb",
+    "bytes": 2090600,
+    "triangles": 91952
+  },
+  {
+    "file": "garment_t-shirt_male_XL.glb",
+    "bytes": 2096236,
+    "triangles": 91952
+  },
+  {
+    "file": "garment_t-shirt_male_XS.glb",
+    "bytes": 2090604,
+    "triangles": 91952
+  },
+  {
+    "file": "garment_t-shirt_male_XXL.glb",
+    "bytes": 2095856,
+    "triangles": 91952
+  },
+  {
+    "file": "mannequin_female_L.glb",
+    "bytes": 3070508,
+    "triangles": 109064
+  },
+  {
+    "file": "mannequin_female_M.glb",
+    "bytes": 3070516,
+    "triangles": 109064
+  },
+  {
+    "file": "mannequin_female_S.glb",
+    "bytes": 3070516,
+    "triangles": 109064
+  },
+  {
+    "file": "mannequin_female_XL.glb",
+    "bytes": 3070508,
+    "triangles": 109064
+  },
+  {
+    "file": "mannequin_female_XS.glb",
+    "bytes": 3070512,
+    "triangles": 109064
+  },
+  {
+    "file": "mannequin_female_XXL.glb",
+    "bytes": 3070508,
+    "triangles": 109064
+  },
+  {
+    "file": "mannequin_male_L.glb",
+    "bytes": 3070448,
+    "triangles": 109064
+  },
+  {
+    "file": "mannequin_male_M.glb",
+    "bytes": 3070452,
+    "triangles": 109064
+  },
+  {
+    "file": "mannequin_male_S.glb",
+    "bytes": 3070448,
+    "triangles": 109064
+  },
+  {
+    "file": "mannequin_male_XL.glb",
+    "bytes": 3070452,
+    "triangles": 109064
+  },
+  {
+    "file": "mannequin_male_XS.glb",
+    "bytes": 3070452,
+    "triangles": 109064
+  },
+  {
+    "file": "mannequin_male_XXL.glb",
+    "bytes": 3070456,
+    "triangles": 109064
+  }
+]

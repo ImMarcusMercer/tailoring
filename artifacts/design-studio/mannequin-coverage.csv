@@ -1,0 +1,13 @@
+fit,size,asset,sha256,stature,grading,measurementStatus
+male,XS,public\assets\3d\v2\glb\mannequin_male_XS.glb,388dd67ca293581813bce291adaf59db36724ed34d1fcfc3122e0373fdc4bc89,preserved source,regional skin-weighted,provisional
+male,S,public\assets\3d\v2\glb\mannequin_male_S.glb,aa188da330ecec161993ddebfb6e0f84992984123eda2ee0766686fb94d547dd,preserved source,regional skin-weighted,provisional
+male,M,public\assets\3d\v2\glb\mannequin_male_M.glb,f1de8954fa9de997964ece57c50a20fe6371cfc878ee4259a09ed9b0c3ba21e0,preserved source,regional skin-weighted,provisional
+male,L,public\assets\3d\v2\glb\mannequin_male_L.glb,7809c7940ab3556837f1028e3c837cbe524ced478c29bce82bddf281452e8913,preserved source,regional skin-weighted,provisional
+male,XL,public\assets\3d\v2\glb\mannequin_male_XL.glb,9b1c341fcb22ecd0f240142bcb6df7460186c416d3ec6a275f043cc591394a8e,preserved source,regional skin-weighted,provisional
+male,XXL,public\assets\3d\v2\glb\mannequin_male_XXL.glb,7cf1faaebefc9dcfe92168f62bd91a001e00d3ce585f82d5e18e58f96dcf1264,preserved source,regional skin-weighted,provisional
+female,XS,public\assets\3d\v2\glb\mannequin_female_XS.glb,6913e47493177c72f62eecadef95f43789133a7f9ae6a6f8aa740faa6aa77915,preserved source,regional skin-weighted,provisional
+female,S,public\assets\3d\v2\glb\mannequin_female_S.glb,f71e40584d4c689405ac41ef5722b9028c352e6db2cedb5ce82c8dfa4287fec2,preserved source,regional skin-weighted,provisional
+female,M,public\assets\3d\v2\glb\mannequin_female_M.glb,0f3c23880a01912304dc91d7f79d4b81ca648f14353f55dd9724776c835ed08e,preserved source,regional skin-weighted,provisional
+female,L,public\assets\3d\v2\glb\mannequin_female_L.glb,48414eda9b15d98a5cba184d3e214e03dc15e1293faf088174f411b5d9107a7f,preserved source,regional skin-weighted,provisional
+female,XL,public\assets\3d\v2\glb\mannequin_female_XL.glb,f1b70ca6366cd76201099dcf12a2132242341bf105c1e673b597c7a61d0480a8,preserved source,regional skin-weighted,provisional
+female,XXL,public\assets\3d\v2\glb\mannequin_female_XXL.glb,2293a0963281ba5005c7e7105ee7b4b6ff571986c3f3eb1cfccf774477a0fc8b,preserved source,regional skin-weighted,provisional

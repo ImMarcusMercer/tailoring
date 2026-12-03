@@ -1,0 +1,1658 @@
+diff --git a/.gitignore b/.gitignore
+index c6c13a1..5f9df82 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -31,6 +31,8 @@ supabase/.branches/
+ # Logs and local archives
+ *.log
+ *.zip
++__pycache__/
++*.pyc
+ 
+ # Operating system files
+ .DS_Store
+diff --git a/README.md b/README.md
+index 30b759a..56bcfbe 100644
+--- a/README.md
++++ b/README.md
+@@ -83,7 +83,7 @@ For a new Supabase project:
+ 4. Optionally run `supabase/seed.sql` for sample records.
+ 5. Run `supabase/verify_v1.3.sql` and check the results.
+ 
+-`setup_v1.3.sql` installs the base schema, all v1.2 security/functionality changes, and the v1.3 role/custom-design restrictions.
++`setup_v1.3.sql` installs the base schema, all v1.2 security/functionality changes, the v1.3 role/custom-design restrictions, and the jersey-details migrations through December 1, 2026.
+ 
+ ### Upgrade an existing v1.2 database
+ 
+@@ -103,10 +103,13 @@ If the v1.3 database is already installed, also run:
+ 
+ ```text
+ supabase/migrations/20261129_bulk_jersey_details.sql
++supabase/migrations/20261201_checkout_validation.sql
+ ```
+ 
+ Back up important data before applying database migrations.
+ 
++Apply the two jersey migrations in the order shown. If the November 29 migration is already installed, apply only the December 1 validation migration. It closes a database validation gap where an omitted `jersey_details` property could bypass the required details check. These migrations do not fill in missing details for historical orders.
++
+ ## 4. Supabase Auth configuration
+ 
+ In **Supabase → Authentication**:
+@@ -273,7 +276,7 @@ If all commands pass, push the project to your Git provider and redeploy Vercel.
+ /dashboard
+ /designs
+ /designs/admin
+-/designs/custom       # admin-only redirect to dialog
++/designs/custom       # customer briefs and private staff-generated draft review
+ /orders
+ /orders/new
+ /orders/[id]
+diff --git a/app/(app)/orders/new/page.tsx b/app/(app)/orders/new/page.tsx
+index adb587b..498e435 100644
+--- a/app/(app)/orders/new/page.tsx
++++ b/app/(app)/orders/new/page.tsx
+@@ -1,7 +1,7 @@
+ import { Checkout } from "@/components/OrderPages";
+ import { requireSection } from "@/lib/authz";
+-export default async function Page({ searchParams }: { searchParams: Promise<{design?:string;size?:string}> }) {
++export default async function Page({ searchParams }: { searchParams: Promise<{design?:string;size?:string;sex?:string}> }) {
+   await requireSection("orders");
+   const p = await searchParams;
+-  return <Checkout designId={p.design || ""} selectedSize={p.size || "M"}/>;
++  return <Checkout key={`${p.design}-${p.size}-${p.sex}`} designId={p.design || ""} selectedSize={p.size || "M"} selectedSex={p.sex}/>;
+ }
+diff --git a/app/api/custom-design/generate/route.ts b/app/api/custom-design/generate/route.ts
+index a2cc723..313598f 100644
+--- a/app/api/custom-design/generate/route.ts
++++ b/app/api/custom-design/generate/route.ts
+@@ -71,7 +71,9 @@ export async function POST(request: Request) {
+     },
+     body: JSON.stringify({
+       prompt,
+-      negative_prompt: customDesignNegativePrompt,
++      negative_prompt: parsed.data.outputMode === "fabric-pattern"
++        ? `${customDesignNegativePrompt}, garment, clothing mockup, sewing pattern, fabric folds, perspective, baked lighting, shadows`
++        : customDesignNegativePrompt,
+       width: 1024,
+       height: 1024,
+       num_steps: 8,
+@@ -87,5 +89,5 @@ export async function POST(request: Request) {
+ 
+   const image = await readGeneratedImage(response);
+   if (!image) return errorResponse("Cloudflare returned no image. Try a more specific design request.", 502);
+-  return Response.json({ image, prompt, model });
++  return Response.json({ image, prompt, model, outputMode: parsed.data.outputMode });
+ }
+diff --git a/app/auth/page.tsx b/app/auth/page.tsx
+index 406867b..968521b 100644
+--- a/app/auth/page.tsx
++++ b/app/auth/page.tsx
+@@ -142,13 +142,16 @@ function AuthPageContent() {
+             <label className="input-group">
+               <span>Password</span>
+               <input
++                key={mode}
+                 name="password"
++                aria-label="Password"
+                 className="input"
+                 type="password"
+                 minLength={mode === "signup" ? 12 : undefined}
+                 maxLength={128}
+                 autoComplete={mode === "signup" ? "new-password" : "current-password"}
+-                aria-describedby={passwordError ? "password-error" : undefined}
++                aria-invalid={passwordError ? true : undefined}
++                aria-describedby={passwordError ? "password-error" : mode === "signup" ? "password-help" : undefined}
+                 value={mode === "signup" ? signupPassword : undefined}
+                 onChange={mode === "signup" ? (e) => {
+                   setSignupPassword(e.target.value);
+@@ -157,7 +160,7 @@ function AuthPageContent() {
+                 } : undefined}
+                 required
+               />
+-              {mode === "signup" && !passwordError && <small>Use 12+ characters with uppercase, lowercase, a number and a symbol.</small>}
++              {mode === "signup" && !passwordError && <small id="password-help">Use 12+ characters with uppercase, lowercase, a number and a symbol.</small>}
+               {passwordError && <small id="password-error" className="field-error">{passwordError}</small>}
+             </label>
+           )}
+@@ -166,6 +169,7 @@ function AuthPageContent() {
+               <span>Confirm password</span>
+               <input
+                 name="confirm_password"
++                aria-label="Confirm password"
+                 className="input"
+                 type="password"
+                 minLength={12}
+diff --git a/app/forbidden/page.tsx b/app/forbidden/page.tsx
+index 118fb5d..fcc35eb 100644
+--- a/app/forbidden/page.tsx
++++ b/app/forbidden/page.tsx
+@@ -4,7 +4,7 @@ export default function ForbiddenPage() {
+   return (
+     <main className="auth-shell">
+       <section className="glass auth-card">
+-        <div className="brand-mark">A</div>
++        <div className="brand-mark">ST</div>
+         <h1>Access restricted</h1>
+         <p>Your account does not have permission to open this area.</p>
+         <Link className="btn btn-primary" href="/dashboard">
+diff --git a/app/globals.css b/app/globals.css
+index 4c569af..babcb08 100644
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -136,7 +136,8 @@ tbody tr:hover { background: rgba(255,255,255,.44); }
+ .input, .select, .textarea { width: 100%; border: 1px solid rgba(15,23,42,.11); background: rgba(255,255,255,.74); min-height: 44px; border-radius: 12px; padding: 10px 12px; outline: none; transition: border-color .16s ease, box-shadow .16s ease; }
+ .textarea { min-height: 104px; resize: vertical; }
+ .input:focus, .select:focus, .textarea:focus { border-color: rgba(31,111,95,.58); box-shadow: 0 0 0 4px rgba(31,111,95,.08); }
+-.input[aria-invalid="true"], .select[aria-invalid="true"] { border-color: rgba(180,35,24,.48); box-shadow: 0 0 0 4px rgba(180,35,24,.06); }
++.input[aria-invalid="true"], .select[aria-invalid="true"], .textarea[aria-invalid="true"], .input:user-invalid, .select:user-invalid, .textarea:user-invalid { border-color: rgba(180,35,24,.48); box-shadow: 0 0 0 4px rgba(180,35,24,.06); }
++.form-validation-hint { color: var(--muted); font-size: 13px; }
+ .field-error { display: flex; align-items: center; gap: 6px; min-height: 18px; color: var(--danger); font-size: 12px; }
+ .form-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+ .bulk-jersey-details { grid-column: 1 / -1; display: grid; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-lg); background: color-mix(in srgb, var(--surface) 72%, transparent); }
+@@ -185,10 +186,23 @@ tbody tr:hover { background: rgba(255,255,255,.44); }
+ .reference-layout { display: grid; grid-template-columns: 1.12fr .72fr 1fr; grid-template-rows: 162px 1fr; gap: 10px; min-height: 570px; }
+ .model-pane { grid-row: 1 / span 2; border-radius: 22px; overflow: hidden; position: relative; background: rgba(24,29,36,.92); border: 1px solid rgba(255,255,255,.14); }
+ .model-overlay { position: absolute; left: 14px; bottom: 14px; z-index: 3; color: white; background: rgba(15,18,23,.56); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(18px); padding: 9px 11px; border-radius: 12px; font-size: 12px; pointer-events: none; }
+-.garment-controls { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; z-index: 4; }
++.garment-preview { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 280px; }
++.garment-stage { position: relative; flex: 1; min-height: 150px; }
++.garment-stage > div { position: absolute !important; inset: 0; }
++.garment-controls { order: -1; flex: none; padding: 12px 12px 0; display: flex; justify-content: center; flex-wrap: wrap; gap: 4px; z-index: 4; }
+ .garment-controls button { padding: 7px 10px; border-radius: 16px; background: rgba(15,18,23,.85); color: #fff; border: 1px solid rgba(255,255,255,.25); cursor: pointer; font-size: 12px; }
+ .garment-controls button:hover, .garment-controls button[aria-pressed="true"] { background: #36595a; }
+ .garment-controls button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
++.preview-sex-selector { flex-basis: 100%; display: flex; align-items: center; justify-content: center; gap: 5px; }
++.preview-sex-selector > span { color: #fff; font-size: 12px; padding-right: 3px; }
++.preview-artwork-selector { display: flex; align-items: center; justify-content: center; gap: 7px; flex-basis: 100%; color: white; font-size: 12px; }
++.preview-artwork-selector select { max-width: 180px; padding: 5px 9px; border-radius: 12px; color: white; background: #202a33; border: 1px solid #ffffff55; }
++.preview-artwork-selector select:focus-visible { outline: 2px solid white; outline-offset: 2px; }
++.preview-fit-note { flex: none; margin: 0 8px 8px; color: #e0e7ed; background: #151c24d9; border-radius: 8px; padding: 5px; text-align: center; font-size: 10px; pointer-events: none; }
++.model-pane .model-overlay { bottom: 38px; }
++@media (min-width: 1101px) {
++  .reference-layout > .model-pane { height: min(680px, calc(92dvh - 100px)); min-height: 280px; align-self: start; position: sticky; top: 0; }
++}
+ .size-strip { grid-column: 2 / span 2; display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 7px; }
+ .size-card { min-width: 0; padding: 10px 6px; border-radius: 16px; border: 1px solid rgba(255,255,255,.9); background: rgba(255,255,255,.56); display: flex; flex-direction: column; justify-content: space-between; min-height: 162px; transition: .18s ease; }
+ .size-card:hover { transform: translateY(-2px); background: rgba(255,255,255,.76); }
+diff --git a/components/CustomDesignRequests.tsx b/components/CustomDesignRequests.tsx
+index 7dde46b..004a386 100644
+--- a/components/CustomDesignRequests.tsx
++++ b/components/CustomDesignRequests.tsx
+@@ -5,6 +5,8 @@ import Image from "next/image";
+ import PageHeader from "./PageHeader";
+ import { useShop } from "./ShopProvider";
+ import { garmentCategories } from "./DesignPages";
++import Garment3D from "./Garment3D";
++import { prepareFabricPattern } from "@/lib/prepare-fabric-pattern";
+ 
+ type RequestRecord = {
+   id?: string;
+@@ -27,6 +29,11 @@ export default function CustomDesignRequests() {
+   const [error, setError] = useState("");
+   const [busy, setBusy] = useState(false);
+   const [generated, setGenerated] = useState("");
++  const [generatedOriginal, setGeneratedOriginal] = useState("");
++  const [generatedCategory, setGeneratedCategory] = useState("Jersey");
++  const [generatedMode, setGeneratedMode] = useState<"garment-reference" | "fabric-pattern">("garment-reference");
++  const generatedMime = /^data:image\/(png|webp|jpeg)/.exec(generated)?.[1];
++  const generatedExtension = generatedMime === "jpeg" ? "jpg" : generatedMime || "png";
+ 
+   async function load() {
+     const response = await fetch("/api/custom-design/requests");
+@@ -49,13 +56,16 @@ export default function CustomDesignRequests() {
+     finally { setBusy(false); }
+   }
+ 
+-  async function generate(record: RequestRecord) {
+-    setBusy(true); setError(""); setMessage(""); setGenerated("");
++  async function generate(record: RequestRecord, outputMode: "garment-reference" | "fabric-pattern" = "garment-reference") {
++    setBusy(true); setError(""); setMessage(""); setGenerated(""); setGeneratedOriginal("");
+     try {
+-      const response = await fetch("/api/custom-design/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(record) });
++      const response = await fetch("/api/custom-design/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...record, outputMode }) });
+       const data = await response.json() as { image?: string; error?: string };
+       if (!response.ok || !data.image) throw new Error(data.error || "Could not generate draft.");
+-      setGenerated(data.image);
++      setGeneratedOriginal(data.image);
++      setGenerated(outputMode === "fabric-pattern" ? await prepareFabricPattern(data.image) : data.image);
++      setGeneratedCategory(record.category);
++      setGeneratedMode(outputMode);
+       setMessage("Draft generated for review. It is not published.");
+     } catch (caught) { setError(caught instanceof Error ? caught.message : "Could not generate draft."); }
+     finally { setBusy(false); }
+@@ -67,7 +77,7 @@ export default function CustomDesignRequests() {
+       <h2>New request</h2>
+       <form className="form-grid" onSubmit={submit}>
+         <label className="input-group"><span>Design name</span><input className="input" required maxLength={120} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+-        <label className="input-group"><span>Category</span><select className="select" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>{garmentCategories.map((category) => <option key={category}>{category}</option>)}</select></label>
++      <label className="input-group"><span>Category</span><select aria-label="Category" className="select" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>{garmentCategories.map((category) => <option key={category}>{category}</option>)}</select></label>
+         <label className="input-group"><span>Description</span><textarea className="textarea" required minLength={5} maxLength={1200} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
+         <label className="input-group"><span>Colors</span><input className="input" maxLength={300} value={form.colors} onChange={(e) => setForm({ ...form, colors: e.target.value })} /></label>
+         <label className="input-group"><span>Fabric</span><input className="input" maxLength={120} value={form.fabric} onChange={(e) => setForm({ ...form, fabric: e.target.value })} /></label>
+@@ -82,9 +92,9 @@ export default function CustomDesignRequests() {
+       {!requests.length && <p className="muted">No design requests yet.</p>}
+       {requests.map((record) => <article className="mini-row" key={record.id || record.name}>
+         <div><b>{record.name}</b><p>{record.category} · {record.status}</p><span className="muted">{record.description}</span></div>
+-        {user.role !== "customer" && <button className="btn btn-ghost" disabled={busy} onClick={() => void generate(record)}>Generate draft</button>}
++        {user.role !== "customer" && <div className="kpi-row"><button className="btn btn-ghost" disabled={busy} onClick={() => void generate(record)}>Generate draft</button><button className="btn btn-ghost" disabled={busy} onClick={() => void generate(record, "fabric-pattern")}>Generate fabric pattern</button></div>}
+       </article>)}
+     </section>
+-    {generated && <section className="glass card editor"><h2>Generated draft</h2><p className="muted">This image is private and still requires admin approval.</p><Image unoptimized width={1024} height={1024} className="custom-generated-preview" src={generated} alt="Generated custom design draft" /></section>}
++    {generated && <section className="glass card editor"><h2>{generatedMode === "fabric-pattern" ? "Fabric pattern draft" : "Generated draft"}</h2><p className="muted">This image is private and still requires admin approval.</p><Image unoptimized width={1024} height={1024} className="custom-generated-preview" src={generated} alt={generatedMode === "fabric-pattern" ? "Generated fabric pattern" : "Generated garment reference"} />{generatedMode === "fabric-pattern" && <><div className="preview-3d" style={{ minHeight: 420 }}><Garment3D size="M" category={generatedCategory} frontImage={generated} backImage={generated} /></div><p className="muted">Review the pattern, then download the editor-ready image for front/back artwork. It meets the 750 KB upload limit.</p></>}<a className="btn btn-ghost" href={generated} download={`${generatedMode === "fabric-pattern" ? "fabric-pattern" : "garment-reference"}.${generatedExtension}`}>Download draft</a>{generatedOriginal && generatedOriginal !== generated && <a className="btn btn-ghost" href={generatedOriginal} download={`fabric-pattern-source.${/^data:image\/(webp|jpeg)/.exec(generatedOriginal)?.[1]?.replace("jpeg", "jpg") || "png"}`}>Download original</a>}</section>}
+   </>;
+ }
+diff --git a/components/DesignPages.tsx b/components/DesignPages.tsx
+index b448e52..d52d324 100644
+--- a/components/DesignPages.tsx
++++ b/components/DesignPages.tsx
+@@ -1,17 +1,21 @@
+ "use client";
+ 
+-import { useState } from "react";
++import { useEffect, useState } from "react";
+ import Image from "next/image";
+ import Link from "next/link";
+ import { useRouter } from "next/navigation";
+ import PageHeader from "./PageHeader";
+ import Garment3D from "./Garment3D";
+ import { useShop } from "./ShopProvider";
+-import { Field, LiquidDialog, LoadingSpinner, SaveForm, number, value } from "./ShopUI";
++import { Action, Field, LiquidDialog, LoadingSpinner, SaveForm, number, value } from "./ShopUI";
+ import { currency, isAdmin, sizes, type ShopDesign } from "@/lib/shop";
+ import { assetUrl, imageUrl, saveAsset } from "@/lib/assets";
++import type { PreviewSex } from "@/lib/garment-assets";
+ 
+ const CUSTOM_DRAFT_KEY = "salapang-custom-draft";
++function usePreviewUrlCleanup(url: string | undefined) {
++  useEffect(() => () => { if (url?.startsWith("blob:")) URL.revokeObjectURL(url); }, [url]);
++}
+ export const garmentCategories = ["Dress Shirt", "Polo", "T-Shirt", "Jersey", "Blazer", "Pants", "Dress"];
+ 
+ export function Designs() {
+@@ -119,6 +123,7 @@ export function Designs() {
+ function DesignPreview({ id, onClose }: { id: string; onClose: () => void }) {
+   const { state, user, execute } = useShop();
+   const [size, setSize] = useState("M");
++  const [previewSex, setPreviewSex] = useState<PreviewSex>();
+   const d = state.designs.find((design) => design.id === id);
+   if (!d) return null;
+ 
+@@ -142,6 +147,8 @@ function DesignPreview({ id, onClose }: { id: string; onClose: () => void }) {
+             backImage={imageUrl(d.back_asset_path)}
+             modelPath={d.model_asset_path}
+             category={d.category}
++            sex={previewSex}
++            onSexChange={setPreviewSex}
+           />
+           <div className="model-overlay">
+             <b>{d.name}</b>
+@@ -182,7 +189,7 @@ function DesignPreview({ id, onClose }: { id: string; onClose: () => void }) {
+           </div>
+           <p className="editor">Final fit can be refined using your saved measurements or an in-shop fitting.</p>
+           <div className="dialog-actions">
+-            <Link className="btn btn-accent" href={`/orders/new?design=${d.id}&size=${chosen}`}>
++            <Link className="btn btn-accent" href={`/orders/new?design=${d.id}&size=${chosen}${previewSex ? `&sex=${previewSex}` : ""}`}>
+               Select {chosen} · Continue
+             </Link>
+           </div>
+@@ -327,9 +334,9 @@ export function DesignAdmin({ initialCreate = false, initialCustom = false }: {
+                 <p>{author?.display_name || "Customer"}: {review.comment}</p>
+                 <span className="badge">{review.is_visible ? "Visible" : "Hidden"}</span>
+               </div>
+-              <button className="btn btn-ghost" onClick={() => void execute({ type: "review.moderate", id: review.id, is_visible: !review.is_visible })}>
++              <Action run={() => execute({ type: "review.moderate", id: review.id, is_visible: !review.is_visible })}>
+                 {review.is_visible ? "Hide" : "Show"}
+-              </button>
++              </Action>
+             </div>
+           );
+         })}
+@@ -368,6 +375,9 @@ function CatalogDesignDialog({
+   const [backPreview, setBackPreview] = useState<string | undefined>(imageUrl(edit?.back_asset_path));
+   const [modelPreview, setModelPreview] = useState<string | undefined>(assetUrl(edit?.model_asset_path, "garment-models"));
+   const [previewSize, setPreviewSize] = useState("M");
++  usePreviewUrlCleanup(frontPreview);
++  usePreviewUrlCleanup(backPreview);
++  usePreviewUrlCleanup(modelPreview);
+ 
+   function previewFile(file: File | undefined, setter: (url: string | undefined) => void) {
+     if (!file) return;
+@@ -448,7 +458,7 @@ function CatalogDesignDialog({
+               <Field label="Design name" name="name" value={edit?.name} minLength={2} maxLength={200} />
+               <label className="input-group">
+                 <span>Category</span>
+-                <select name="category" className="select" value={category} onChange={(e) => setCategory(e.target.value)} required>
++                <select aria-label="Category" name="category" className="select" value={category} onChange={(e) => setCategory(e.target.value)} required>
+                   {garmentCategories.map((c) => <option key={c}>{c}</option>)}
+                 </select>
+               </label>
+@@ -498,6 +508,7 @@ export function CustomDesignDialog({ open, onClose }: { open: boolean; onClose:
+   const [front, setFront] = useState<string>();
+   const [back, setBack] = useState<string>();
+   const [category, setCategory] = useState("Dress Shirt");
++  const [previewSex, setPreviewSex] = useState<PreviewSex>();
+   const [error, setError] = useState("");
+   const [uploading, setUploading] = useState<"front" | "back" | null>(null);
+ 
+@@ -531,7 +542,7 @@ export function CustomDesignDialog({ open, onClose }: { open: boolean; onClose:
+       <div className="custom-dialog-grid">
+         <section className="custom-preview-panel">
+           <div className="preview-3d">
+-            <Garment3D size={size} frontImage={imageUrl(front)} backImage={imageUrl(back)} category={category} />
++            <Garment3D size={size} frontImage={imageUrl(front)} backImage={imageUrl(back)} category={category} sex={previewSex} onSexChange={setPreviewSex} />
+           </div>
+           <div className="kpi-row size-button-row" aria-label="Choose garment size">
+             {sizes.map((s) => (
+@@ -545,6 +556,7 @@ export function CustomDesignDialog({ open, onClose }: { open: boolean; onClose:
+         <section className="custom-form-panel">
+           <SaveForm
+             button="Continue to checkout"
++            disabled={Boolean(uploading)}
+             onSave={async (f) => {
+               if (!front || !back) throw new Error("Please add both front and back artwork before continuing.");
+               sessionStorage.setItem(CUSTOM_DRAFT_KEY, JSON.stringify({
+@@ -555,7 +567,7 @@ export function CustomDesignDialog({ open, onClose }: { open: boolean; onClose:
+                 back,
+                 notes: value(f, "notes"),
+               }));
+-              router.push(`/orders/new?design=custom&size=${size}`);
++              router.push(`/orders/new?design=custom&size=${size}${previewSex ? `&sex=${previewSex}` : ""}`);
+             }}
+           >
+             <div className="form-grid">
+diff --git a/components/Garment3D.tsx b/components/Garment3D.tsx
+index 007bcb7..a34723a 100644
+--- a/components/Garment3D.tsx
++++ b/components/Garment3D.tsx
+@@ -1,35 +1,15 @@
+ "use client";
+ 
+-import { Canvas } from "@react-three/fiber";
+-import { OrbitControls, useTexture, useGLTF, Center, Bounds, Html, Line } from "@react-three/drei";
+-import { BufferGeometry, Float32BufferAttribute, DoubleSide, SRGBColorSpace, DataTexture, RGBAFormat, RepeatWrapping, Mesh, Material, Texture } from "three";
++import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
++import { OrbitControls, useTexture, useGLTF, Center, Html } from "@react-three/drei";
++import { SRGBColorSpace, CanvasTexture, ImageLoader, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, Material, Texture, Group, SkinnedMesh, Box3, Vector3, PerspectiveCamera, type Object3D } from "three";
++import { clone as cloneSkeleton } from "three/examples/jsm/utils/SkeletonUtils.js";
+ import type { OrbitControls as OrbitControlsInstance } from "three-stdlib";
+-import { Component, Suspense, createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
++import { Component, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+ import { assetUrl } from "@/lib/assets";
+-import { garmentTemplatePath } from "@/lib/garment-assets";
+-
+-const FabricContext = createContext<DataTexture | null>(null);
+-const FabricColorContext = createContext("#d6dfdf");
+-
+-// A small repeating height map gives cloth a woven response without image downloads.
+-function weaveTexture() {
+-  const size = 64, pixels = new Uint8Array(size * size * 4);
+-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+-    const warp = Math.cos(x * Math.PI / 4), weft = Math.cos(y * Math.PI / 4);
+-    const height = Math.round(128 + 35 * warp + 35 * weft + 12 * warp * weft);
+-    const index = (y * size + x) * 4;
+-    pixels[index] = pixels[index + 1] = pixels[index + 2] = height; pixels[index + 3] = 255;
+-  }
+-  const texture = new DataTexture(pixels, size, size, RGBAFormat);
+-  texture.wrapS = texture.wrapT = RepeatWrapping; texture.repeat.set(14, 14); texture.needsUpdate = true;
+-  return texture;
+-}
+-
+-function ClothMaterial({ color }: { color?: string }) {
+-  const bump = useContext(FabricContext);
+-  const baseColor = useContext(FabricColorContext);
+-  return <meshStandardMaterial color={color || baseColor} roughness={0.93} bumpMap={bump} bumpScale={0.006} side={DoubleSide} />;
+-}
++import { garmentTemplatePath, mannequinTemplatePath, type PreviewSex } from "@/lib/garment-assets";
++import { fitPreviewArtwork } from "@/lib/preview-garment";
++import { createGarmentAtlas, type ArtworkPlacement } from "@/lib/garment-atlas";
+ 
+ class PreviewBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+   state = { failed: false };
+@@ -39,205 +19,10 @@ class PreviewBoundary extends Component<{ children: ReactNode }, { failed: boole
+   }
+ }
+ 
+-// Elliptical fabric panels: narrower waist, rounded chest and a subtle folded hem.
+-function profile(t: number, dress: boolean) {
+-  const width = dress
+-    ? 0.72 + 0.52 * Math.pow(1 - t, 2) + 0.09 * Math.sin(t * Math.PI * 2)
+-    : 0.76 + 0.045 * Math.cos(t * Math.PI * 2) + 0.035 * t;
+-  return { width, depth: 0.27 + 0.09 * Math.sin(t * Math.PI), y: (t - 0.5) * (dress ? 3.1 : 2.15) };
+-}
+-
+-function fabricFold(angle: number, t: number) {
+-  const hem = 0.016 * Math.sin(angle * 12 + t * 7) * Math.pow(1 - t, 2);
+-  const side = Math.pow(Math.abs(Math.sin(angle)), 6);
+-  const underarm = 0.018 * Math.sin(t * 36 + angle * 3) * Math.exp(-Math.pow((t - 0.68) / 0.16, 2));
+-  return hem + side * underarm;
+-}
+-
+-function fabricGeometry(dress: boolean, patch = false, back = false, aspect = 1) {
+-  const positions: number[] = [], uvs: number[] = [], indices: number[] = [];
+-  const columns = patch ? 32 : 64, rows = 40;
+-  for (let row = 0; row <= rows; row++) {
+-    const v = row / rows;
+-    const height = dress ? 3.1 : 2.15;
+-    const patchWidth = Math.min(0.98, 0.62 * height * aspect);
+-    const patchHeight = patchWidth / Math.max(aspect, 0.1) / height;
+-    const t = patch ? 0.57 + (v - 0.5) * patchHeight : v;
+-    const p = profile(t, dress);
+-    for (let col = 0; col <= columns; col++) {
+-      const u = col / columns;
+-      const angle = patch ? Math.asin((u - 0.5) * patchWidth / p.width) + (back ? Math.PI : 0) : u * Math.PI * 2;
+-      const fold = fabricFold(angle, t);
+-      const offset = patch ? 0.006 : 0;
+-      const shoulderSlope = 0.16 * Math.abs(Math.sin(angle)) * Math.pow(t, 10);
+-      positions.push(Math.sin(angle) * (p.width + fold + offset), p.y - shoulderSlope, Math.cos(angle) * (p.depth + fold + offset));
+-      uvs.push(u, v);
+-      if (row < rows && col < columns) {
+-        const a = row * (columns + 1) + col, b = a + columns + 1;
+-        indices.push(a, a + 1, b, a + 1, b + 1, b);
+-      }
+-    }
+-  }
+-  const geometry = new BufferGeometry();
+-  geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+-  geometry.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+-  geometry.setIndex(indices);
+-  geometry.computeVertexNormals();
+-  return geometry;
+-}
+-
+-function Fabric({ dress = false }: { dress?: boolean }) {
+-  const geometry = useMemo(() => fabricGeometry(dress), [dress]);
+-  const shoulders = useMemo(() => {
+-    const p = profile(1, dress), vertices: number[] = [], uvs: number[] = [], indices: number[] = [];
+-    for (let i = 0; i <= 64; i++) {
+-      const a = i / 64 * Math.PI * 2;
+-      vertices.push(Math.sin(a) * p.width, p.y - 0.16 * Math.abs(Math.sin(a)), Math.cos(a) * p.depth);
+-      vertices.push(Math.sin(a) * 0.3, p.y + 0.025, Math.cos(a) * 0.216);
+-      uvs.push(i / 64, 0, i / 64, 0.15);
+-      if (i < 64) { const n = i * 2; indices.push(n, n + 1, n + 2, n + 1, n + 3, n + 2); }
+-    }
+-    const result = new BufferGeometry();
+-    result.setAttribute("position", new Float32BufferAttribute(vertices, 3));
+-    result.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
+-    result.setIndex(indices); result.computeVertexNormals(); return result;
+-  }, [dress]);
+-  useEffect(() => () => { geometry.dispose(); shoulders.dispose(); }, [geometry, shoulders]);
+-  return <group>{[geometry, shoulders].map((panel, index) => <mesh key={index} geometry={panel} castShadow receiveShadow><ClothMaterial /></mesh>)}</group>;
+-}
+-
+-function legArtworkGeometry(back: boolean, aspect: number) {
+-  const positions: number[] = [], uvs: number[] = [], indices: number[] = [];
+-  const width = Math.min(0.48, 0.9 * aspect), height = width / Math.max(aspect, 0.1);
+-  for (let row = 0; row <= 24; row++) {
+-    const v = row / 24, y = 0.35 + (v - 0.5) * height;
+-    const radius = 0.24 + 0.16 * (y + 1.65) / 2.8;
+-    for (let col = 0; col <= 24; col++) {
+-      const u = col / 24, angle = Math.asin((u - 0.5) * width / radius) + (back ? Math.PI : 0);
+-      positions.push(0.37 + Math.sin(angle) * (radius + 0.006), y, Math.cos(angle) * (radius + 0.006)); uvs.push(u, v);
+-      if (row < 24 && col < 24) { const a = row * 25 + col; indices.push(a, a + 1, a + 25, a + 1, a + 26, a + 25); }
+-    }
+-  }
+-  const geometry = new BufferGeometry(); geometry.setAttribute("position", new Float32BufferAttribute(positions, 3)); geometry.setAttribute("uv", new Float32BufferAttribute(uvs, 2)); geometry.setIndex(indices); geometry.computeVertexNormals(); return geometry;
+-}
+-
+-function Artwork({ url, back = false, dress = false, pants = false }: { url: string; back?: boolean; dress?: boolean; pants?: boolean }) {
+-  const bump = useContext(FabricContext);
+-  const source = useTexture(url);
+-  const texture = useMemo(() => { const copy = source.clone(); copy.colorSpace = SRGBColorSpace; copy.needsUpdate = true; return copy; }, [source]);
+-  const image = source.image as { width?: number; height?: number };
+-  const aspect = (image.width || 1) / (image.height || 1);
+-  const geometry = useMemo(() => pants ? legArtworkGeometry(back, aspect) : fabricGeometry(dress, true, back, aspect), [dress, back, aspect, pants]);
+-  useEffect(() => () => { texture.dispose(); geometry.dispose(); }, [texture, geometry]);
+-  return <mesh geometry={geometry} receiveShadow><meshStandardMaterial map={texture} bumpMap={bump} bumpScale={0.004} transparent roughness={0.92} side={DoubleSide} depthWrite={false} polygonOffset polygonOffsetFactor={-1} /></mesh>;
+-}
+-
+-function Sleeve({ side, short }: { side: number; short: boolean }) {
+-  const { geometry, cuff } = useMemo(() => {
+-    const positions: number[] = [], uvs: number[] = [], indices: number[] = [];
+-    const point = (t: number, angle: number): [number, number, number] => {
+-      const radius = 0.31 - (short ? 0.055 : 0.13) * t;
+-      const gather = short ? 0 : 0.012 * Math.sin(t * 42 + angle * 3) * Math.exp(-Math.pow((t - 0.58) / 0.2, 2));
+-      const cap = t < 0.14 ? Math.sqrt(Math.max(0, 1 - Math.pow((0.14 - t) / 0.14, 2))) : 1;
+-      const r = (radius + gather) * cap;
+-      return [side * (0.72 + (short ? 0.51 : 0.48) * t + Math.cos(angle) * r * 0.94),
+-        0.79 + 0.12 * Math.pow(1 - t, 8) - (short ? 0.57 : 1.72) * t + Math.cos(angle) * r * (short ? 0.7 : 0.25),
+-        Math.sin(angle) * r + (short ? 0 : 0.045 * Math.sin(t * Math.PI))];
+-    };
+-    for (let row = 0; row <= 32; row++) for (let col = 0; col <= 32; col++) {
+-      positions.push(...point(row / 32, col / 32 * Math.PI * 2)); uvs.push(col / 32, row / 32);
+-      if (row < 32 && col < 32) {
+-        const a = row * 33 + col;
+-        if (side > 0) indices.push(a, a + 1, a + 33, a + 1, a + 34, a + 33);
+-        else indices.push(a, a + 33, a + 1, a + 1, a + 33, a + 34);
+-      }
+-    }
+-    const geometry = new BufferGeometry(); geometry.setAttribute("position", new Float32BufferAttribute(positions, 3)); geometry.setAttribute("uv", new Float32BufferAttribute(uvs, 2)); geometry.setIndex(indices); geometry.computeVertexNormals();
+-    return { geometry, cuff: Array.from({ length: 65 }, (_, i) => point(0.975, i / 64 * Math.PI * 2)) };
+-  }, [side, short]);
+-  useEffect(() => () => geometry.dispose(), [geometry]);
+-  return <group><mesh geometry={geometry} castShadow receiveShadow><ClothMaterial /></mesh><Line points={cuff} color="#91a9ab" lineWidth={0.8} /></group>;
+-}
+-
+-function Collar({ blazer = false }: { blazer?: boolean }) {
+-  const geometry = useMemo(() => {
+-    const vertices: number[] = [];
+-    for (const side of [-1, 1]) {
+-      const points = blazer
+-        ? [[0.18, 1.08, 0.22], [0.54, 0.81, 0.3], [0.15, 0.03, 0.37], [0.37, 0.66, 0.36]]
+-        : [[0.08, 1.12, 0.24], [0.39, 1.05, 0.24], [0.26, 0.75, 0.33], [0.12, 0.94, 0.32]];
+-      for (const index of [0, 1, 2, 0, 2, 3]) {
+-        const [x, y, z] = points[index]; vertices.push(x * side, y, z);
+-      }
+-    }
+-    const result = new BufferGeometry(); result.setAttribute("position", new Float32BufferAttribute(vertices, 3)); result.computeVertexNormals(); return result;
+-  }, [blazer]);
+-  useEffect(() => () => geometry.dispose(), [geometry]);
+-  return <mesh geometry={geometry} castShadow receiveShadow><ClothMaterial /></mesh>;
+-}
+-
+-function PocketSeam({ x, y, width = 0.3, height = 0.3 }: { x: number; y: number; width?: number; height?: number }) {
+-  const points = useMemo(() => {
+-    const outline = [[x, y], [x, y - height * 0.85], [x + width / 2, y - height], [x + width, y - height * 0.85], [x + width, y], [x, y]];
+-    return outline.map(([px, py]) => {
+-      const p = profile(py / 2.15 + 0.5, false);
+-      const angle = Math.asin(px / p.width), fold = fabricFold(angle, py / 2.15 + 0.5);
+-      return [px, py, Math.cos(angle) * (p.depth + fold + 0.009)] as [number, number, number];
+-    });
+-  }, [x, y, width, height]);
+-  return <Line points={points} color="#81999d" lineWidth={0.8} />;
+-}
+-
+-type View = "Front" | "Back" | "Side";
+-
+-function Garment({ size, frontImage, backImage, category }: PreviewProps) {
+-  const dress = category === "Dress", pants = category === "Pants";
+-  const short = category === "T-Shirt" || category === "Polo";
+-  const width = { XS: 0.86, S: 0.93, M: 1, L: 1.07, XL: 1.14, XXL: 1.22 }[size] || 1;
+-  const weave = useMemo(() => weaveTexture(), []);
+-  useEffect(() => () => weave.dispose(), [weave]);
+-  const yoke = useMemo(() => Array.from({ length: 33 }, (_, i) => {
+-    const a = Math.PI * (0.65 + i / 32 * 0.7), t = 0.83, p = profile(t, false), fold = fabricFold(a, t);
+-    return [Math.sin(a) * (p.width + fold + 0.003), p.y, Math.cos(a) * (p.depth + fold + 0.003)] as [number, number, number];
+-  }), []);
+-  const hem = useMemo(() => Array.from({ length: 65 }, (_, i) => {
+-    const a = i / 64 * Math.PI * 2, t = 0.025, p = profile(t, dress);
+-    const fold = fabricFold(a, t);
+-    return [Math.sin(a) * (p.width + fold + 0.002), p.y, Math.cos(a) * (p.depth + fold + 0.002)] as [number, number, number];
+-  }), [dress]);
+-  const placket = useMemo(() => Array.from({ length: 32 }, (_, i) => {
+-    const t = (category === "Polo" ? 0.65 : 0.04) + i / 31 * (category === "Polo" ? 0.27 : 0.88), p = profile(t, false);
+-    return [0, p.y, p.depth + 0.013] as [number, number, number];
+-  }), [category]);
+-  return <FabricContext.Provider value={weave}><FabricColorContext.Provider value={category === "Blazer" ? "#6b7c88" : "#d6dfdf"}><group scale={[width, 1, 1]}>
+-    {pants ? <>
+-      {[-1, 1].map(side => <mesh key={side} position={[side * 0.37, -0.25, 0]} castShadow receiveShadow><cylinderGeometry args={[0.4, 0.24, 2.8, 32, 16, true]} /><meshStandardMaterial color="#8196a7" roughness={0.95} side={DoubleSide} /></mesh>)}
+-      <mesh position={[0, 1.12, 0]} scale={[1, 1, 0.55]} castShadow><cylinderGeometry args={[0.77, 0.78, 0.23, 48, 1, true]} /><meshStandardMaterial color="#667d90" roughness={0.95} side={DoubleSide} /></mesh>
+-      {frontImage && <Artwork url={frontImage} pants />}
+-      {backImage && <Artwork url={backImage} pants back />}
+-    </> : <>
+-      <Fabric dress={dress} />
+-      <Line points={hem} color="#95aaac" lineWidth={0.7} />
+-      {!dress && <><Sleeve side={-1} short={short} /><Sleeve side={1} short={short} /></>}
+-      <mesh position={[0, dress ? 1.55 : 1.075, 0]} rotation={[Math.PI / 2, 0, 0]} scale={[1, 0.72, 1]} castShadow>
+-        <torusGeometry args={[0.3, category === "T-Shirt" ? 0.035 : 0.07, 12, 48]} /><ClothMaterial />
+-      </mesh>
+-      {category !== "T-Shirt" && !dress && <Collar blazer={category === "Blazer"} />}
+-      {category !== "T-Shirt" && !dress && <Line points={placket} color="#9db2b4" lineWidth={1.5} />}
+-      {category === "Dress Shirt" && <><PocketSeam x={0.22} y={0.52} /><Line points={yoke} color="#91a9ab" lineWidth={0.8} /></>}
+-      {category === "Blazer" && <><PocketSeam x={0.3} y={0.5} width={0.24} height={0.12} /><PocketSeam x={-0.6} y={-0.37} width={0.4} height={0.15} /><PocketSeam x={0.2} y={-0.37} width={0.4} height={0.15} /></>}
+-      {category !== "T-Shirt" && !dress && (category === "Polo" ? [0.66, 0.44] : category === "Blazer" ? [-0.12, -0.48] : [0.66, 0.32, -0.02, -0.36, -0.7]).map(y => <mesh key={y} position={[0, y, profile(y / 2.15 + 0.5, false).depth + 0.025]} castShadow><sphereGeometry args={[0.028, 12, 8]} /><meshStandardMaterial color="#eee9da" roughness={0.6} /></mesh>)}
+-      {frontImage && <Artwork url={frontImage} dress={dress} />}
+-      {backImage && <Artwork url={backImage} back dress={dress} />}
+-    </>}
+-  </group></FabricColorContext.Provider></FabricContext.Provider>;
+-}
+-
+ const EMPTY_ARTWORK = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/8fJ7WQAAAABJRU5ErkJggg==";
+ 
+-function Model({ url, frontImage, backImage }: { url: string; frontImage?: string; backImage?: string }) {
+-  const { scene } = useGLTF(url);
+-  const model = useMemo(() => scene.clone(true), [scene]);
++function useModelArtwork(model: Object3D, frontImage?: string, backImage?: string) {
++  const invalidate = useThree(state => state.invalidate);
+   const textures = useTexture([frontImage || EMPTY_ARTWORK, backImage || EMPTY_ARTWORK]);
+   const mappedTextures = useMemo(() => textures.map((texture) => {
+     const copy = texture.clone();
+@@ -253,6 +38,13 @@ function Model({ url, frontImage, backImage }: { url: string; frontImage?: strin
+       const texture = object.name === "Print_Back" ? back : object.name === "Print_Front" || object.name === "Print_Left_Leg" ? front : undefined;
+       if (!texture) return;
+       const mesh = object as Mesh;
++      mesh.visible = Boolean(object.name === "Print_Back" ? backImage : frontImage);
++      if (mesh.userData.surfacePrintTarget) {
++        const image = texture.image as { width: number; height: number };
++        texture.flipY = true;
++        texture.needsUpdate = true;
++        fitPreviewArtwork(model, mesh, image.width / image.height);
++      }
+       const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+       for (const material of materials) {
+         if (!material) continue;
+@@ -262,16 +54,159 @@ function Model({ url, frontImage, backImage }: { url: string; frontImage?: strin
+         textured.needsUpdate = true;
+       }
+     });
++    invalidate();
+     return () => { front.dispose(); back.dispose(); };
+-  }, [model, mappedTextures]);
+-  return <primitive object={model} />;
++  }, [model, mappedTextures, frontImage, backImage, invalidate]);
++}
++
++function Model({ url, frontImage, backImage }: { url: string; frontImage?: string; backImage?: string }) {
++  const { scene } = useGLTF(url);
++  const model = useMemo(() => {
++    const copy = cloneSkeleton(scene);
++    copy.traverse(object => {
++      if (object instanceof Mesh) object.material = Array.isArray(object.material) ? object.material.map(material => material.clone()) : object.material.clone();
++    });
++    return copy;
++  }, [scene]);
++  useModelArtwork(model, frontImage, backImage);
++  useEffect(() => () => {
++    model.traverse(object => {
++      if (object instanceof Mesh) {
++        const materials = Array.isArray(object.material) ? object.material : [object.material];
++        materials.forEach(material => material.dispose());
++      }
++      if (object instanceof SkinnedMesh) object.skeleton.dispose();
++    });
++  }, [model]);
++  return <primitive object={model} dispose={null} />;
+ }
+ 
+-type PreviewProps = { size: string; frontImage?: string; backImage?: string; modelPath?: string | null; category?: string };
++function TemplateModel({ url, sex, size, frontImage, backImage, placement }: PreviewProps & { url?: string; sex: PreviewSex; placement: ArtworkPlacement }) {
++  const bodyUrl = mannequinTemplatePath(sex, size);
++  const { scene: bodySource } = useGLTF(bodyUrl);
++  const { scene: garmentSource } = useGLTF(url || bodyUrl);
++  // Source images are composited on the CPU; only the finished atlas needs a
++  // GPU texture. Avoid uploading two additional full-size source textures.
++  const sourceImages = useLoader(ImageLoader, [frontImage || EMPTY_ARTWORK, backImage || EMPTY_ARTWORK]);
++  const { gl, invalidate } = useThree();
++  const { model, body, garment } = useMemo(() => {
++    const body = cloneSkeleton(bodySource);
++    body.traverse(object => {
++      if (!(object instanceof Mesh)) return;
++      object.castShadow = object.receiveShadow = true;
++      const materials = Array.isArray(object.material) ? object.material : [object.material];
++      const copies = materials.map(material => {
++        const copy = material.clone() as Material & { color?: { set: (color: string) => void }; roughness?: number };
++        copy.color?.set("#82909b");
++        copy.roughness = 0.9;
++        return copy;
++      });
++      object.material = Array.isArray(object.material) ? copies : copies[0];
++    });
++    const garment = url ? garmentSource.clone(true) : new Group();
++    garment.userData.previewGarment = Boolean(url);
++    garment.traverse(object => {
++      if (!(object instanceof Mesh)) return;
++      object.castShadow = object.receiveShadow = true;
++      object.material = Array.isArray(object.material) ? object.material.map(material => material.clone()) : object.material.clone();
++    });
++    const model = new Group();
++    model.add(body, garment);
++    return { model, body, garment };
++  }, [bodySource, garmentSource, url]);
++  useEffect(() => {
++    const canvas = createGarmentAtlas(frontImage ? sourceImages[0] : undefined, backImage ? sourceImages[1] : undefined, placement);
++    const atlas = new CanvasTexture(canvas);
++    atlas.colorSpace = SRGBColorSpace;
++    atlas.flipY = false;
++    atlas.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
++    atlas.minFilter = LinearMipmapLinearFilter;
++    atlas.magFilter = LinearFilter;
++    garment.traverse(object => {
++      if (!(object instanceof Mesh)) return;
++      for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
++        if (!(material instanceof MeshStandardMaterial) || !/^Fabric_/.test(material.name)) continue;
++        material.map = atlas;
++        material.color.set("#ffffff");
++        material.roughness = .88;
++        material.metalness = 0;
++        if ("sheen" in material) Object.assign(material, { sheen: .22, sheenRoughness: .85 });
++        material.needsUpdate = true;
++      }
++    });
++    invalidate();
++    return () => { atlas.dispose(); canvas.width = canvas.height = 0; };
++  }, [garment, sourceImages, frontImage, backImage, placement, gl, invalidate]);
++  useEffect(() => () => {
++    model.traverse(object => {
++      if (object instanceof Mesh) {
++        const materials = Array.isArray(object.material) ? object.material : [object.material];
++        materials.forEach(material => material.dispose());
++      }
++      if (object instanceof SkinnedMesh) object.skeleton.dispose();
++    });
++  }, [model, body, garment]);
++  return <primitive object={model} dispose={null} />;
++}
++
++type View = "Front" | "Back" | "Side";
++
++type PreviewProps = { size: string; frontImage?: string; backImage?: string; modelPath?: string | null; category?: string; sex?: PreviewSex; onSexChange?: (sex: PreviewSex) => void };
+ const previewCamera = { position: [0, 0.9, 6.5] as [number, number, number], fov: 36 };
+ 
++function PreviewReady({ onReady }: { onReady: () => void }) {
++  useEffect(onReady, [onReady]);
++  return null;
++}
++
++function RotationFrames({ active }: { active: boolean }) {
++  const invalidate = useThree(state => state.invalidate);
++  useEffect(() => { if (active) invalidate(); }, [active, invalidate]);
++  // Start and sustain rotation even while OrbitControls damping is below its
++  // change-event threshold. Paused previews keep the demand-rendering behavior.
++  useFrame(() => { if (active) invalidate(); });
++  return null;
++}
++
++function FrameModel({ identity, children }: { identity: string; children: ReactNode }) {
++  const ref = useRef<Group>(null);
++  const { get, size } = useThree();
++  useLayoutEffect(() => {
++    // Camera/controls belong to Three's imperative renderer, not React state.
++    const { camera, controls, invalidate } = get();
++    if (!ref.current || !(camera instanceof PerspectiveCamera) || size.width <= 0 || size.height <= 0) return;
++    const bounds = new Box3().setFromObject(ref.current);
++    ref.current.traverse(object => {
++      if (object.userData.previewGarment) bounds.setFromObject(object);
++    });
++    if (bounds.isEmpty()) return;
++    const dimensions = bounds.getSize(new Vector3());
++    const center = bounds.getCenter(new Vector3());
++    const tan = Math.tan(camera.fov * Math.PI / 360);
++    // Fit the body's actual width and height, leaving room for preview controls.
++    const distance = Math.max(dimensions.y / (2 * tan), dimensions.x / (2 * tan * size.width / size.height)) * 1.3 + dimensions.z / 2;
++    const orbit = controls as OrbitControlsInstance | null;
++    const direction = camera.position.clone().sub(orbit?.target || center).normalize();
++    camera.position.copy(center).addScaledVector(direction, distance);
++    camera.near = distance / 100;
++    camera.far = distance * 100;
++    camera.lookAt(center);
++    camera.updateProjectionMatrix();
++    if (orbit) { orbit.target.copy(center); orbit.update(); }
++    invalidate();
++  }, [get, size.width, size.height, identity]);
++  return <group ref={ref}>{children}</group>;
++}
++
+ export default function Garment3D(props: PreviewProps) {
+-  const modelUrl = assetUrl(props.modelPath, "garment-models") || garmentTemplatePath(props.category, props.size);
++  const [localSex, setLocalSex] = useState<PreviewSex>("male");
++  const sex = props.sex || localSex;
++  const uploadedModelUrl = assetUrl(props.modelPath, "garment-models");
++  const templateUrl = garmentTemplatePath(props.category, props.size, sex);
++  const [placement, setPlacement] = useState<ArtworkPlacement>("pattern");
++  const version = useMemo(() => ({ sex, size: props.size, category: props.category, model: props.modelPath, front: props.frontImage, back: props.backImage, placement }), [sex, props.size, props.category, props.modelPath, props.frontImage, props.backImage, placement]);
++  const [readyVersion, setReadyVersion] = useState<object | null>(null);
++  const reportReady = useCallback(() => setReadyVersion(version), [version]);
+   const [rotating, setRotating] = useState(false);
+   const controls = useRef<OrbitControlsInstance>(null);
+   function showView(view: View) {
+@@ -286,20 +221,35 @@ export default function Garment3D(props: PreviewProps) {
+     orbit.object.lookAt(orbit.target);
+     orbit.update();
+   }
+-  return <div style={{ position: "relative", width: "100%", height: "100%", minHeight: 280 }}><PreviewBoundary key={`${props.frontImage}-${props.backImage}-${props.modelPath}`}>
+-    <Canvas shadows camera={previewCamera} dpr={[1, 1.5]} fallback={<p>3D requires WebGL. Size selection remains available.</p>}>
+-      <ambientLight intensity={0.65} />
+-      <hemisphereLight args={["#edf5ff", "#48515b", 1.3]} />
+-      <directionalLight position={[3, 5, 5]} intensity={2.8} castShadow shadow-mapSize={[1024, 1024]} shadow-normalBias={0.03} />
+-      <directionalLight position={[-4, 2, -3]} intensity={1.8} color="#b9d5e5" />
++  return <div className="garment-preview" role="group" aria-busy={readyVersion !== version} aria-label={uploadedModelUrl ? "Uploaded garment preview" : `${sex === "male" ? "Male" : "Female"} garment preview`}><div className="garment-stage"><PreviewBoundary key={`${props.frontImage}-${props.backImage}-${props.modelPath}-${props.category}-${props.size}-${sex}`}>
++    <Canvas frameloop="demand" shadows camera={previewCamera} dpr={[1, 1.5]} fallback={<p>3D requires WebGL. Size selection remains available.</p>}>
++      <ambientLight intensity={0.7} />
++      <hemisphereLight args={["#edf5ff", "#48515b", 1]} />
++      <directionalLight position={[3, 5, 5]} intensity={2} castShadow shadow-mapSize={[1024, 1024]} shadow-normalBias={0.002} shadow-radius={4} />
++      <directionalLight position={[-4, 2, -3]} intensity={1.2} color="#d4e0eb" />
+       <Suspense fallback={<Html center><span style={{ color: "white", whiteSpace: "nowrap" }}>Loading garment...</span></Html>}>
+-        <Bounds fit clip observe margin={1.12}><Center>{modelUrl ? <Model url={modelUrl} frontImage={props.frontImage} backImage={props.backImage} /> : <Garment {...props} />}</Center></Bounds>
++        <FrameModel identity={`${uploadedModelUrl || templateUrl}-${sex}-${props.size}`}><Center key={`${uploadedModelUrl || templateUrl}-${sex}-${props.size}`}>{uploadedModelUrl ? <Model url={uploadedModelUrl} frontImage={props.frontImage} backImage={props.backImage} /> : <TemplateModel {...props} url={templateUrl} sex={sex} placement={placement} />}</Center></FrameModel>
++        <PreviewReady onReady={reportReady} />
+       </Suspense>
+-      <OrbitControls ref={controls} makeDefault enablePan={false} minDistance={2} maxDistance={12} minPolarAngle={0.3} maxPolarAngle={Math.PI - 0.3} autoRotate={rotating} autoRotateSpeed={0.65} />
++      <OrbitControls ref={controls} makeDefault enablePan={false} minDistance={0.6} maxDistance={12} minPolarAngle={0.3} maxPolarAngle={Math.PI - 0.3} autoRotate={rotating} autoRotateSpeed={0.65} />
++      <RotationFrames active={rotating} />
+     </Canvas>
+-    <div className="garment-controls" aria-label="3D preview controls">
++  </PreviewBoundary></div>
++    <div className="garment-controls" role="group" aria-label="3D preview controls">
+       {(["Front", "Back", "Side"] as const).map(candidate => <button type="button" key={candidate} onClick={() => showView(candidate)}>{candidate}</button>)}
+       <button type="button" onClick={() => setRotating(value => !value)} aria-pressed={rotating}>{rotating ? "Pause" : "Rotate"}</button>
++      {!uploadedModelUrl && <div className="preview-sex-selector" role="group" aria-label="Preview sex">
++        <span>Sex</span>
++        {(["male", "female"] as const).map(option => <button key={option} type="button" onClick={() => { setLocalSex(option); props.onSexChange?.(option); }} aria-pressed={sex === option}>{option === "male" ? "Male" : "Female"}</button>)}
++      </div>}
++      {!uploadedModelUrl && (props.frontImage || props.backImage) && <label className="preview-artwork-selector">Artwork
++        <select aria-label="Artwork placement" value={placement} onChange={event => setPlacement(event.target.value as ArtworkPlacement)}>
++          <option value="pattern">Fabric pattern</option>
++          <option value="graphic">Front/back graphic</option>
++          <option value="reference">Reference only</option>
++        </select>
++      </label>}
+     </div>
+-  </PreviewBoundary></div>;
++    {!uploadedModelUrl && <span className="preview-fit-note">Provisional sizing · confirm fit with the shop</span>}
++  </div>;
+ }
+diff --git a/components/OrderPages.tsx b/components/OrderPages.tsx
+index c71f73b..5e5f774 100644
+--- a/components/OrderPages.tsx
++++ b/components/OrderPages.tsx
+@@ -32,8 +32,8 @@ import {
+ const CUSTOM_DRAFT_KEY = "salapang-custom-draft";
+ const SERVER_DRAFT_SENTINEL = "__server_draft_pending__";
+ 
+-function blankJerseyDetail(size: JerseyDetail["size"]): JerseyDetail {
+-  return { size, surname: "", jersey_number: "", sex: "unisex" };
++function blankJerseyDetail(size: JerseyDetail["size"], sex: JerseyDetail["sex"] = "unisex"): JerseyDetail {
++  return { size, surname: "", jersey_number: "", sex };
+ }
+ 
+ function formatOrderDate(value: string) {
+@@ -163,22 +163,26 @@ export function Orders() {
+ export function Checkout({
+   designId,
+   selectedSize,
++  selectedSex = "unisex",
+ }: {
+   designId: string;
+   selectedSize: string;
++  selectedSex?: string;
+ }) {
+   const { state, user, execute } = useShop();
+   const router = useRouter();
+   const demoPaymentsEnabled =
+     user.demo || process.env.NEXT_PUBLIC_ENABLE_DEMO_PAYMENTS === "true";
++  const design = state.designs.find((d) => d.id === designId && d.is_published);
++  const availableSizes = design?.available_sizes || sizes;
++  const size = availableSizes.includes(selectedSize as (typeof sizes)[number])
++    ? (selectedSize as (typeof sizes)[number])
++    : availableSizes[0] || "M";
+   const [customer, setCustomer] = useState("");
+   const [quantity, setQuantity] = useState(1);
++  const initialSex = jerseySexes.includes(selectedSex as JerseyDetail["sex"]) ? selectedSex as JerseyDetail["sex"] : "unisex";
+   const [jerseyDetails, setJerseyDetails] = useState<JerseyDetail[]>(() => [
+-    blankJerseyDetail(
+-      sizes.includes(selectedSize as (typeof sizes)[number])
+-        ? (selectedSize as (typeof sizes)[number])
+-        : "M",
+-    ),
++    blankJerseyDetail(size, initialSex),
+   ]);
+   const customDraftRaw = useSyncExternalStore<string | null>(
+     subscribeCustomDraft,
+@@ -198,15 +202,11 @@ export function Checkout({
+     new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
+   );
+   const [requestId] = useState(() => crypto.randomUUID());
+-  const design = state.designs.find((d) => d.id === designId && d.is_published);
+-  const size = sizes.includes(selectedSize as (typeof sizes)[number])
+-    ? (selectedSize as (typeof sizes)[number])
+-    : "M";
+   function changeQuantity(raw: string) {
+-    const next = Math.max(1, Math.min(100, Number(raw) || 1));
++    const next = Math.max(1, Math.min(100, Math.trunc(Number(raw) || 1)));
+     setQuantity(next);
+     setJerseyDetails((current) =>
+-      Array.from({ length: next }, (_, index) => current[index] || blankJerseyDetail(size)),
++      Array.from({ length: next }, (_, index) => current[index] || blankJerseyDetail(size, initialSex)),
+     );
+   }
+   function updateJerseyDetail(index: number, patch: Partial<JerseyDetail>) {
+@@ -338,6 +338,7 @@ export function Checkout({
+                   type="number"
+                   min={1}
+                   max={100}
++                  step={1}
+                   value={quantity}
+                   onChange={(e) => changeQuantity(e.target.value)}
+                   required
+@@ -364,7 +365,7 @@ export function Checkout({
+                             onChange={(e) => updateJerseyDetail(index, { size: e.target.value as JerseyDetail["size"] })}
+                             required
+                           >
+-                            {sizes.map((option) => <option key={option} value={option}>{option}</option>)}
++                            {availableSizes.map((option) => <option key={option} value={option}>{option}</option>)}
+                           </select>
+                         </label>
+                         <label className="input-group">
+@@ -373,6 +374,7 @@ export function Checkout({
+                             className="input"
+                             aria-label={`Jersey ${index + 1} surname`}
+                             value={detail.surname}
++                            pattern=".*\S.*"
+                             maxLength={40}
+                             onChange={(e) => updateJerseyDetail(index, { surname: e.target.value })}
+                             required
+diff --git a/components/ShopNavigation.tsx b/components/ShopNavigation.tsx
+index d5efb44..c7f0947 100644
+--- a/components/ShopNavigation.tsx
++++ b/components/ShopNavigation.tsx
+@@ -40,7 +40,7 @@ const customerLinks: NavItem[] = [
+   { name: "Profile & security", href: "/settings", section: "settings" },
+ ];
+ 
+-export function Navigation() {
++export function Navigation({ onNavigate }: { onNavigate?: () => void }) {
+   const { user } = useShop();
+   const path = usePathname();
+   const links = user.role === "customer" ? customerLinks : staffLinks;
+@@ -53,6 +53,7 @@ export function Navigation() {
+           <Link
+             key={href}
+             href={href}
++            onClick={onNavigate}
+             aria-current={path === href || (href !== "/dashboard" && path.startsWith(`${href}/`)) ? "page" : undefined}
+           >
+             {name}
+@@ -88,7 +89,7 @@ export function ShopTopbar() {
+         ...state.orders.map((o) => ({ name: o.order_number, href: `/orders/${o.id}` })),
+         ...state.designs.filter((d) => d.is_published || isAdmin(user.role)).map((d) => ({ name: d.name, href: "/designs" })),
+       ]
+-        .filter((x) => x.name.toLowerCase().includes(search.toLowerCase()))
++        .filter((x) => x.name.toLowerCase().includes(search.trim().toLowerCase()))
+         .slice(0, 10)
+     : [];
+ 
+@@ -99,6 +100,7 @@ export function ShopTopbar() {
+           className="btn btn-ghost mobile-menu"
+           onClick={() => setMenu(!menu)}
+           aria-expanded={menu}
++          aria-controls="mobile-navigation"
+         >
+           Menu
+         </button>
+@@ -133,6 +135,8 @@ export function ShopTopbar() {
+           <button
+             className="btn btn-ghost"
+             aria-label="Notifications"
++            aria-expanded={show}
++            aria-controls="notifications"
+             onClick={() => setShow(!show)}
+           >
+             Alerts ({low.length + due.length})
+@@ -164,13 +168,15 @@ export function ShopTopbar() {
+       </header>
+ 
+       {menu && (
+-        <div className="mobile-navigation floating-glass">
+-          <Navigation />
++        <div id="mobile-navigation" className="mobile-navigation floating-glass" onKeyDown={(event) => {
++          if (event.key === "Escape") setMenu(false);
++        }}>
++          <Navigation onNavigate={() => setMenu(false)} />
+         </div>
+       )}
+ 
+       {show && (
+-        <section className="glass card alert-panel floating-glass" aria-live="polite">
++        <section id="notifications" className="glass card alert-panel floating-glass" aria-live="polite">
+           <div className="dialog-top">
+             <h2>Notifications</h2>
+             <button className="btn btn-ghost" onClick={() => setShow(false)}>Close</button>
+diff --git a/components/ShopUI.tsx b/components/ShopUI.tsx
+index 7c5f90e..bb54cc6 100644
+--- a/components/ShopUI.tsx
++++ b/components/ShopUI.tsx
+@@ -73,6 +73,7 @@ export function Field({
+           {...common}
+           className="textarea"
+           defaultValue={value}
++          minLength={props.minLength}
+           maxLength={props.maxLength ?? 2000}
+           placeholder={props.placeholder}
+         />
+@@ -125,6 +126,7 @@ export function SaveForm({
+   disabled?: boolean;
+ }) {
+   const { busy } = useShop();
++  const formRef = useRef<HTMLFormElement>(null);
+   const request = useRef<string | null>(null);
+   const submitting = useRef(false);
+   const [error, setError] = useState("");
+@@ -132,8 +134,18 @@ export function SaveForm({
+   const [saving, setSaving] = useState(false);
+   const [valid, setValid] = useState(true);
+ 
++  useEffect(() => {
++    // Quantity/customer changes can add or remove required controls after the
++    // input event. Check the committed form, including after a successful reset.
++    const frame = requestAnimationFrame(() => {
++      if (formRef.current) setValid(formRef.current.checkValidity());
++    });
++    return () => cancelAnimationFrame(frame);
++  }, [children, busy, saving, disabled]);
++
+   return (
+     <form
++      ref={formRef}
+       noValidate
+       onInput={(e) => { setValid(e.currentTarget.checkValidity()); setSaved(false); setError(""); }}
+       onChange={(e) => { setValid(e.currentTarget.checkValidity()); setSaved(false); setError(""); }}
+@@ -180,6 +192,7 @@ export function SaveForm({
+           </button>
+         </div>
+       </fieldset>
++      {!valid && !error && <p className="form-validation-hint" role="status">Complete the required fields and correct invalid values to continue.</p>}
+       {saving && (
+         <p className="form-progress" role="status" aria-live="polite">
+           <LoadingSpinner label="Processing" /> Please keep this page open while we finish.
+@@ -243,11 +256,25 @@ export function LiquidDialog({
+   className?: string;
+ }) {
+   const ref = useRef<HTMLDialogElement>(null);
++  const returnFocus = useRef<Element | null>(null);
+ 
+   useEffect(() => {
+     const dialog = ref.current;
+     if (!dialog) return;
+-    if (open && !dialog.open) dialog.showModal();
++    if (open) {
++      if (!dialog.open) {
++        returnFocus.current = document.activeElement;
++        dialog.showModal();
++      }
++      const trigger = returnFocus.current;
++      return () => {
++        // Unmounting an open native dialog does not restore focus. Wait for
++        // removal, and ignore React Strict Mode's initial effect cleanup.
++        queueMicrotask(() => {
++          if ((!dialog.isConnected || !dialog.open) && trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
++        });
++      };
++    }
+     if (!open && dialog.open) dialog.close();
+   }, [open]);
+ 
+@@ -270,7 +297,10 @@ export function LiquidDialog({
+       }}
+       onClose={onClose}
+       onClick={(event) => {
+-        if (event.target === event.currentTarget) onClose();
++        if (event.target !== event.currentTarget) return;
++        const bounds = event.currentTarget.getBoundingClientRect();
++        if (event.clientX < bounds.left || event.clientX > bounds.right ||
++            event.clientY < bounds.top || event.clientY > bounds.bottom) onClose();
+       }}
+       aria-label={title}
+     >
+diff --git a/docs/3d-asset-implementation.md b/docs/3d-asset-implementation.md
+index 5cd6b18..7f59825 100644
+--- a/docs/3d-asset-implementation.md
++++ b/docs/3d-asset-implementation.md
+@@ -1,23 +1,67 @@
+-# Salapang 3D asset implementation
++# Garment preview implementation
+ 
+-The repository now contains a reproducible Blender-generated display library under `public/assets/3d`:
++The active replacement library is versioned under `public/assets/3d/v2/`.
++The original primitive garments under `public/assets/3d/glb/` remain archived at their existing URLs for historical references.
+ 
+-- 12 neutral mannequin GLBs: male and female profiles for XS, S, M, L, XL, and XXL.
+-- 84 garment GLBs: Dress Shirt, Polo, T-Shirt, Jersey, Blazer, Pants, and Dress for both profiles and all six sizes.
+-- `manifest.json` describing coverage and UV template version.
+-- `sources/salapang_garment_library.blend` containing an editable representative Blender scene.
+-- Six representative Eevee renders under `renders/` (front, back, and three-quarter views for male/female M jerseys).
++## Geometry and bodies
+ 
+-Every garment export has UVs and named print panels (`Print_Front`, `Print_Back`, or `Print_Left_Leg`) with dedicated materials. The web renderer uses an uploaded model first and otherwise selects the generated template by category and size; artwork is mapped to those print panels. Legacy uploaded models and existing database records remain supported.
++The original male and female GLBs in `models/` and their served copies in
++`public/assets/3d/models/` remain unchanged. The release bakes their supplied pose into static preview meshes, normalizes the tiny source floor offset, and exports separate body files for each sex and size. It preserves source height and pose; regional torso, shoulder and limb grading changes independently instead of uniformly scaling the entire model.
+ 
+-Generate and validate from the repository root:
++Sizing is provisional, as authorized by the user. The editable parameters are
++`scripts/blender/provisional-size-chart.json`. The supplied M bodies are the baselines, and the chart targets 4 cm circumference increments, 1.2 cm shoulder-width increments, and independent limb girth changes. Per-variant records include both targets and measured results; these preview blocks are not a shop-approved sizing or manufacturing chart.
+ 
+-```powershell
+-& 'C:\Users\Earl\Tools\Blender-4.5.10\blender-4.5.10-windows-x64\blender.exe' --background --factory-startup --python scripts/blender/generate_salapang_assets.py -- public/assets/3d
+-& 'C:\Users\Earl\Tools\Blender-4.5.10\blender-4.5.10-windows-x64\blender.exe' --background --factory-startup --python scripts/blender/validate_salapang_assets.py -- public/assets/3d
+-& 'C:\Users\Earl\Tools\Blender-4.5.10\blender-4.5.10-windows-x64\blender.exe' --background --factory-startup --python scripts/blender/render_salapang_previews.py -- public/assets/3d
+-```
++The regional morph blends torso and arm adjustments using the original
++mannequin's skin weights. This avoids a hard grading boundary at the underarm;
++the initial XXL rejection exposed that boundary, and the corrected male and
++female XXL Oxford checks both passed before continuing the range rebuild.
+ 
+-These are presentation/fit-preview assets, not manufacturing sewing patterns. The repository did not contain authoritative body measurement charts, so a tailor must validate measurements, ease, seam allowances, and production patterns before using them for cutting.
++The panel generator constructs front/back blocks, shaped armscyes, sleeve-cap loops, tapered sleeves, collar stand/fall or neckline binding, plackets and cuffs as applicable. Garment-specific blocks cover Oxford, polo, T-shirt, sports jersey, tailored blazer, four-panel trousers and A-line dress. The original cube/cylinder garment meshes are not used by the v2 renderer.
+ 
+-MCP for Blender was installed and registered with Codex using the third-party `mcp-for-blender` server. Its Blender add-on must be enabled in the Blender UI and its socket server started before live MCP tools can connect; the headless generation and validation scripts are the verified fallback for CI and this workspace.
++Explicit sewing pairs join corresponding edges. Offline cloth relaxation uses gravity, mannequin collision, self-collision and supported neck/waist regions. The resulting meshes are baked before export. These are prejoined seams with cloth relaxation, not a claim of simulated flat-pattern sewing assembly. Surface refinement follows panel construction; it is not subdivision of the old primitive garments. Post-drape checks test face centres as well as vertices against the body and reject invalid topology.
++
++## Artwork and rendering
++
++`lib/garment-atlas-layout.json` is the shared UV contract for Blender fixtures and the browser canvas compositor. Front, back, sleeves, collar, cuffs and waistband have named atlas regions. UV loop overrides preserve shared geometry at island seams.
++
++The preview offers Fabric pattern, Front/back graphic and Reference only modes.
++Patterns fill the actual fabric surface. Logos and lettering retain their aspect ratio in front/back UV regions. Reference mode keeps a shaded garment image out of the fabric atlas. The existing jersey image is a rendered garment reference and cannot recover a complete, undistorted production print.
++
++The cotton normal map is independent of customer artwork. Fabric uses roughness 0.88, metalness zero, subtle sheen and sub-millimetre thickness. glTF normal textures use non-color data; artwork atlases use sRGB, mipmap filtering and bounded anisotropy.
++
++`Garment3D` selects category, sex and size files through `lib/garment-assets.ts`.
++Bodies and garments are independent assets. New templates do not use runtime uniform size scaling, rectangular print planes or projected decals. Uploaded historical/custom GLBs retain their original geometry and legacy artwork behavior.
++
++The shared component is used by catalog inspection, design editors and order-related design selection. It provides front/back/side controls, rotation, sex selection and garment-focused bounds fitting. Cached source materials/meshes are not mutated; per-preview material and atlas resources are disposed.
++
++An explicit preview sex choice is passed to catalog or custom checkout and
++prefills newly added item cards. Every card remains independently editable.
++Without an explicit choice, checkout retains its existing unisex default.
++
++The canvas uses demand rendering while idle. Artwork changes explicitly request
++a frame, and the installed OrbitControls integration requests frames during
++dragging, damping and automatic rotation.
++
++## Evidence and regeneration
++
++See `scripts/blender/README.md` for reproducible commands.
++Editable source files, measured checks, before screenshots, after screenshots,
++five-condition/nine-view renders and contact sheets are in
++`artifacts/garment-quality/`. `index.html` is the local evidence viewer;
++`coverage.json` reports actual coverage. The v2 manifest records SHA-256
++hashes and validation status.
++
++Oxford M for both sexes is the benchmark and must pass before generating other categories. All 84 variants require their own technical and visual review; exporting a GLB, passing a build or completing a render does not constitute visual acceptance. The report script keeps technical coverage separate from manual visual acceptance.
++
++Blender 4.2.3 is used locally. Live Blender MCP was connected for inspection and diagnosis; headless Blender performs reproducible batch builds. GPU-heavy Blender renders are run sequentially.
++
++The AI fixture uses the built-in image generator and is passed through the actual editor/catalog workflow. The application's separate Cloudflare generation service was not configured in this environment. The published artwork lookup returned HTTP 401, so no claim is made that protected customer production artwork was recovered or validated.
++
++The AI request workflow preserves its existing garment-reference output and
++adds an explicit fabric-pattern draft option. The latter requests flat,
++repeatable artwork, previews it on the selected garment, and provides a download
++for the catalog editor. Oversized generated images are prepared as an image
++within the editor's 750 KB limit, while the original remains downloadable.
++It does not publish a design automatically. Prompt
++contract tests distinguish the two modes; live Cloudflare service validation
++still requires its server configuration.
+diff --git a/lib/custom-design-prompt.ts b/lib/custom-design-prompt.ts
+index f1f5c55..e883f90 100644
+--- a/lib/custom-design-prompt.ts
++++ b/lib/custom-design-prompt.ts
+@@ -7,11 +7,24 @@ export const customDesignGenerationSchema = z.object({
+   colors: z.string().trim().max(300).default(""),
+   fabric: z.string().trim().max(120).default(""),
+   details: z.string().trim().max(1200).default(""),
++  outputMode: z.enum(["garment-reference", "fabric-pattern"]).default("garment-reference"),
+ });
+ 
+ export type CustomDesignGeneration = z.infer<typeof customDesignGenerationSchema>;
+ 
+ export function compileCustomDesignPrompt(request: CustomDesignGeneration) {
++  if (request.outputMode === "fabric-pattern") return [
++    "Create flat, seamless, all-over textile print artwork for a garment fabric atlas.",
++    "Fill the entire square with the repeatable print at an even scale, viewed straight on.",
++    "Show only the flat print. Do not depict a garment, sewing template, mannequin, person, perspective, lighting, shadows, folds, photograph, mockup, watermark or text.",
++    `Design name (context only; do not print words): ${request.name}`,
++    `Intended garment: ${request.category}`,
++    `Artwork description: ${request.description}`,
++    `Colors: ${request.colors || "Use colors appropriate to the description."}`,
++    `Fabric context: ${request.fabric || "Cotton textile."}`,
++    `Additional artwork details: ${request.details || "None."}`,
++    "The image will be tiled onto front, back, sleeve, collar and cuff UV regions. Keep outlines sharp and avoid baked fabric shading.",
++  ].join("\n");
+   return [
+     "Create a professional fashion design concept for a tailoring shop.",
+     "Show a clean, centered front-facing garment on a plain light background.",
+diff --git a/lib/garment-assets.ts b/lib/garment-assets.ts
+index 3cdbd2d..9cc79a7 100644
+--- a/lib/garment-assets.ts
++++ b/lib/garment-assets.ts
+@@ -8,8 +8,23 @@ const categorySlugs: Record<string, string> = {
+   Dress: "dress",
+ };
+ 
+-export function garmentTemplatePath(category: string | undefined, size: string, gender = "male") {
++export type PreviewSex = "male" | "female";
++
++export const mannequinAssets: Record<PreviewSex, string> = {
++  male: "/assets/3d/models/male-base-mesh-base_male.glb",
++  female: "/assets/3d/models/female-base-mesh-base_female.glb",
++};
++
++export const previewSizes = ["XS", "S", "M", "L", "XL", "XXL"] as const;
++export const garmentAssetVersion = "retail-panels-v2";
++
++export function mannequinTemplatePath(sex: PreviewSex, size: string) {
++  const supportedSize = (previewSizes as readonly string[]).includes(size) ? size : "M";
++  return `/assets/3d/v2/glb/mannequin_${sex}_${supportedSize}.glb`;
++}
++
++export function garmentTemplatePath(category: string | undefined, size: string, gender: PreviewSex = "male") {
+   const slug = categorySlugs[category || ""];
+   if (!slug || !["XS", "S", "M", "L", "XL", "XXL"].includes(size)) return undefined;
+-  return `/assets/3d/glb/garment_${slug}_${gender}_${size}.glb`;
++  return `/assets/3d/v2/glb/garment_${slug}_${gender}_${size}.glb`;
+ }
+diff --git a/next.config.mjs b/next.config.mjs
+index 02c276e..d8e74bb 100644
+--- a/next.config.mjs
++++ b/next.config.mjs
+@@ -14,7 +14,7 @@ const csp = [
+   "style-src 'self' 'unsafe-inline'",
+   "img-src 'self' data: blob: https:",
+   "font-src 'self' data:",
+-  `connect-src 'self' ${supabaseOrigin} ${supabaseWs}`.trim(),
++  `connect-src 'self' blob: ${supabaseOrigin} ${supabaseWs}`.trim(),
+   "worker-src 'self' blob:",
+   "media-src 'self' blob:",
+   "object-src 'none'",
+diff --git a/playwright.config.ts b/playwright.config.ts
+index b29a92d..8dc4b48 100644
+--- a/playwright.config.ts
++++ b/playwright.config.ts
+@@ -8,6 +8,9 @@ export default defineConfig({
+   testMatch: "**/*.spec.ts",
+   use: {
+     baseURL,
++    ...(process.env.PLAYWRIGHT_SOFTWARE_GPU === "true"
++      ? { launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } }
++      : {}),
+     ...(process.env.PLAYWRIGHT_CHANNEL
+       ? { channel: process.env.PLAYWRIGHT_CHANNEL }
+       : {}),
+diff --git a/scripts/blender/README.md b/scripts/blender/README.md
+index c42119e..a0163f8 100644
+--- a/scripts/blender/README.md
++++ b/scripts/blender/README.md
+@@ -1,6 +1,88 @@
+ # Salapang 3D asset generation
+ 
+-The generator creates actual display mannequins and reusable garment GLBs from Blender primitives. It is deliberately reproducible and keeps editable Blender source output alongside the exported assets.
++## Panel garments (v2)
++
++The current implementation is `quality_garments.py` plus `garment_release.py`.
++It reads the supplied bodies in `models/`, constructs sewing panels, joins
++explicit seam pairs, relaxes the garment with offline cloth, bakes the result,
++and exports metres/Y-up GLBs under `public/assets/3d/v2/`. It does not use the
++legacy primitive clothing generator below.
++
++The editable default grading parameters are in
++`provisional-size-chart.json`. M uses each supplied body's actual dimensions;
++other sizes change torso circumference, shoulder width and limb girth
++independently, blending arm transitions with the source skin weights while
++preserving source stature and pose. This is provisional
++preview sizing, not a shop-approved fit chart. Replace it and regenerate when
++the shop chart arrives. Original GLBs remain byte-identical.
++
++From the repository root, using Blender 4.2.3 or a compatible version:
++
++```powershell
++python scripts/blender/make_quality_textures.py
++& 'C:/Program Files/Blender Foundation/Blender 4.2/blender.exe' --background --threads 6 --python scripts/blender/quality_garments.py -- audit
++& 'C:/Program Files/Blender Foundation/Blender 4.2/blender.exe' --background --threads 6 --python scripts/blender/quality_garments.py -- benchmark male
++& 'C:/Program Files/Blender Foundation/Blender 4.2/blender.exe' --background --threads 6 --python scripts/blender/quality_garments.py -- benchmark female
++& 'C:/Program Files/Blender Foundation/Blender 4.2/blender.exe' --background --python scripts/blender/garment_release.py -- gate
++```
++
++Inspect the Oxford nine-view/five-condition sets and technical gate before
++continuing. A successful export or gate does not replace visual review. Then
++run the releases **sequentially**, to avoid competing GPU contexts:
++
++```powershell
++& 'C:/Program Files/Blender Foundation/Blender 4.2/blender.exe' --background --threads 6 --python scripts/blender/garment_release.py -- male M --all-sizes
++& 'C:/Program Files/Blender Foundation/Blender 4.2/blender.exe' --background --threads 6 --python scripts/blender/garment_release.py -- female M --all-sizes
++python scripts/blender/quality_report.py
++```
++
++For a resumable build with an isolated Blender process and log per variant, use
++`python scripts/blender/build_quality_range.py`. It records only variants with
++passing technical checks, matching asset hashes and 45 nonempty renders in
++`artifacts/garment-quality/range-build-state.json`. Rerunning it resumes the
++same revision. Remove the relevant completed entry when deliberately changing
++that category's construction. Changing the chart, atlas layout or source body
++invalidates the saved range automatically. `--seed-male-m` is for the initial migration of
++already inspected male M evidence; ordinary rebuilds should omit it.
++
++Baseline comparison replays can be reproduced with:
++
++```powershell
++node --import tsx scripts/blender/baseline_preview.ts
++& 'C:/Program Files/Blender Foundation/Blender 4.2/blender.exe' --background --threads 6 --python scripts/blender/render_baseline.py
++```
++
++`--remaining-sizes` skips M. Supply a quoted category as the third argument
++to rebuild one garment, for example `-- female XL 'Dress Shirt'`.
++`--no-render` is only for iteration, not final validation.
++
++The release saves editable `.blend` files for every variant, per-variant JSON
++checks, actual render evidence and contact sheets in
++`artifacts/garment-quality/`. `index.html` is the local evidence viewer.
++`public/assets/3d/v2/manifest.json` carries file hashes, measurements, UV
++regions and validation state. The shared atlas contract is
++`lib/garment-atlas-layout.json`. Keep full source designs separate from the
++reusable cotton normal texture.
++
++The final December 2 report is `docs/GARMENT_QUALITY_2026-12-02.md`.
++Use `refresh_contact_sheets.py <explicit variant ids>` during incremental
++inspection, then `record_visual_review.py <explicit inspected ids>` only after
++actually inspecting those images. Reviews are bound to the asset hash.
++Run `quality_report.py` again after recording reviews. The final evidence
++matrix can be refreshed with `finalize_quality_document.py`, which refuses
++incomplete coverage. Source chart changes require full regeneration.
++
++The existing repository jersey image is a shaded garment render, not flat
++production artwork. Its fabric-color crop is explicitly a reference-only
++fixture; it does not count as recovered customer artwork. The AI fixture was
++generated with the built-in image tool, then converted to WebP for the editor.
++It does not validate the separately configured Cloudflare generation service.
++
++## Archived primitive generator (v1)
++
++The historical generator below creates primitive preview assets. Retain its
++outputs for old URLs and historical references; do not use them as the quality
++benchmark or overwrite the v2 assets with them.
+ 
+ Run from the repository root with Blender 4.5 LTS:
+ 
+diff --git a/supabase/schema.sql b/supabase/schema.sql
+index 66e20a5..d60a593 100644
+--- a/supabase/schema.sql
++++ b/supabase/schema.sql
+@@ -289,10 +289,9 @@ alter table public.custom_design_requests enable row level security;
+ revoke all on public.custom_design_requests from anon;
+ revoke insert, update, delete on public.custom_design_requests from authenticated;
+ grant select, insert on public.custom_design_requests to authenticated;
+-create policy "custom requests read own or staff" on public.custom_design_requests for select to authenticated
+-  using (requester_id=auth.uid() or public.current_role() in ('owner','admin','staff'));
+-create policy "custom requests submit" on public.custom_design_requests for insert to authenticated
+-  with check (requester_id=auth.uid() or public.current_role() in ('owner','admin','staff'));
++-- Keep this table inaccessible until 20261202_custom_design_requests.sql installs
++-- its policies using private.current_role(). The security upgrade removes the
++-- legacy public role helper, so new policies must not depend on it here.
+ create policy "reviews read" on public.design_reviews for select to authenticated using (is_visible or public.current_role() in ('owner','admin'));
+ create policy "reviews create own" on public.design_reviews for insert to authenticated with check (author_id=auth.uid());
+ create policy "reviews update own" on public.design_reviews for update to authenticated using (author_id=auth.uid() or public.current_role() in ('owner','admin'));
+diff --git a/supabase/setup_v1.3.sql b/supabase/setup_v1.3.sql
+index 60bd8c7..3141f6f 100644
+--- a/supabase/setup_v1.3.sql
++++ b/supabase/setup_v1.3.sql
+@@ -1326,3 +1326,90 @@ with check (
+ );
+ 
+ commit;
++
++-- Salapang Tailors: retain individual jersey details for bulk orders.
++-- Apply after the existing v1.3 migrations.
++
++begin;
++
++alter table public.order_items
++  add column if not exists jersey_details jsonb;
++
++do $migration$
++declare
++  definition text;
++  updated text;
++begin
++  select pg_get_functiondef('public.atelier_mutate(jsonb)'::regprocedure)
++    into definition;
++
++  updated := definition;
++  updated := replace(updated,
++    $old$custom_design,instructions)$old$,
++    $new$custom_design,jersey_details,instructions)$new$);
++  updated := replace(updated,
++    $old$case when did is null then command->'custom' else null end,command->>'notes'$old$,
++    $new$case when did is null then command->'custom' else null end,command->'jersey_details',command->>'notes'$new$);
++  updated := replace(updated,
++    $old$if not coalesce(command->>'size' in ('XS','S','M','L','XL','XXL'),false) then raise exception 'Invalid size.'; end if;$old$,
++    $new$if not coalesce(command->>'size' in ('XS','S','M','L','XL','XXL'),false) then raise exception 'Invalid size.'; end if;
++    if jsonb_typeof(command->'jersey_details') <> 'array' or jsonb_array_length(command->'jersey_details') <> qty then
++      raise exception 'Enter details for every jersey.';
++    end if;
++    if jsonb_typeof(command->'jersey_details') = 'array' and exists(
++      select 1 from jsonb_array_elements(command->'jersey_details') as detail
++      where length(trim(coalesce(detail->>'surname',''))) not between 1 and 40
++        or coalesce(detail->>'jersey_number','') !~ '^[0-9]{1,2}$'
++        or coalesce(detail->>'sex','') not in ('male','female','unisex')
++        or coalesce(detail->>'size','') not in ('XS','S','M','L','XL','XXL')
++    ) then
++      raise exception 'Every jersey must have a valid size, surname, number, and sex.';
++    end if;
++    if did is not null and jsonb_typeof(command->'jersey_details') = 'array' and exists(
++      select 1 from jsonb_array_elements(command->'jersey_details') as detail
++      where not (detail->>'size' = any(design.available_sizes))
++    ) then
++      raise exception 'One or more jersey sizes are unavailable for this design.';
++    end if;$new$);
++
++  if updated = definition then
++    raise exception 'Could not update atelier_mutate for bulk jersey details.';
++  end if;
++
++  execute updated;
++end
++$migration$;
++
++commit;
++
++-- Require an array even when jersey_details is omitted or explicitly null.
++-- Apply after 20261129_bulk_jersey_details.sql.
++begin;
++
++do $migration$
++declare
++  definition text;
++  updated text;
++begin
++  select pg_get_functiondef('public.atelier_mutate(jsonb)'::regprocedure)
++    into definition;
++
++  updated := replace(definition,
++    $old$if jsonb_typeof(command->'jersey_details') <> 'array' or jsonb_array_length(command->'jersey_details') <> qty then$old$,
++    $new$if jsonb_typeof(command->'jersey_details') is distinct from 'array' then
++      raise exception 'Enter details for every jersey.';
++    end if;
++    if jsonb_array_length(command->'jersey_details') <> qty then$new$);
++
++  if updated = definition then
++    if position($check$jsonb_typeof(command->'jersey_details') is distinct from 'array'$check$ in definition) > 0 then
++      return;
++    end if;
++    raise exception 'Apply 20261129_bulk_jersey_details.sql before checkout validation.';
++  end if;
++
++  execute updated;
++end
++$migration$;
++
++commit;
+diff --git a/supabase/verify_v1.3.sql b/supabase/verify_v1.3.sql
+index 2bd636d..a90b617 100644
+--- a/supabase/verify_v1.3.sql
++++ b/supabase/verify_v1.3.sql
+@@ -52,3 +52,13 @@ where grantee = 'authenticated'
+   and table_schema = 'public'
+   and table_name in ('designs','orders','order_items','inventory_items','payments')
+ order by table_name, privilege_type;
++
++-- 7) Checkout must retain individual details and reject omitted details.
++select column_name, data_type
++from information_schema.columns
++where table_schema = 'public' and table_name = 'order_items' and column_name = 'jersey_details';
++
++select position(
++  $check$jsonb_typeof(command->'jersey_details') is distinct from 'array'$check$
++  in pg_get_functiondef('public.atelier_mutate(jsonb)'::regprocedure)
++) > 0 as jersey_details_required;
+diff --git a/tests/database.test.ts b/tests/database.test.ts
+index edffa8d..05c6c75 100644
+--- a/tests/database.test.ts
++++ b/tests/database.test.ts
+@@ -11,7 +11,8 @@ test("Supabase migration: transactional operations, balances, RLS and role permi
+       create schema auth; create schema storage;
+       create table auth.users(id uuid primary key, email text, raw_user_meta_data jsonb default '{}'::jsonb);
+       create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
+-      create table storage.buckets(id text primary key,name text,public boolean);
++      create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb $$;
++      create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
+       create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text);
+       create function storage.foldername(name text) returns text[] language sql immutable as $$select string_to_array(name,'/')$$;
+       grant usage on schema public,auth,storage to authenticated,anon;
+@@ -37,6 +38,12 @@ test("Supabase migration: transactional operations, balances, RLS and role permi
+         "utf8",
+       ),
+     );
++    for (const migration of [
++      "20260912_v1_2_security_auth.sql",
++      "20260913_v1_3_role_design_controls.sql",
++    ]) {
++      await db.exec(await readFile(`supabase/migrations/${migration}`, "utf8"));
++    }
+     const owner = crypto.randomUUID(),
+       customer = crypto.randomUUID(),
+       other = crypto.randomUUID();
+@@ -48,17 +55,26 @@ test("Supabase migration: transactional operations, balances, RLS and role permi
+     await db.query("update public.profiles set role='owner' where id=$1", [
+       owner,
+     ]);
+-    const as = async (id: string) => {
++    const as = async (id: string, aal = "aal2") => {
+       await db.exec("reset role");
+       await db.query("select set_config('request.jwt.claim.sub',$1,false)", [
+         id,
+       ]);
++      await db.query("select set_config('request.jwt.claims',$1,false)", [
++        JSON.stringify({ sub: id, aal }),
++      ]);
+       await db.exec("set role authenticated");
+     };
+     const run = async (command: object) =>
+       db.query("select public.atelier_mutate($1::jsonb)", [
+         JSON.stringify(command),
+       ]);
++    await as(owner, "aal1");
++    await assert.rejects(run({ type: "design.save", data: { id: crypto.randomUUID() } }), /Two-factor/);
++    await assert.rejects(run({ type: "profile.role", id: other, role: "staff" }), /Two-factor/);
++    await as(customer);
++    await db.query("update public.profiles set display_name=$1, phone=$2 where id=$3", ["Updated Customer", "09123456789", customer]);
++    assert.equal((await db.query<{ display_name: string }>("select display_name from public.profiles where id=$1", [customer])).rows[0].display_name, "Updated Customer");
+     await as(owner);
+     const did = crypto.randomUUID();
+     await run({
+@@ -97,6 +113,15 @@ test("Supabase migration: transactional operations, balances, RLS and role permi
+       };
+     await run(create);
+     await run(create);
++    const customOrder = (actor: string) => ({ ...create, id: crypto.randomUUID(), design_id: null, custom: {
++      name: "Custom shirt", category: "Shirt", fabric: "Cotton", notes: "Custom request",
++      front: `asset://custom-artwork/${actor}/front.png`, back: `asset://custom-artwork/${actor}/back.png`,
++    } });
++    await assert.rejects(run(customOrder(customer)), /administrators only/);
++    await assert.rejects(run({ ...create, id: crypto.randomUUID(), method: "ewallet", simulate: true }), /Demo payments are disabled/);
++    await as(owner, "aal1");
++    await assert.rejects(run(customOrder(owner)), /Two-factor/);
++    await as(customer);
+     const orders = await db.query<{ total: string }>(
+       "select total from public.orders",
+     );
+diff --git a/tests/demo.spec.ts b/tests/demo.spec.ts
+index c9999e7..92c8df7 100644
+--- a/tests/demo.spec.ts
++++ b/tests/demo.spec.ts
+@@ -32,6 +32,59 @@ test("browser demo opens the bounded AI help assistant", async ({ page }) => {
+   await expect(page.getByText("Shop guidance only", { exact: true })).toBeVisible();
+ });
+ 
++test("one jersey requires details before placing an order", async ({ page }) => {
++  await page.goto("/orders/new?design=des-001&size=M");
++  await expect(page.locator(".bulk-jersey-row")).toHaveCount(1);
++  await page.getByLabel("Customer name", { exact: true }).fill("Single Jersey Customer");
++  await page.getByLabel("Contact number", { exact: true }).fill("09123456789");
++
++  const surname = page.getByLabel("Jersey 1 surname", { exact: true });
++  const number = page.getByLabel("Jersey 1 number", { exact: true });
++  const submit = page.getByRole("button", { name: "Place order", exact: true });
++  await expect(surname).toHaveAttribute("required", "");
++  await expect(number).toHaveAttribute("required", "");
++  await expect(submit).toBeDisabled();
++  await surname.fill("Santos");
++  await expect(submit).toBeDisabled();
++  await number.fill("7");
++  await page.getByLabel("Jersey 1 size", { exact: true }).selectOption("L");
++  await page.getByLabel("Jersey 1 sex", { exact: true }).selectOption("female");
++  await expect(submit).toBeEnabled();
++  await submit.click();
++  await expect(page).toHaveURL(/\/orders\/[a-f0-9-]{36}$/);
++  await expect(page.getByText("Santos", { exact: true })).toBeVisible();
++  await expect(page.getByRole("cell", { name: "L", exact: true })).toBeVisible();
++  await expect(page.getByRole("cell", { name: "Female", exact: true })).toBeVisible();
++});
++
++test("quantity changes keep one editable card per jersey and preserve existing details", async ({ page }) => {
++  await page.goto("/orders/new?design=des-001&size=M");
++  const quantity = page.getByLabel("Quantity", { exact: true });
++  const cards = page.locator(".bulk-jersey-row");
++  await page.getByLabel("Jersey 1 surname", { exact: true }).fill("Santos");
++  await page.getByLabel("Jersey 1 number", { exact: true }).fill("7");
++  await quantity.fill("2");
++  await expect(cards).toHaveCount(2);
++  await page.getByLabel("Jersey 2 surname", { exact: true }).fill("Reyes");
++  await page.getByLabel("Jersey 2 number", { exact: true }).fill("10");
++  await page.getByLabel("Jersey 2 size", { exact: true }).selectOption("XL");
++  await page.getByLabel("Jersey 2 sex", { exact: true }).selectOption("male");
++  await quantity.fill("3");
++  await expect(cards).toHaveCount(3);
++  await expect(page.getByLabel("Jersey 1 surname", { exact: true })).toHaveValue("Santos");
++  await expect(page.getByLabel("Jersey 2 surname", { exact: true })).toHaveValue("Reyes");
++  await expect(page.getByLabel("Jersey 2 number", { exact: true })).toHaveValue("10");
++  await expect(page.getByLabel("Jersey 2 size", { exact: true })).toHaveValue("XL");
++  await expect(page.getByLabel("Jersey 2 sex", { exact: true })).toHaveValue("male");
++  await expect(page.getByLabel("Jersey 3 surname", { exact: true })).toHaveValue("");
++  await quantity.fill("2.5");
++  await expect(quantity).toHaveValue("2");
++  await expect(cards).toHaveCount(2);
++  await quantity.fill("1");
++  await expect(cards).toHaveCount(1);
++  await expect(page.getByLabel("Jersey 1 surname", { exact: true })).toHaveValue("Santos");
++});
++
+ test("bulk orders capture individual jersey details", async ({ page }) => {
+   await page.goto("/orders/new?design=des-001&size=M");
+   await page.getByLabel("Customer name", { exact: true }).fill("Bulk Jersey Customer");
+diff --git a/tests/smoke.spec.ts b/tests/smoke.spec.ts
+index 7600e23..15040c8 100644
+--- a/tests/smoke.spec.ts
++++ b/tests/smoke.spec.ts
+@@ -78,6 +78,8 @@ test("customer, measurements, order, receipt and production persist across reloa
+   await page
+     .getByLabel("Measurement profile")
+     .selectOption({ label: "Formal fit" });
++  await page.getByLabel("Jersey 1 surname", { exact: true }).fill("Regression");
++  await page.getByLabel("Jersey 1 number", { exact: true }).fill("7");
+   await page.getByRole("button", { name: "Place order", exact: true }).click();
+   await expect(page).toHaveURL(/\/orders\/[a-f0-9-]{36}$/);
+   const orderUrl = page.url();
+@@ -208,7 +210,7 @@ test("design uploads publish to the catalog and custom artwork reaches the order
+   await expect(
+     page.getByRole("button", { name: /Regression Shirt/ }),
+   ).toBeVisible();
+-  await page.goto("/designs/custom");
++  await page.goto("/designs/admin?custom=1");
+   await page.getByLabel("Front artwork", { exact: true }).setInputFiles(png);
+   await page.getByLabel("Back artwork", { exact: true }).setInputFiles(png);
+   await expect(page.getByText("Back artwork ready")).toBeVisible();
+@@ -222,6 +224,8 @@ test("design uploads publish to the catalog and custom artwork reaches the order
+     .getByLabel("Customer name", { exact: true })
+     .fill("Custom Customer");
+   await page.getByLabel("Contact number").fill("09123456789");
++  await page.getByLabel("Jersey 1 surname", { exact: true }).fill("Custom");
++  await page.getByLabel("Jersey 1 number", { exact: true }).fill("10");
+   await page.getByRole("button", { name: "Place order", exact: true }).click();
+   await expect(page).toHaveURL(/\/orders\/[a-f0-9-]{36}$/);
+   await page.reload();
+@@ -260,6 +264,8 @@ test("fitting updates and simulated checkout are retained", async ({page}) => {
+   await page.getByLabel("Existing customer").selectOption({label:"Juan Dela Cruz"});
+   await page.getByLabel("Payment method").selectOption("ewallet");
+   await page.getByLabel("Payment simulation").selectOption("true");
++  await page.getByLabel("Jersey 1 surname", { exact: true }).fill("Dela Cruz");
++  await page.getByLabel("Jersey 1 number", { exact: true }).fill("12");
+   await page.getByRole("button",{name:"Place order",exact:true}).click();
+   await expect(page).toHaveURL(/\/orders\/[a-f0-9-]{36}$/);
+   await expect(page.locator(".page-header")).toContainText("Payment received");

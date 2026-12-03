@@ -1,0 +1,102 @@
+{
+  "category": "Jersey",
+  "sex": "male",
+  "size": "XS",
+  "asset": {
+    "url": "/assets/3d/v2/glb/garment_jersey_male_XS.glb",
+    "bytes": 2090604,
+    "sha256": "a7baedee73335be0e8ad99f20bb5e6a49f229f8d10d54ebd65d30995fbeae2c7"
+  },
+  "body_url": "/assets/3d/v2/glb/mannequin_male_XS.glb",
+  "grading": {
+    "status": "provisional-default",
+    "method": "source-skin-weighted-regional",
+    "shoulder_direction_version": 2,
+    "step": -2,
+    "targets_m": {
+      "chest": 0.8660024711215878,
+      "waist": 0.7273908610018742,
+      "hip": 0.9061463009820601
+    },
+    "measured": {
+      "height_m": 1.7853584289550781,
+      "shoulder_joint_width_m": 0.3831450939178467,
+      "arm_length_m": 0.5350512203246649,
+      "chest": {
+        "height_m": 1.2882658100128173,
+        "circumference_m": 0.8667820730920878,
+        "half_width_m": 0.15698,
+        "front_m": -0.13789,
+        "back_m": 0.0692
+      },
+      "waist": {
+        "height_m": 1.0528012994327582,
+        "circumference_m": 0.7274065201113613,
+        "half_width_m": 0.13034,
+        "front_m": -0.12626,
+        "back_m": 0.05902
+      },
+      "hip": {
+        "height_m": 0.8390868353843689,
+        "circumference_m": 0.9063319247814501,
+        "half_width_m": 0.17844370007514954,
+        "front_m": -0.12345,
+        "back_m": 0.08726
+      }
+    },
+    "source_M": {
+      "height_m": 1.7853584289550781,
+      "shoulder_joint_width_m": 0.40714508295059204,
+      "arm_length_m": 0.5350512203246649,
+      "chest": {
+        "height_m": 1.2882658100128173,
+        "circumference_m": 0.9460024711215878,
+        "half_width_m": 0.17102,
+        "front_m": -0.14752,
+        "back_m": 0.0787
+      },
+      "waist": {
+        "height_m": 1.0528012994327582,
+        "circumference_m": 0.8073908610018742,
+        "half_width_m": 0.14467,
+        "front_m": -0.13645,
+        "back_m": 0.06921
+      },
+      "hip": {
+        "height_m": 0.8390868353843689,
+        "circumference_m": 0.98614630098206,
+        "half_width_m": 0.19410313665866852,
+        "front_m": -0.13301,
+        "back_m": 0.09947
+      }
+    },
+    "height_preserved": true,
+    "uniform_scale": false
+  },
+  "validation": {
+    "topology": {
+      "vertices": 22986,
+      "faces": 22820,
+      "quad_faces": 22820,
+      "zero_area_faces": 0,
+      "loose_edges": 0,
+      "boundary_edges": 336,
+      "branch_edges": 0
+    },
+    "collision_samples": 45806,
+    "inside_samples": 0,
+    "min_clearance_m": 0.007516389538068324,
+    "uv_bounds": [
+      0.0,
+      0.0,
+      1.0000001192092896,
+      0.9400001168251038
+    ],
+    "all_finite": true,
+    "technical_pass": true
+  },
+  "visual_status": "awaiting-inspection",
+  "render_revision_pending": false,
+  "artwork_status": "jersey shaded reference only; source artwork unavailable",
+  "ai_status": "built-in generated source; editor integration pending"
+}

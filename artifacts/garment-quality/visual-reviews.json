@@ -1,0 +1,1262 @@
+{
+  "jersey_male_XS": {
+    "asset_sha256": "a7baedee73335be0e8ad99f20bb5e6a49f229f8d10d54ebd65d30995fbeae2c7",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "blazer_male_XS": {
+    "asset_sha256": "ab1ac0802989038c3f8521ce580033c0791a96bfa535d8bb8a8dca44177f1233",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "pants_male_XS": {
+    "asset_sha256": "dbcc401821eb6766be9ae69afc5cfb277108ffea284141a153695c8c734aa695",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "jersey_male_M": {
+    "asset_sha256": "a0078fe26c360e5e058a90aa9d05675ad328a7bfe2d6b12b1bac5b1258056f0e",
+    "disposition": "Inspected all 45 fixture views: no primitive armor panels, floating trim or visible body penetration observed; neckline/waist, taper, hem and pattern coverage acceptable for the provisional preview fit.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Reference-only jersey color sample does not validate customer production artwork."
+  },
+  "blazer_male_M": {
+    "asset_sha256": "2cae6e7c4f1c5e033d680dac14d24d933756b8ba4eb65cc311aaf1812187482c",
+    "disposition": "Inspected all 45 fixture views: no primitive armor panels, floating trim or visible body penetration observed; neckline/waist, taper, hem and pattern coverage acceptable for the provisional preview fit.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Reference-only jersey color sample does not validate customer production artwork."
+  },
+  "polo_male_S": {
+    "asset_sha256": "277571e80303b477a30921c2f711a5a9883aa8fed50a23db07122b26c17323a5",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "t-shirt_male_S": {
+    "asset_sha256": "401dfbe62efdd39829a97286094e92ddb5f955a93f0dab00011f44f05dc5adc3",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "jersey_male_S": {
+    "asset_sha256": "16d9d15b6516a5e2162796bd94f83101830df05f3aefd8f2ebb39887bbb4410a",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "blazer_male_S": {
+    "asset_sha256": "c08b1b8ce5d6567adda7d515f2aead2d123e7eaf4b02f68e0122c9402d5e6340",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "pants_male_S": {
+    "asset_sha256": "c04ac9f3a2f41eb495a8a0e46464fb26987dd63aef730b8f8f79e585bda7b832",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "t-shirt_male_L": {
+    "asset_sha256": "77ffa6131fc3b02aa1ef63c76cdce7d820d7fc8fa5bffbf3906792b819e22561",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress-shirt_male_L": {
+    "asset_sha256": "b3d259ad4c1e27585b50cc5540b36e46c7fdb818da21736ea8180508e0662035",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "polo_male_L": {
+    "asset_sha256": "fc5858c88a948cbd9dcba595efc95a9ada3dba1d718dc34d8a570eaf7de0d41f",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "jersey_male_L": {
+    "asset_sha256": "e71f9040985207f98fcd708aac585de6235d6eac03d6a3635acdeda3fa014c8b",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress-shirt_male_M": {
+    "asset_sha256": "7e0539ab9f594cda43ec643d0a180ce09bc4ffb1c621a8ced8b37adbaa955055",
+    "disposition": "Inspected all nine views in each of the five available fixture conditions: connected fabric panels, neckline, shoulders, sleeve ends and hem acceptable for the provisional preview fit.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Reference-only jersey swatch is not customer production print validation."
+  },
+  "polo_male_M": {
+    "asset_sha256": "c7d6dbd9848703f4ccb216edce5d4b6668bcc9d3589b6cdb4ccc449e615f20c3",
+    "disposition": "Inspected all nine views in each of the five available fixture conditions: connected fabric panels, neckline, shoulders, sleeve ends and hem acceptable for the provisional preview fit.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Reference-only jersey swatch is not customer production print validation."
+  },
+  "t-shirt_male_M": {
+    "asset_sha256": "e81a4e656592c1c43915d7e25b7bd37151a527e840679e9c10a8f3e68a9ee139",
+    "disposition": "Inspected all nine views in each of the five available fixture conditions: connected fabric panels, neckline, shoulders, sleeve ends and hem acceptable for the provisional preview fit.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Reference-only jersey swatch is not customer production print validation."
+  },
+  "pants_male_M": {
+    "asset_sha256": "34274875f87ae03af8d5945e8577bfcddc51c48858f735e5023808d3ee334897",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress_male_M": {
+    "asset_sha256": "663b18f036f6eb39fe35c987caf9224c923d7e871c012c4c9875329d306cb4b1",
+    "disposition": "Inspected all 45 fixture views: no primitive armor panels, floating trim or visible body penetration observed; neckline/waist, taper, hem and pattern coverage acceptable for the provisional preview fit.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Reference-only jersey color sample does not validate customer production artwork."
+  },
+  "blazer_female_XS": {
+    "asset_sha256": "eb7a6d48fdd81c8d010289f4564383a4b8d51dd08040cf6e3c91e2fc5a2a195b",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "blazer_female_S": {
+    "asset_sha256": "611aacbdac8a353adc214a94d5ed6e7b938375376958377cbf6bb0c7f145e5bf",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "blazer_female_M": {
+    "asset_sha256": "0e554d3552309f785a40a68d3182df5340564a45815ffe13b0725ff32037f6af",
+    "disposition": "Inspected 45 views: joined panels, V neckline, sleeve and hem clearance pass preview review; straight-cut silhouette needs shop styling approval.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit; jersey swatch is not production artwork validation."
+  },
+  "blazer_female_L": {
+    "asset_sha256": "5822248102e8a662542fb35c2651cf669f5e5e1f556af11378acb2bdce649e77",
+    "disposition": "Inspected 45 views: joined panels, V neckline, sleeve and hem clearance pass preview review; straight-cut silhouette needs shop styling approval.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit; jersey swatch is not production artwork validation."
+  },
+  "blazer_male_L": {
+    "asset_sha256": "fab813fbfe8b13b9dcb04eebb1fefff3cd8d0f3daa4e874596b6e3784a941b46",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "blazer_male_XL": {
+    "asset_sha256": "daec0fc957c004f26964ae947af7df7faad2cd4a98430a069032f7db670f5a11",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "blazer_male_XXL": {
+    "asset_sha256": "467a0f692f53a6ee63ab7af27397c411930d38783d7978e8376e92dd0a1fc0b2",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress-shirt_female_L": {
+    "asset_sha256": "bd0762195aae903562e032fbae230e36e0e96b16d57eda46274b8059f78be3d1",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress-shirt_female_M": {
+    "asset_sha256": "1f7067280fd776c6858cde00dcc519b3d70cede64f3bacf55896c2ec80251f3a",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress-shirt_female_XL": {
+    "asset_sha256": "c08fa626ce1b220956c6f958bcc3434088d57dff1c37ea602f38182efa09c4e5",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress-shirt_female_XXL": {
+    "asset_sha256": "46ea4d76c7749c776f829270885fa9e36ae2bd9c9f864e1474e48650c55d6c00",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress-shirt_male_XL": {
+    "asset_sha256": "ceee3ec9a5ad27d31e0e34be1e20e947bda144dad38da1ab781daaa134aa4fa8",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress-shirt_male_XXL": {
+    "asset_sha256": "214242c394ca7655dc33b75358d4d1ef363195d2e01a4adcac1aa8d71ce64bf7",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress_female_M": {
+    "asset_sha256": "e3e217478e7d30db01a0cc3ff9024791cd814b8c95adaed12304e172b397225a",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress_female_L": {
+    "asset_sha256": "9b74c09caf0331b46c6bc33757fcfcab6830c73edf2d56aa7c955c49cec9c494",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress_female_XL": {
+    "asset_sha256": "0602d40d991887e5ff8db2969a78d3431010bb4d28ca12817e4702083a35c047",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress_female_XXL": {
+    "asset_sha256": "2b69e2a9e61e2505887dde06bd40fe50e6ef3eaf8b615b1ce8196acd60568514",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress_male_L": {
+    "asset_sha256": "7639c732acc7ddc63bc2cc59ea1e78b503d4a666b6f24e7e6b640d8b600a5b5c",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "jersey_female_L": {
+    "asset_sha256": "e8ae90749eb5eac96bcb382e39acaa1f1a7b74d9098084b273976b31fe01df0f",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "jersey_female_XL": {
+    "asset_sha256": "97e61930c8cbab9830bbdd93cb2a571d5021afd0dac2ce44397f8563a5adae92",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "jersey_female_XXL": {
+    "asset_sha256": "9e67d3aea712585ed1ba0f07768a5050b6e50f91a4ce06f3bda7d95768a35186",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "blazer_female_XL": {
+    "asset_sha256": "d2a4fa1259081ae7a02f979cd773ad7949848ec559dc94092b7ae7d4c4a0a143",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "blazer_female_XXL": {
+    "asset_sha256": "5dc5f0b26dd0af640a47074727911d01866e792ad23bf44229f6c814563322ca",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress_male_XL": {
+    "asset_sha256": "48f79bd98692c8982f44b73635268243319efa030a69c386324577e7addd4502",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "polo_female_L": {
+    "asset_sha256": "392d763fdf47e3bb2557875d69d2b40eeb9055026dc757b8e6e02751019367db",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "polo_female_XL": {
+    "asset_sha256": "0d181a0303f6990e85c3c8987f53c30c9269219fdbe7e7236acb2ea95f065f6b",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "polo_female_XXL": {
+    "asset_sha256": "e0ba1d41dfe5227e804f9a2b47162690b07c20c59c091875a594ff999e2ecdc4",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "t-shirt_female_L": {
+    "asset_sha256": "6d29e22c767f5b5d500675943577729b0b2d1ce0d73f65da8d48172b1a64b2c4",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "t-shirt_female_XL": {
+    "asset_sha256": "edd7c707275ec7398372b163ea442e5725f60e6fdd08e888528191d384002b58",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "t-shirt_female_XXL": {
+    "asset_sha256": "6e19392f9ab54e322b902269650e905951552236166badc72456132680b7db42",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress-shirt_male_XS": {
+    "asset_sha256": "572a6ed9f32a6ca1e333c20cd75f7b699e70b0fc4a11ac34cc83d2f29932df92",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "polo_male_XS": {
+    "asset_sha256": "3bb878018ff11606abcf7bd44d4aba2623bf8b37fbdcb1131e93fe4b880fa526",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "t-shirt_male_XS": {
+    "asset_sha256": "36dfc3bf9c1b174d64d8b17b8a486e8fec2998c57389b04c628f0ad40bdf8055",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress_male_XS": {
+    "asset_sha256": "f95edb0fbf861717441d7b82e2b64495287a811158297dd10f2615bc8d522bbe",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress-shirt_male_S": {
+    "asset_sha256": "7705a1bb8283061876b856f9a714db76d28bdaa442c1f58553545dc9efab67ab",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress_male_S": {
+    "asset_sha256": "a2db87f19d25aed1b9e79ebe80dfda526591892b0be78ffd8d50d3f0211c29ae",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "pants_male_L": {
+    "asset_sha256": "6061645464c82371aee48a8514b28ff93b348f30872577ae72005ba1d315ac85",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "pants_male_XL": {
+    "asset_sha256": "4ea77e3e345da49e32f95b3e0275cbf21064aab83c90e89e35b9a373f6c78832",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "pants_male_XXL": {
+    "asset_sha256": "ad768fdb45087c019ca8c73dcf0430ca55b117b670177beba6afdab402879acc",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "pants_female_M": {
+    "asset_sha256": "8ef8ffd4329a0f466bfecb78a965cac3be635b9033147be3a8e04621cf355076",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress-shirt_female_XS": {
+    "asset_sha256": "383026f53c0f1fa8edcaf73963476d49692dce500fe2f4bc5a33988caf6f1f49",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "polo_female_XS": {
+    "asset_sha256": "61f453963a97014a50b3995b3a4b852fbee99cca3e66efdc2fb86b3203136b39",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "t-shirt_female_XS": {
+    "asset_sha256": "c602a04feeaa48a512facde2b6df6f58abebe3d14b6fb7543a859a635328dcec",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "jersey_female_XS": {
+    "asset_sha256": "84186bfa98921a57cb64948857c2fee559daf35c48ce52687f9a6576a1254c19",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "pants_female_XS": {
+    "asset_sha256": "2c43705aec3e2939c3f29dc48a4989c53bbc48506609e0c2a939fc383010fadc",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress_female_XS": {
+    "asset_sha256": "71b490d923e1267db9a1dc77f846c597b0acb647315e822186ed8fe5cf9d5bdf",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress-shirt_female_S": {
+    "asset_sha256": "52ab2d04c65d7b2307143e9f5eb9230415ed84824e7dd831e2728fb4287f58ad",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "polo_female_S": {
+    "asset_sha256": "95037029a6c961364316d86611adedd16480b428af697edd8f2243741127c1ed",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "t-shirt_female_S": {
+    "asset_sha256": "6fc367af08f62e07db6e0c30eb2ef5510aeec444bd51c145e5b1cf4f00585f18",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "jersey_female_S": {
+    "asset_sha256": "c8354d0b9e8464d9690c955b89e465596b6247c271c2deca96404e160aa62041",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "pants_female_S": {
+    "asset_sha256": "94f935597e5eeb482d8db26735ee5af08cbd7d2cb00016e9dbaf2dc78c99622a",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress_female_S": {
+    "asset_sha256": "9e8988d9699c1b62589dd86fc0f6575bd1d63bcdf3b74e024d2972f6895f8d57",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "pants_female_L": {
+    "asset_sha256": "f9ac5c83c8b36193f06768623d6d4b064a19c0edc2c7d23a4e4a846476d9df3a",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "pants_female_XL": {
+    "asset_sha256": "f115afe6bd7f9f7994a7ed9a8c1dfdd5f2c4131386d2a464797ed660b6ebcd47",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "pants_female_XXL": {
+    "asset_sha256": "118a0df13dd1aa8ca22aeae0a5f1c35bfe1ceb08d0d649b6cf87ecea821d4a05",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "dress_male_XXL": {
+    "asset_sha256": "b3061cf3ba5a248e4dccf89114b8b7a9f0dfebc36c5d502c160fc726f0aaac07",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "jersey_female_M": {
+    "asset_sha256": "8ce64d23f9609ac81364ffe20d11b9b6de970214c55145c8a4d0951ccffab0a0",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "polo_female_M": {
+    "asset_sha256": "49d2e88df4555a9938f956ab57cc7d684ac39b960be83d0927732e836e33bb38",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "t-shirt_female_M": {
+    "asset_sha256": "6132438a50f89c4c0ce06ac818037c51b0eccbeaf81e1265fc88deb005fb1301",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "jersey_male_XL": {
+    "asset_sha256": "b87d6790dcb137fdef163fb3cb01a1713e5676ed78dda24e3dc03fbdfda96f8c",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "jersey_male_XXL": {
+    "asset_sha256": "1366548afb456b2f1581149adef84592880c899ef1f356dcc0372ac4a2ce4f7f",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "polo_male_XL": {
+    "asset_sha256": "0f9bcc8e93ce0097b7037aec095e115db5d571fb2d75ebbce7027ad36c52eb49",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "polo_male_XXL": {
+    "asset_sha256": "a73d9ab582173fd2815deaeb55abe0bbfab875ebea1b534c9a34f9e06591be9a",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "t-shirt_male_XL": {
+    "asset_sha256": "0d8e4c99260d26373a5953fbc2c53befe1c6b590702a2de5ace71fc08cd16d58",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  },
+  "t-shirt_male_XXL": {
+    "asset_sha256": "ceeb0efae3faa27f2520ec98c9c2f8116d7767539aa4f56c79a24aeb61975f0f",
+    "disposition": "Inspected all 45 views: panel joins, silhouette, neckline, shoulder/armhole, hems and surface artwork pass provisional preview review.",
+    "conditions": [
+      "plain",
+      "checker",
+      "pattern",
+      "jersey-reference (color swatch only)",
+      "ai"
+    ],
+    "views": 9,
+    "inspection_source": "384 px renders via 45-image contact sheet",
+    "reviewer": "coding agent image inspection",
+    "limitation": "Provisional fit requires shop approval; jersey swatch is not customer production artwork validation."
+  }
+}

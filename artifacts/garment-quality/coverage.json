@@ -1,0 +1,12 @@
+{
+  "expected_variants": 84,
+  "generated_records": 84,
+  "technical_passes": 84,
+  "complete_render_sets": 84,
+  "visually_reviewed": 84,
+  "all_hashes_match": true,
+  "source_blends": 86,
+  "visual_acceptance": "recorded separately; provisional sizing and reference-only jersey limitations apply",
+  "complete_before_sets": 84,
+  "inspection_images": 3780
+}

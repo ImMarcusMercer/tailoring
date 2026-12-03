@@ -1,0 +1,12 @@
+{
+  "source": "Built-in image generation, not Cloudflare",
+  "original": "artifacts\\garment-quality\\fixtures\\ai-textile-source.png",
+  "original_sha256": "9c6544e7363127fe7eb5918fee5a3308703bdb8f870c0ea56a7f472af2c9faeb",
+  "editor_catalog_order": "passed actual editor upload, catalog save, multi-view display and checkout selection",
+  "native_webp_preparation": "passed browser using genuine source image and mocked generation endpoint; prepared image below 750 KB; original retained",
+  "existing_jersey": "shaded 3D render; reference-only preview and fabric-color swatch; production artwork case unavailable",
+  "published_artwork_lookup": "read-only request returned HTTP 401",
+  "live_cloudflare": "unconfigured; not validated",
+  "browser_evidence": "browser-after/",
+  "test_log": "browser-tests.log: 33 passed; layout follow-up tracked separately"
+}

@@ -1,0 +1,14 @@
+[
+  {
+    "matrix": "asset-coverage.csv",
+    "rows": 84,
+    "all_files_present": true,
+    "all_sha256_match": true
+  },
+  {
+    "matrix": "mannequin-coverage.csv",
+    "rows": 12,
+    "all_files_present": true,
+    "all_sha256_match": true
+  }
+]

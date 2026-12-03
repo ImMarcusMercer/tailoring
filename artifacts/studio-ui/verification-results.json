@@ -1,0 +1,27 @@
+{
+  "full_browser_regression": {
+    "passed": 55,
+    "workers": 1,
+    "duration": "7.7m",
+    "log": "browser-tests.log"
+  },
+  "additional_family_check": {
+    "passed": 1,
+    "duration": "16.6s",
+    "log": "family-test.log"
+  },
+  "unit_postgresql_security": {
+    "passed": 38,
+    "failed": 0,
+    "skipped": 0
+  },
+  "typecheck": "pass",
+  "lint": "pass",
+  "production_build": "pass",
+  "preserved_garments": 84,
+  "preserved_bodies": 12,
+  "new_dependencies": 0,
+  "new_database_migrations": 0,
+  "production_deployed": false,
+  "environment": "Installed Chrome, SwiftShader software WebGL, emulated viewport/touch; final checks isolated after parallel test-memory exhaustion"
+}
