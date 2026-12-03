@@ -9,9 +9,23 @@ The studio reuses existing user-supplied mannequins; it downloads no new third-p
 
 Procedural garment meshes, cotton normal textures, UV guides, masks and deterministic build scripts were authored in this workspace for this project. They contain no downloaded garment geometry. See `public/assets/3d/v2/manifest.json` and `public/assets/3d/studio/registry.json` for every variant hash and size. The source body license also applies to derived graded bodies; procedural authorship does not clear the source body license.
 
+The additional sleeveless jerseys and shorts have the same procedural provenance.
+Their hashes and fit-validation records are in
+`public/assets/3d/additions/manifest.json`; no downloaded garment meshes or artwork
+from the supplied reference image are embedded in these assets.
+
+The premade shape paths, fabric repeat motifs and editable layouts in
+`lib/studio-artwork.ts` were authored in this workspace. Pattern PNGs are generated
+locally from those paths. They contain no third-party logos or downloaded artwork.
+
 The AI botanical fixture is retained from the earlier built-in image-generation run. It is a test fixture, not a third-party brand asset or evidence of a working Cloudflare subscription. The retail Oxford reference is credited in the garment-quality report and is not shipped in the public garment library.
 
 Studio QA emblem, star crest and repeat tile images were drawn locally with Pillow for tests. Customer-provided art remains customer-provided: the studio does not grant rights to uploaded marks. Logo processing preserves their pixels and originals.
+
+Editor boundary PNGs under each template's `boundaries/` directory are generated
+locally from the corresponding shipped garment's UV triangles by
+`scripts/generate-studio-panel-outlines.py`. They add no external artwork or
+model assets and inherit the provenance of those existing garment assets.
 
 New text layers use unmodified Noto Sans from the official Google Fonts ofl/notosans directory under SIL OFL 1.1. The bundled font and license are in public/fonts/. Hash and byte size: artifacts/design-studio/font-provenance.json. Historical Arial metadata remains supported.
 

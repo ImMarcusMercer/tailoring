@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { chromium } from '@playwright/test';
+
+const url='http://127.0.0.1:3000', output='artifacts/local-db';
+const response=await fetch(url+'/designs/studio');
+assert.equal(response.status,200);
+assert.equal(new URL(response.url).pathname,'/designs/studio','The local launcher should not redirect to sign-in.');
+assert.ok(!response.headers.get('content-security-policy')?.includes('supabase.co'),'Hosted Supabase must be isolated.');
+const protectedResponse=await fetch(url+'/api/studio/drafts');
+assert.equal(protectedResponse.status,401,'Private backend routes must not accept the demo identity.');
+const browser=await chromium.launch({channel:process.env.PLAYWRIGHT_CHANNEL || 'chrome',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const errors=[];
+try {
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.addInitScript(()=>localStorage.setItem('salapang-studio-tutorial-v1:demo-owner','seen'));
+  await page.goto(url+'/designs/studio/editor');
+  await page.getByRole('button',{name:'Start customizing',exact:true}).click();
+  await page.getByRole('button',{name:'Graphics tool',exact:true}).click();
+  await page.getByRole('button',{name:'Add shape',exact:true}).click();
+  await page.getByLabel('Studio design name',{exact:true}).fill('Local launcher verification');
+  await page.locator('.su-header').getByRole('button',{name:'Save draft',exact:true}).click();
+  await page.getByRole('status').filter({hasText:'Revision 1 saved.'}).waitFor();
+  await page.reload();
+  await page.getByRole('button',{name:'More design actions',exact:true}).click();
+  await page.getByRole('button',{name:'Saved designs',exact:true}).click();
+  const draft=page.locator('.studio-draft-list article').filter({hasText:'Local launcher verification'});
+  await draft.getByRole('button',{name:'Open draft',exact:true}).click();
+  const discard=page.getByRole('button',{name:'Continue without saving',exact:true});
+  if(await discard.isVisible())await discard.click();
+  assert.equal(await page.getByLabel('Studio design name',{exact:true}).inputValue(),'Local launcher verification');
+  await page.locator('.garment-preview[aria-busy="false"]').waitFor();
+  await page.locator('.su-workspace[aria-busy="false"]').waitFor();
+  await mkdir(output,{recursive:true});
+  await page.screenshot({path:output+'/server-studio.png'});
+  assert.deepEqual(errors,[]);
+  await writeFile(output+'/server-check.json',JSON.stringify({url,status:200,signInRequired:false,protectedApiStatus:401,browserDraftSavedAndReopened:true,webglGarmentReady:true,pageErrors:errors},null,2)+'\n');
+  console.log('Local launcher check passed: no sign-in, real garment preview, browser draft save/reopen, private API still protected.');
+} finally {await browser.close();}

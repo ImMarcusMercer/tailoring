@@ -1,0 +1,2368 @@
+{
+  "variants": [
+    {
+      "category": "Shorts",
+      "sex": "female",
+      "size": "L",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_shorts_female_L.glb",
+        "bytes": 2603564,
+        "sha256": "194faa7fea968e486c43798f1dbb9a803738249efda08336b701238f02a15583"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": 1,
+        "targets_m": {
+          "chest": 0.8838428993579365,
+          "waist": 0.837682787741729,
+          "hip": 0.9685825024374195
+        },
+        "measured": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.32178881764411926,
+          "arm_length_m": 0.4459630456301872,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.883179080171219,
+            "half_width_m": 0.14818,
+            "front_m": -0.15519,
+            "back_m": 0.05608
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.8376636782880115,
+            "half_width_m": 0.15569,
+            "front_m": -0.13607,
+            "back_m": 0.06372
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 0.968567512675878,
+            "half_width_m": 0.18694521486759186,
+            "front_m": -0.1341051608324051,
+            "back_m": 0.09543
+          }
+        },
+        "source_M": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.3097888231277466,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.8438428993579364,
+            "half_width_m": 0.14174,
+            "front_m": -0.14981,
+            "back_m": 0.05193
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.797682787741729,
+            "half_width_m": 0.14825,
+            "front_m": -0.13131,
+            "back_m": 0.05895
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 0.9285825024374195,
+            "half_width_m": 0.18148954212665558,
+            "front_m": -0.13190199434757233,
+            "back_m": 0.08978
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 28898,
+          "faces": 28672,
+          "quad_faces": 28672,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 456,
+          "branch_edges": 0
+        },
+        "collision_samples": 57570,
+        "inside_samples": 0,
+        "min_clearance_m": 0.00836501362209674,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.580000102519989
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2
+    },
+    {
+      "category": "Shorts",
+      "sex": "female",
+      "size": "M",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_shorts_female_M.glb",
+        "bytes": 2603560,
+        "sha256": "58ac66533843e9401099603db0f8e7a9d04fd7b626b1edebd2d57a79c4176c55"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": 0,
+        "targets_m": {
+          "chest": 0.8438428993579364,
+          "waist": 0.797682787741729,
+          "hip": 0.9285825024374195
+        },
+        "measured": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.3097888231277466,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.8438428993579364,
+            "half_width_m": 0.14174,
+            "front_m": -0.14981,
+            "back_m": 0.05193
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.797682787741729,
+            "half_width_m": 0.14825,
+            "front_m": -0.13131,
+            "back_m": 0.05895
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 0.9285825024374195,
+            "half_width_m": 0.18148954212665558,
+            "front_m": -0.13190199434757233,
+            "back_m": 0.08978
+          }
+        },
+        "source_M": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.3097888231277466,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.8438428993579364,
+            "half_width_m": 0.14174,
+            "front_m": -0.14981,
+            "back_m": 0.05193
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.797682787741729,
+            "half_width_m": 0.14825,
+            "front_m": -0.13131,
+            "back_m": 0.05895
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 0.9285825024374195,
+            "half_width_m": 0.18148954212665558,
+            "front_m": -0.13190199434757233,
+            "back_m": 0.08978
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 28898,
+          "faces": 28672,
+          "quad_faces": 28672,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 456,
+          "branch_edges": 0
+        },
+        "collision_samples": 57570,
+        "inside_samples": 0,
+        "min_clearance_m": 0.008404707979934756,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.580000102519989
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2
+    },
+    {
+      "category": "Shorts",
+      "sex": "female",
+      "size": "S",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_shorts_female_S.glb",
+        "bytes": 2603564,
+        "sha256": "2e1cd3d530d353a7b83e6b9e7e8ef8776fa1e8e5ec42fbe5caf5f96676db9945"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": -1,
+        "targets_m": {
+          "chest": 0.8038428993579364,
+          "waist": 0.7576827877417289,
+          "hip": 0.8885825024374194
+        },
+        "measured": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.2977888286113739,
+          "arm_length_m": 0.44596302563573653,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.8045008046073426,
+            "half_width_m": 0.13528,
+            "front_m": -0.14442,
+            "back_m": 0.04777
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.75770273613134,
+            "half_width_m": 0.14082,
+            "front_m": -0.12654,
+            "back_m": 0.05418
+          },
+          "hip": {
+            "height_m": 0.7419152688980103,
+            "circumference_m": 0.8888071104061867,
+            "half_width_m": 0.17670387029647827,
+            "front_m": -0.12969882786273956,
+            "back_m": 0.08413
+          }
+        },
+        "source_M": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.3097888231277466,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.8438428993579364,
+            "half_width_m": 0.14174,
+            "front_m": -0.14981,
+            "back_m": 0.05193
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.797682787741729,
+            "half_width_m": 0.14825,
+            "front_m": -0.13131,
+            "back_m": 0.05895
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 0.9285825024374195,
+            "half_width_m": 0.18148954212665558,
+            "front_m": -0.13190199434757233,
+            "back_m": 0.08978
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 28898,
+          "faces": 28672,
+          "quad_faces": 28672,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 456,
+          "branch_edges": 0
+        },
+        "collision_samples": 57570,
+        "inside_samples": 0,
+        "min_clearance_m": 0.008379680024518166,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.580000102519989
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2
+    },
+    {
+      "category": "Shorts",
+      "sex": "female",
+      "size": "XL",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_shorts_female_XL.glb",
+        "bytes": 2603564,
+        "sha256": "5a8e80fa970e168f88028835e084b380976403bda836c715649f9c582af32934"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": 2,
+        "targets_m": {
+          "chest": 0.9238428993579364,
+          "waist": 0.8776827877417289,
+          "hip": 1.0085825024374195
+        },
+        "measured": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.33378881216049194,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.922524021766815,
+            "half_width_m": 0.15462,
+            "front_m": -0.16058,
+            "back_m": 0.06023
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.8776520061117506,
+            "half_width_m": 0.16312,
+            "front_m": -0.14084,
+            "back_m": 0.06848
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 1.0085428800146643,
+            "half_width_m": 0.1939234882593155,
+            "front_m": -0.13630831241607666,
+            "back_m": 0.10109
+          }
+        },
+        "source_M": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.3097888231277466,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.8438428993579364,
+            "half_width_m": 0.14174,
+            "front_m": -0.14981,
+            "back_m": 0.05193
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.797682787741729,
+            "half_width_m": 0.14825,
+            "front_m": -0.13131,
+            "back_m": 0.05895
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 0.9285825024374195,
+            "half_width_m": 0.18148954212665558,
+            "front_m": -0.13190199434757233,
+            "back_m": 0.08978
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 28898,
+          "faces": 28672,
+          "quad_faces": 28672,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 456,
+          "branch_edges": 0
+        },
+        "collision_samples": 57570,
+        "inside_samples": 0,
+        "min_clearance_m": 0.008397403126764402,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.580000102519989
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2
+    },
+    {
+      "category": "Shorts",
+      "sex": "female",
+      "size": "XS",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_shorts_female_XS.glb",
+        "bytes": 2603564,
+        "sha256": "ef4ffee318de740b662f7ab0f084da6ef23f1383776eff91bc7f9ab2391b9658"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": -2,
+        "targets_m": {
+          "chest": 0.7638428993579365,
+          "waist": 0.717682787741729,
+          "hip": 0.8485825024374195
+        },
+        "measured": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.2857888340950012,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.7651606891852913,
+            "half_width_m": 0.12882,
+            "front_m": -0.13904,
+            "back_m": 0.04363
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.717719622517292,
+            "half_width_m": 0.13339,
+            "front_m": -0.12178,
+            "back_m": 0.04941
+          },
+          "hip": {
+            "height_m": 0.7019152688980103,
+            "circumference_m": 0.8643786391694638,
+            "half_width_m": 0.1719336211681366,
+            "front_m": -0.127495676279068,
+            "back_m": 0.07848
+          }
+        },
+        "source_M": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.3097888231277466,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.8438428993579364,
+            "half_width_m": 0.14174,
+            "front_m": -0.14981,
+            "back_m": 0.05193
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.797682787741729,
+            "half_width_m": 0.14825,
+            "front_m": -0.13131,
+            "back_m": 0.05895
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 0.9285825024374195,
+            "half_width_m": 0.18148954212665558,
+            "front_m": -0.13190199434757233,
+            "back_m": 0.08978
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 28898,
+          "faces": 28672,
+          "quad_faces": 28672,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 456,
+          "branch_edges": 0
+        },
+        "collision_samples": 57570,
+        "inside_samples": 0,
+        "min_clearance_m": 0.008489590196404606,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.580000102519989
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2
+    },
+    {
+      "category": "Shorts",
+      "sex": "female",
+      "size": "XXL",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_shorts_female_XXL.glb",
+        "bytes": 2603564,
+        "sha256": "7f9895597118ec8109411a53de3cf33da1e0ac34b54e3ccc1f014b3da1aa940f"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": 3,
+        "targets_m": {
+          "chest": 0.9638428993579364,
+          "waist": 0.917682787741729,
+          "hip": 1.0485825024374194
+        },
+        "measured": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.345788836479187,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.9618618545814088,
+            "half_width_m": 0.16105,
+            "front_m": -0.16596,
+            "back_m": 0.06439
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.9176255598874572,
+            "half_width_m": 0.17055,
+            "front_m": -0.1456,
+            "back_m": 0.07325
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 1.0485235190271276,
+            "half_width_m": 0.2009933739900589,
+            "front_m": -0.13867494463920593,
+            "back_m": 0.10674
+          }
+        },
+        "source_M": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.3097888231277466,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.8438428993579364,
+            "half_width_m": 0.14174,
+            "front_m": -0.14981,
+            "back_m": 0.05193
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.797682787741729,
+            "half_width_m": 0.14825,
+            "front_m": -0.13131,
+            "back_m": 0.05895
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 0.9285825024374195,
+            "half_width_m": 0.18148954212665558,
+            "front_m": -0.13190199434757233,
+            "back_m": 0.08978
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 28898,
+          "faces": 28672,
+          "quad_faces": 28672,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 456,
+          "branch_edges": 0
+        },
+        "collision_samples": 57570,
+        "inside_samples": 0,
+        "min_clearance_m": 0.008332311103004031,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.580000102519989
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2
+    },
+    {
+      "category": "Shorts",
+      "sex": "male",
+      "size": "L",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_shorts_male_L.glb",
+        "bytes": 2606116,
+        "sha256": "48b21f5a258dc3750ec8a2a1327bbfd6d7f2b7aede1326204ae4032c19febd08"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": 1,
+        "targets_m": {
+          "chest": 0.9860024711215878,
+          "waist": 0.8473908610018742,
+          "hip": 1.02614630098206
+        },
+        "measured": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.4191450774669647,
+          "arm_length_m": 0.5350512105352851,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.985632454797787,
+            "half_width_m": 0.17804,
+            "front_m": -0.15233,
+            "back_m": 0.08345
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.8473834500635382,
+            "half_width_m": 0.15184,
+            "front_m": -0.14154,
+            "back_m": 0.0743
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 1.0260542965283095,
+            "half_width_m": 0.2019328474998474,
+            "front_m": -0.1378,
+            "back_m": 0.10558
+          }
+        },
+        "source_M": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.40714508295059204,
+          "arm_length_m": 0.5350512203246649,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.9460024711215878,
+            "half_width_m": 0.17102,
+            "front_m": -0.14752,
+            "back_m": 0.0787
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.8073908610018742,
+            "half_width_m": 0.14467,
+            "front_m": -0.13645,
+            "back_m": 0.06921
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 0.98614630098206,
+            "half_width_m": 0.19410313665866852,
+            "front_m": -0.13301,
+            "back_m": 0.09947
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 28898,
+          "faces": 28672,
+          "quad_faces": 28672,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 456,
+          "branch_edges": 0
+        },
+        "collision_samples": 57570,
+        "inside_samples": 0,
+        "min_clearance_m": 0.00885369327988883,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.580000102519989
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2
+    },
+    {
+      "category": "Shorts",
+      "sex": "male",
+      "size": "M",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_shorts_male_M.glb",
+        "bytes": 2606108,
+        "sha256": "54d2be877600976d770dbe350c5f9fefb4b982534c0eaf01f1f3bb769991dde1"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": 0,
+        "targets_m": {
+          "chest": 0.9460024711215878,
+          "waist": 0.8073908610018742,
+          "hip": 0.98614630098206
+        },
+        "measured": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.40714508295059204,
+          "arm_length_m": 0.5350512203246649,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.9460024711215878,
+            "half_width_m": 0.17102,
+            "front_m": -0.14752,
+            "back_m": 0.0787
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.8073908610018742,
+            "half_width_m": 0.14467,
+            "front_m": -0.13645,
+            "back_m": 0.06921
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 0.98614630098206,
+            "half_width_m": 0.19410313665866852,
+            "front_m": -0.13301,
+            "back_m": 0.09947
+          }
+        },
+        "source_M": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.40714508295059204,
+          "arm_length_m": 0.5350512203246649,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.9460024711215878,
+            "half_width_m": 0.17102,
+            "front_m": -0.14752,
+            "back_m": 0.0787
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.8073908610018742,
+            "half_width_m": 0.14467,
+            "front_m": -0.13645,
+            "back_m": 0.06921
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 0.98614630098206,
+            "half_width_m": 0.19410313665866852,
+            "front_m": -0.13301,
+            "back_m": 0.09947
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 28898,
+          "faces": 28672,
+          "quad_faces": 28672,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 456,
+          "branch_edges": 0
+        },
+        "collision_samples": 57570,
+        "inside_samples": 0,
+        "min_clearance_m": 0.008807174219327862,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.580000102519989
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2
+    },
+    {
+      "category": "Shorts",
+      "sex": "male",
+      "size": "S",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_shorts_male_S.glb",
+        "bytes": 2606108,
+        "sha256": "e274055e612bfd399fb1f8659d6ba0c200398a9d7794501d17c181bee6c5f400"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": -1,
+        "targets_m": {
+          "chest": 0.9060024711215877,
+          "waist": 0.7673908610018741,
+          "hip": 0.94614630098206
+        },
+        "measured": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.39514508843421936,
+          "arm_length_m": 0.5350512231464153,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.9063849221575876,
+            "half_width_m": 0.164,
+            "front_m": -0.1427,
+            "back_m": 0.07395
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.7673997217561804,
+            "half_width_m": 0.1375,
+            "front_m": -0.13136,
+            "back_m": 0.06411
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 0.9462388506055123,
+            "half_width_m": 0.18627342581748962,
+            "front_m": -0.12823,
+            "back_m": 0.09337
+          }
+        },
+        "source_M": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.40714508295059204,
+          "arm_length_m": 0.5350512203246649,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.9460024711215878,
+            "half_width_m": 0.17102,
+            "front_m": -0.14752,
+            "back_m": 0.0787
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.8073908610018742,
+            "half_width_m": 0.14467,
+            "front_m": -0.13645,
+            "back_m": 0.06921
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 0.98614630098206,
+            "half_width_m": 0.19410313665866852,
+            "front_m": -0.13301,
+            "back_m": 0.09947
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 28898,
+          "faces": 28672,
+          "quad_faces": 28672,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 456,
+          "branch_edges": 0
+        },
+        "collision_samples": 57570,
+        "inside_samples": 0,
+        "min_clearance_m": 0.008983119478216395,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.580000102519989
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2
+    },
+    {
+      "category": "Shorts",
+      "sex": "male",
+      "size": "XL",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_shorts_male_XL.glb",
+        "bytes": 2606116,
+        "sha256": "bc056ee933667df6e7bed6071b362da0981bf55f3e72fa68fe698b113bc97ea4"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": 2,
+        "targets_m": {
+          "chest": 1.0260024711215878,
+          "waist": 0.8873908610018741,
+          "hip": 1.06614630098206
+        },
+        "measured": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.4311450719833374,
+          "arm_length_m": 0.5350512338815994,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 1.0252670156176964,
+            "half_width_m": 0.18507,
+            "front_m": -0.15715,
+            "back_m": 0.0882
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.8873779109731791,
+            "half_width_m": 0.159,
+            "front_m": -0.14664,
+            "back_m": 0.07939
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 1.0659628165032913,
+            "half_width_m": 0.2097625732421875,
+            "front_m": -0.14258,
+            "back_m": 0.11168
+          }
+        },
+        "source_M": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.40714508295059204,
+          "arm_length_m": 0.5350512203246649,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.9460024711215878,
+            "half_width_m": 0.17102,
+            "front_m": -0.14752,
+            "back_m": 0.0787
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.8073908610018742,
+            "half_width_m": 0.14467,
+            "front_m": -0.13645,
+            "back_m": 0.06921
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 0.98614630098206,
+            "half_width_m": 0.19410313665866852,
+            "front_m": -0.13301,
+            "back_m": 0.09947
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 28898,
+          "faces": 28672,
+          "quad_faces": 28672,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 456,
+          "branch_edges": 0
+        },
+        "collision_samples": 57570,
+        "inside_samples": 0,
+        "min_clearance_m": 0.008678138438085625,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.580000102519989
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2
+    },
+    {
+      "category": "Shorts",
+      "sex": "male",
+      "size": "XS",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_shorts_male_XS.glb",
+        "bytes": 2606116,
+        "sha256": "9157df5c2735aef073e8b61268f8257c318e339251b0bc9a937590e373631ac4"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": -2,
+        "targets_m": {
+          "chest": 0.8660024711215878,
+          "waist": 0.7273908610018742,
+          "hip": 0.9061463009820601
+        },
+        "measured": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.3831450939178467,
+          "arm_length_m": 0.5350512203246649,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.8667820730920878,
+            "half_width_m": 0.15698,
+            "front_m": -0.13789,
+            "back_m": 0.0692
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.7274065201113613,
+            "half_width_m": 0.13034,
+            "front_m": -0.12626,
+            "back_m": 0.05902
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 0.9063319247814501,
+            "half_width_m": 0.17844370007514954,
+            "front_m": -0.12345,
+            "back_m": 0.08726
+          }
+        },
+        "source_M": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.40714508295059204,
+          "arm_length_m": 0.5350512203246649,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.9460024711215878,
+            "half_width_m": 0.17102,
+            "front_m": -0.14752,
+            "back_m": 0.0787
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.8073908610018742,
+            "half_width_m": 0.14467,
+            "front_m": -0.13645,
+            "back_m": 0.06921
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 0.98614630098206,
+            "half_width_m": 0.19410313665866852,
+            "front_m": -0.13301,
+            "back_m": 0.09947
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 28898,
+          "faces": 28672,
+          "quad_faces": 28672,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 456,
+          "branch_edges": 0
+        },
+        "collision_samples": 57570,
+        "inside_samples": 0,
+        "min_clearance_m": 0.00918819287471706,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.580000102519989
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2
+    },
+    {
+      "category": "Shorts",
+      "sex": "male",
+      "size": "XXL",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_shorts_male_XXL.glb",
+        "bytes": 2606120,
+        "sha256": "78bda28c266b9fbf32664d2cb0ccc5bf550a383f659eb8c96ccc40ed659613d0"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": 3,
+        "targets_m": {
+          "chest": 1.0660024711215876,
+          "waist": 0.9273908610018742,
+          "hip": 1.10614630098206
+        },
+        "measured": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.44314509630203247,
+          "arm_length_m": 0.5350512203246649,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 1.0649071070272622,
+            "half_width_m": 0.19209,
+            "front_m": -0.16197,
+            "back_m": 0.09295
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.9273627903704112,
+            "half_width_m": 0.16617,
+            "front_m": -0.15173,
+            "back_m": 0.08449
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 1.1058717799849782,
+            "half_width_m": 0.2175922840833664,
+            "front_m": -0.14736,
+            "back_m": 0.11779
+          }
+        },
+        "source_M": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.40714508295059204,
+          "arm_length_m": 0.5350512203246649,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.9460024711215878,
+            "half_width_m": 0.17102,
+            "front_m": -0.14752,
+            "back_m": 0.0787
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.8073908610018742,
+            "half_width_m": 0.14467,
+            "front_m": -0.13645,
+            "back_m": 0.06921
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 0.98614630098206,
+            "half_width_m": 0.19410313665866852,
+            "front_m": -0.13301,
+            "back_m": 0.09947
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 28898,
+          "faces": 28672,
+          "quad_faces": 28672,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 456,
+          "branch_edges": 0
+        },
+        "collision_samples": 57570,
+        "inside_samples": 0,
+        "min_clearance_m": 0.008640815096981669,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.580000102519989
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2
+    },
+    {
+      "category": "Sleeveless Jersey",
+      "sex": "female",
+      "size": "L",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_sleeveless-jersey_female_L.glb",
+        "bytes": 1470860,
+        "sha256": "f5e84c7245da75366e4358f93d04add977f77de9d6ea6b41510aa2e0aad5ba0f"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": 1,
+        "targets_m": {
+          "chest": 0.8838428993579365,
+          "waist": 0.837682787741729,
+          "hip": 0.9685825024374195
+        },
+        "measured": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.32178881764411926,
+          "arm_length_m": 0.4459630456301872,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.883179080171219,
+            "half_width_m": 0.14818,
+            "front_m": -0.15519,
+            "back_m": 0.05608
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.8376636782880115,
+            "half_width_m": 0.15569,
+            "front_m": -0.13607,
+            "back_m": 0.06372
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 0.968567512675878,
+            "half_width_m": 0.18694521486759186,
+            "front_m": -0.1341051608324051,
+            "back_m": 0.09543
+          }
+        },
+        "source_M": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.3097888231277466,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.8438428993579364,
+            "half_width_m": 0.14174,
+            "front_m": -0.14981,
+            "back_m": 0.05193
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.797682787741729,
+            "half_width_m": 0.14825,
+            "front_m": -0.13131,
+            "back_m": 0.05895
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 0.9285825024374195,
+            "half_width_m": 0.18148954212665558,
+            "front_m": -0.13190199434757233,
+            "back_m": 0.08978
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 16248,
+          "faces": 16068,
+          "quad_faces": 16064,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 368,
+          "branch_edges": 0
+        },
+        "collision_samples": 32316,
+        "inside_samples": 0,
+        "min_clearance_m": 0.005450481216712433,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.6800000667572021
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2,
+      "uvRevision": 3
+    },
+    {
+      "category": "Sleeveless Jersey",
+      "sex": "female",
+      "size": "M",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_sleeveless-jersey_female_M.glb",
+        "bytes": 1470860,
+        "sha256": "71b1b65604118493db1bb3aa5b2595f9302dd8597f25b9a431698695ad07fc6b"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": 0,
+        "targets_m": {
+          "chest": 0.8438428993579364,
+          "waist": 0.797682787741729,
+          "hip": 0.9285825024374195
+        },
+        "measured": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.3097888231277466,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.8438428993579364,
+            "half_width_m": 0.14174,
+            "front_m": -0.14981,
+            "back_m": 0.05193
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.797682787741729,
+            "half_width_m": 0.14825,
+            "front_m": -0.13131,
+            "back_m": 0.05895
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 0.9285825024374195,
+            "half_width_m": 0.18148954212665558,
+            "front_m": -0.13190199434757233,
+            "back_m": 0.08978
+          }
+        },
+        "source_M": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.3097888231277466,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.8438428993579364,
+            "half_width_m": 0.14174,
+            "front_m": -0.14981,
+            "back_m": 0.05193
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.797682787741729,
+            "half_width_m": 0.14825,
+            "front_m": -0.13131,
+            "back_m": 0.05895
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 0.9285825024374195,
+            "half_width_m": 0.18148954212665558,
+            "front_m": -0.13190199434757233,
+            "back_m": 0.08978
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 16248,
+          "faces": 16068,
+          "quad_faces": 16066,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 368,
+          "branch_edges": 0
+        },
+        "collision_samples": 32316,
+        "inside_samples": 0,
+        "min_clearance_m": 0.00509626302664401,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.6800000667572021
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2,
+      "uvRevision": 3
+    },
+    {
+      "category": "Sleeveless Jersey",
+      "sex": "female",
+      "size": "S",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_sleeveless-jersey_female_S.glb",
+        "bytes": 1470860,
+        "sha256": "2f0974f867fd29760a8997f3da33b6d5be71241f533a7d30ae122810ccb5f628"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": -1,
+        "targets_m": {
+          "chest": 0.8038428993579364,
+          "waist": 0.7576827877417289,
+          "hip": 0.8885825024374194
+        },
+        "measured": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.2977888286113739,
+          "arm_length_m": 0.44596302563573653,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.8045008046073426,
+            "half_width_m": 0.13528,
+            "front_m": -0.14442,
+            "back_m": 0.04777
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.75770273613134,
+            "half_width_m": 0.14082,
+            "front_m": -0.12654,
+            "back_m": 0.05418
+          },
+          "hip": {
+            "height_m": 0.7419152688980103,
+            "circumference_m": 0.8888071104061867,
+            "half_width_m": 0.17670387029647827,
+            "front_m": -0.12969882786273956,
+            "back_m": 0.08413
+          }
+        },
+        "source_M": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.3097888231277466,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.8438428993579364,
+            "half_width_m": 0.14174,
+            "front_m": -0.14981,
+            "back_m": 0.05193
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.797682787741729,
+            "half_width_m": 0.14825,
+            "front_m": -0.13131,
+            "back_m": 0.05895
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 0.9285825024374195,
+            "half_width_m": 0.18148954212665558,
+            "front_m": -0.13190199434757233,
+            "back_m": 0.08978
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 16248,
+          "faces": 16068,
+          "quad_faces": 16068,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 368,
+          "branch_edges": 0
+        },
+        "collision_samples": 32316,
+        "inside_samples": 0,
+        "min_clearance_m": 0.004620146472007036,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.6800000667572021
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2,
+      "uvRevision": 3
+    },
+    {
+      "category": "Sleeveless Jersey",
+      "sex": "female",
+      "size": "XL",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_sleeveless-jersey_female_XL.glb",
+        "bytes": 1470864,
+        "sha256": "820958b5575c0f201a446bf07adb76ba2b268733402e1dd4eed0631f6366cf65"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": 2,
+        "targets_m": {
+          "chest": 0.9238428993579364,
+          "waist": 0.8776827877417289,
+          "hip": 1.0085825024374195
+        },
+        "measured": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.33378881216049194,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.922524021766815,
+            "half_width_m": 0.15462,
+            "front_m": -0.16058,
+            "back_m": 0.06023
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.8776520061117506,
+            "half_width_m": 0.16312,
+            "front_m": -0.14084,
+            "back_m": 0.06848
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 1.0085428800146643,
+            "half_width_m": 0.1939234882593155,
+            "front_m": -0.13630831241607666,
+            "back_m": 0.10109
+          }
+        },
+        "source_M": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.3097888231277466,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.8438428993579364,
+            "half_width_m": 0.14174,
+            "front_m": -0.14981,
+            "back_m": 0.05193
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.797682787741729,
+            "half_width_m": 0.14825,
+            "front_m": -0.13131,
+            "back_m": 0.05895
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 0.9285825024374195,
+            "half_width_m": 0.18148954212665558,
+            "front_m": -0.13190199434757233,
+            "back_m": 0.08978
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 16248,
+          "faces": 16068,
+          "quad_faces": 16068,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 368,
+          "branch_edges": 0
+        },
+        "collision_samples": 32316,
+        "inside_samples": 0,
+        "min_clearance_m": 0.005192861849536712,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.6800000667572021
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2,
+      "uvRevision": 3
+    },
+    {
+      "category": "Sleeveless Jersey",
+      "sex": "female",
+      "size": "XS",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_sleeveless-jersey_female_XS.glb",
+        "bytes": 1470864,
+        "sha256": "3344c2167891fb1ef3ef7112b3e331bc9ba7dda1c8159bb7b052040794f6c906"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": -2,
+        "targets_m": {
+          "chest": 0.7638428993579365,
+          "waist": 0.717682787741729,
+          "hip": 0.8485825024374195
+        },
+        "measured": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.2857888340950012,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.7651606891852913,
+            "half_width_m": 0.12882,
+            "front_m": -0.13904,
+            "back_m": 0.04363
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.717719622517292,
+            "half_width_m": 0.13339,
+            "front_m": -0.12178,
+            "back_m": 0.04941
+          },
+          "hip": {
+            "height_m": 0.7019152688980103,
+            "circumference_m": 0.8643786391694638,
+            "half_width_m": 0.1719336211681366,
+            "front_m": -0.127495676279068,
+            "back_m": 0.07848
+          }
+        },
+        "source_M": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.3097888231277466,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.8438428993579364,
+            "half_width_m": 0.14174,
+            "front_m": -0.14981,
+            "back_m": 0.05193
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.797682787741729,
+            "half_width_m": 0.14825,
+            "front_m": -0.13131,
+            "back_m": 0.05895
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 0.9285825024374195,
+            "half_width_m": 0.18148954212665558,
+            "front_m": -0.13190199434757233,
+            "back_m": 0.08978
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 16248,
+          "faces": 16068,
+          "quad_faces": 16060,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 368,
+          "branch_edges": 0
+        },
+        "collision_samples": 32316,
+        "inside_samples": 0,
+        "min_clearance_m": 0.004301389475585893,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.6800000667572021
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2,
+      "uvRevision": 3
+    },
+    {
+      "category": "Sleeveless Jersey",
+      "sex": "female",
+      "size": "XXL",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_sleeveless-jersey_female_XXL.glb",
+        "bytes": 1470868,
+        "sha256": "592a2bc4e65667067afa5710cec6afd8bd5804d31eb98cc7db57050705beea36"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": 3,
+        "targets_m": {
+          "chest": 0.9638428993579364,
+          "waist": 0.917682787741729,
+          "hip": 1.0485825024374194
+        },
+        "measured": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.345788836479187,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.9618618545814088,
+            "half_width_m": 0.16105,
+            "front_m": -0.16596,
+            "back_m": 0.06439
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.9176255598874572,
+            "half_width_m": 0.17055,
+            "front_m": -0.1456,
+            "back_m": 0.07325
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 1.0485235190271276,
+            "half_width_m": 0.2009933739900589,
+            "front_m": -0.13867494463920593,
+            "back_m": 0.10674
+          }
+        },
+        "source_M": {
+          "height_m": 1.5919461250305176,
+          "shoulder_joint_width_m": 0.3097888231277466,
+          "arm_length_m": 0.4459630376324071,
+          "chest": {
+            "height_m": 1.1764171504974366,
+            "circumference_m": 0.8438428993579364,
+            "half_width_m": 0.14174,
+            "front_m": -0.14981,
+            "back_m": 0.05193
+          },
+          "waist": {
+            "height_m": 0.9038525081705302,
+            "circumference_m": 0.797682787741729,
+            "half_width_m": 0.14825,
+            "front_m": -0.13131,
+            "back_m": 0.05895
+          },
+          "hip": {
+            "height_m": 0.7819152688980102,
+            "circumference_m": 0.9285825024374195,
+            "half_width_m": 0.18148954212665558,
+            "front_m": -0.13190199434757233,
+            "back_m": 0.08978
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 16248,
+          "faces": 16068,
+          "quad_faces": 16066,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 368,
+          "branch_edges": 0
+        },
+        "collision_samples": 32316,
+        "inside_samples": 0,
+        "min_clearance_m": 0.005643669253913686,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.6800000667572021
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2,
+      "uvRevision": 3
+    },
+    {
+      "category": "Sleeveless Jersey",
+      "sex": "male",
+      "size": "L",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_sleeveless-jersey_male_L.glb",
+        "bytes": 1473380,
+        "sha256": "b3596931d63cef43657a587450ac53fb345a6b249b03c6163c7fa4318b61671b"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": 1,
+        "targets_m": {
+          "chest": 0.9860024711215878,
+          "waist": 0.8473908610018742,
+          "hip": 1.02614630098206
+        },
+        "measured": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.4191450774669647,
+          "arm_length_m": 0.5350512105352851,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.985632454797787,
+            "half_width_m": 0.17804,
+            "front_m": -0.15233,
+            "back_m": 0.08345
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.8473834500635382,
+            "half_width_m": 0.15184,
+            "front_m": -0.14154,
+            "back_m": 0.0743
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 1.0260542965283095,
+            "half_width_m": 0.2019328474998474,
+            "front_m": -0.1378,
+            "back_m": 0.10558
+          }
+        },
+        "source_M": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.40714508295059204,
+          "arm_length_m": 0.5350512203246649,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.9460024711215878,
+            "half_width_m": 0.17102,
+            "front_m": -0.14752,
+            "back_m": 0.0787
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.8073908610018742,
+            "half_width_m": 0.14467,
+            "front_m": -0.13645,
+            "back_m": 0.06921
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 0.98614630098206,
+            "half_width_m": 0.19410313665866852,
+            "front_m": -0.13301,
+            "back_m": 0.09947
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 16268,
+          "faces": 16084,
+          "quad_faces": 16084,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 376,
+          "branch_edges": 0
+        },
+        "collision_samples": 32352,
+        "inside_samples": 0,
+        "min_clearance_m": 0.0042547931043372955,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.6800000667572021
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2,
+      "uvRevision": 3
+    },
+    {
+      "category": "Sleeveless Jersey",
+      "sex": "male",
+      "size": "M",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_sleeveless-jersey_male_M.glb",
+        "bytes": 1473384,
+        "sha256": "f265350a02d8b2c64c7ae37255014d80eb92b336afcbee0a42fe5bb84edf2415"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": 0,
+        "targets_m": {
+          "chest": 0.9460024711215878,
+          "waist": 0.8073908610018742,
+          "hip": 0.98614630098206
+        },
+        "measured": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.40714508295059204,
+          "arm_length_m": 0.5350512203246649,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.9460024711215878,
+            "half_width_m": 0.17102,
+            "front_m": -0.14752,
+            "back_m": 0.0787
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.8073908610018742,
+            "half_width_m": 0.14467,
+            "front_m": -0.13645,
+            "back_m": 0.06921
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 0.98614630098206,
+            "half_width_m": 0.19410313665866852,
+            "front_m": -0.13301,
+            "back_m": 0.09947
+          }
+        },
+        "source_M": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.40714508295059204,
+          "arm_length_m": 0.5350512203246649,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.9460024711215878,
+            "half_width_m": 0.17102,
+            "front_m": -0.14752,
+            "back_m": 0.0787
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.8073908610018742,
+            "half_width_m": 0.14467,
+            "front_m": -0.13645,
+            "back_m": 0.06921
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 0.98614630098206,
+            "half_width_m": 0.19410313665866852,
+            "front_m": -0.13301,
+            "back_m": 0.09947
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 16268,
+          "faces": 16084,
+          "quad_faces": 16084,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 376,
+          "branch_edges": 0
+        },
+        "collision_samples": 32352,
+        "inside_samples": 0,
+        "min_clearance_m": 0.007490166593925096,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.6800000667572021
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2,
+      "uvRevision": 3
+    },
+    {
+      "category": "Sleeveless Jersey",
+      "sex": "male",
+      "size": "S",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_sleeveless-jersey_male_S.glb",
+        "bytes": 1473384,
+        "sha256": "660f5b7d43e2ca22ac53c940db606dd6b254895068edeacd5fad0dd17513e5b6"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": -1,
+        "targets_m": {
+          "chest": 0.9060024711215877,
+          "waist": 0.7673908610018741,
+          "hip": 0.94614630098206
+        },
+        "measured": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.39514508843421936,
+          "arm_length_m": 0.5350512231464153,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.9063849221575876,
+            "half_width_m": 0.164,
+            "front_m": -0.1427,
+            "back_m": 0.07395
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.7673997217561804,
+            "half_width_m": 0.1375,
+            "front_m": -0.13136,
+            "back_m": 0.06411
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 0.9462388506055123,
+            "half_width_m": 0.18627342581748962,
+            "front_m": -0.12823,
+            "back_m": 0.09337
+          }
+        },
+        "source_M": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.40714508295059204,
+          "arm_length_m": 0.5350512203246649,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.9460024711215878,
+            "half_width_m": 0.17102,
+            "front_m": -0.14752,
+            "back_m": 0.0787
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.8073908610018742,
+            "half_width_m": 0.14467,
+            "front_m": -0.13645,
+            "back_m": 0.06921
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 0.98614630098206,
+            "half_width_m": 0.19410313665866852,
+            "front_m": -0.13301,
+            "back_m": 0.09947
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 16268,
+          "faces": 16084,
+          "quad_faces": 16084,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 376,
+          "branch_edges": 0
+        },
+        "collision_samples": 32352,
+        "inside_samples": 0,
+        "min_clearance_m": 0.007307583040528698,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.6800000667572021
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2,
+      "uvRevision": 3
+    },
+    {
+      "category": "Sleeveless Jersey",
+      "sex": "male",
+      "size": "XL",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_sleeveless-jersey_male_XL.glb",
+        "bytes": 1473384,
+        "sha256": "85d0b2bf47ac36bff0e0c9e30aad7a715deaf355644b0b6160105d41ab489266"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": 2,
+        "targets_m": {
+          "chest": 1.0260024711215878,
+          "waist": 0.8873908610018741,
+          "hip": 1.06614630098206
+        },
+        "measured": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.4311450719833374,
+          "arm_length_m": 0.5350512338815994,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 1.0252670156176964,
+            "half_width_m": 0.18507,
+            "front_m": -0.15715,
+            "back_m": 0.0882
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.8873779109731791,
+            "half_width_m": 0.159,
+            "front_m": -0.14664,
+            "back_m": 0.07939
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 1.0659628165032913,
+            "half_width_m": 0.2097625732421875,
+            "front_m": -0.14258,
+            "back_m": 0.11168
+          }
+        },
+        "source_M": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.40714508295059204,
+          "arm_length_m": 0.5350512203246649,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.9460024711215878,
+            "half_width_m": 0.17102,
+            "front_m": -0.14752,
+            "back_m": 0.0787
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.8073908610018742,
+            "half_width_m": 0.14467,
+            "front_m": -0.13645,
+            "back_m": 0.06921
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 0.98614630098206,
+            "half_width_m": 0.19410313665866852,
+            "front_m": -0.13301,
+            "back_m": 0.09947
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 16268,
+          "faces": 16084,
+          "quad_faces": 16082,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 376,
+          "branch_edges": 0
+        },
+        "collision_samples": 32352,
+        "inside_samples": 0,
+        "min_clearance_m": 0.004968811292201281,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.6800000667572021
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2,
+      "uvRevision": 3
+    },
+    {
+      "category": "Sleeveless Jersey",
+      "sex": "male",
+      "size": "XS",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_sleeveless-jersey_male_XS.glb",
+        "bytes": 1473388,
+        "sha256": "61c578478a72ecd81ac6d1c5b43c59ad3c79a20e75b53c68e81dee4d18d42025"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": -2,
+        "targets_m": {
+          "chest": 0.8660024711215878,
+          "waist": 0.7273908610018742,
+          "hip": 0.9061463009820601
+        },
+        "measured": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.3831450939178467,
+          "arm_length_m": 0.5350512203246649,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.8667820730920878,
+            "half_width_m": 0.15698,
+            "front_m": -0.13789,
+            "back_m": 0.0692
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.7274065201113613,
+            "half_width_m": 0.13034,
+            "front_m": -0.12626,
+            "back_m": 0.05902
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 0.9063319247814501,
+            "half_width_m": 0.17844370007514954,
+            "front_m": -0.12345,
+            "back_m": 0.08726
+          }
+        },
+        "source_M": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.40714508295059204,
+          "arm_length_m": 0.5350512203246649,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.9460024711215878,
+            "half_width_m": 0.17102,
+            "front_m": -0.14752,
+            "back_m": 0.0787
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.8073908610018742,
+            "half_width_m": 0.14467,
+            "front_m": -0.13645,
+            "back_m": 0.06921
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 0.98614630098206,
+            "half_width_m": 0.19410313665866852,
+            "front_m": -0.13301,
+            "back_m": 0.09947
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 16268,
+          "faces": 16084,
+          "quad_faces": 16084,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 376,
+          "branch_edges": 0
+        },
+        "collision_samples": 32352,
+        "inside_samples": 0,
+        "min_clearance_m": 0.0069733177551825065,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.6800000667572021
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2,
+      "uvRevision": 3
+    },
+    {
+      "category": "Sleeveless Jersey",
+      "sex": "male",
+      "size": "XXL",
+      "asset": {
+        "url": "/assets/3d/additions/glb/garment_sleeveless-jersey_male_XXL.glb",
+        "bytes": 1473388,
+        "sha256": "dc059a9d1b2a7809ad4bcfe8f698bc9190c12c0d5dae2a47bdebece596d6fd12"
+      },
+      "grading": {
+        "status": "provisional-default",
+        "method": "source-skin-weighted-regional",
+        "shoulder_direction_version": 2,
+        "step": 3,
+        "targets_m": {
+          "chest": 1.0660024711215876,
+          "waist": 0.9273908610018742,
+          "hip": 1.10614630098206
+        },
+        "measured": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.44314509630203247,
+          "arm_length_m": 0.5350512203246649,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 1.0649071070272622,
+            "half_width_m": 0.19209,
+            "front_m": -0.16197,
+            "back_m": 0.09295
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.9273627903704112,
+            "half_width_m": 0.16617,
+            "front_m": -0.15173,
+            "back_m": 0.08449
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 1.1058717799849782,
+            "half_width_m": 0.2175922840833664,
+            "front_m": -0.14736,
+            "back_m": 0.11779
+          }
+        },
+        "source_M": {
+          "height_m": 1.7853584289550781,
+          "shoulder_joint_width_m": 0.40714508295059204,
+          "arm_length_m": 0.5350512203246649,
+          "chest": {
+            "height_m": 1.2882658100128173,
+            "circumference_m": 0.9460024711215878,
+            "half_width_m": 0.17102,
+            "front_m": -0.14752,
+            "back_m": 0.0787
+          },
+          "waist": {
+            "height_m": 1.0528012994327582,
+            "circumference_m": 0.8073908610018742,
+            "half_width_m": 0.14467,
+            "front_m": -0.13645,
+            "back_m": 0.06921
+          },
+          "hip": {
+            "height_m": 0.8390868353843689,
+            "circumference_m": 0.98614630098206,
+            "half_width_m": 0.19410313665866852,
+            "front_m": -0.13301,
+            "back_m": 0.09947
+          }
+        },
+        "height_preserved": true,
+        "uniform_scale": false
+      },
+      "validation": {
+        "topology": {
+          "vertices": 16268,
+          "faces": 16084,
+          "quad_faces": 16084,
+          "zero_area_faces": 0,
+          "loose_edges": 0,
+          "boundary_edges": 376,
+          "branch_edges": 0
+        },
+        "collision_samples": 32352,
+        "inside_samples": 0,
+        "min_clearance_m": 0.007152116028009914,
+        "uv_bounds": [
+          0.0,
+          0.0,
+          1.0000001192092896,
+          0.6800000667572021
+        ],
+        "all_finite": true,
+        "technical_pass": true
+      },
+      "constructionRevision": 2,
+      "uvRevision": 3
+    }
+  ]
+}

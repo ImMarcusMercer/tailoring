@@ -1,4 +1,20 @@
 /* Scoped studio chrome; the rest of the shop keeps its existing layout. */
+.studio-home-start { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin: 20px 0 28px; }
+.studio-home-start > a { color: inherit; text-decoration: none; display: block; }
+.studio-home-start > a:hover { border-color: #1f6f5f; }
+.studio-home-start h2 { margin: 12px 0 8px; }
+.studio-home-start p { color: var(--muted); line-height: 1.5; }
+.studio-home-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 24px 0 16px; }
+.studio-home-toolbar > [role="group"] { display: flex; gap: 6px; }
+.studio-home-toolbar > input { width: auto; flex: 1; min-width: 160px; }
+.studio-home-designs, .studio-home-recovery-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(240px,1fr)); gap: 16px; }
+.studio-home-design { display: flex; flex-direction: column; align-items: start; gap: 10px; min-width: 0; }
+.studio-home-design h2 { font-size: 20px; margin: 0; overflow-wrap: anywhere; }
+.studio-home-design time { font-size: 12px; color: var(--muted); }
+.studio-home-design-icon { background: #e3eeeb; color: #1f6f5f; border-radius: 12px; display: flex; align-items: center; gap: 12px; width: 100%; padding: 20px; }
+.studio-home-recovery-grid > a { display: flex; flex-direction: column; gap: 8px; text-decoration: none; color: inherit; overflow-wrap: anywhere; }
+.studio-home-recovery-grid span { font-size: 12px; color: var(--muted); }
+@media(max-width:600px){ .studio-home-start { grid-template-columns: 1fr; } .studio-home-toolbar > input { flex-basis: 70%; } }
 .page-shell:has(.studio-app) { display: block; }
 .page-shell:has(.studio-app) > .sidebar, .main:has(.studio-app) > .topbar { display: none; }
 .content:has(> .studio-app) { padding: 0; }
@@ -25,6 +41,10 @@
 .su-more { position: absolute; top: calc(100% + 8px); right: 0; width: 250px; padding: 6px; border: 1px solid #d6e0df; border-radius: 12px; box-shadow: 0 12px 38px #102c3024; background: white; display: grid; gap: 3px; }
 .su-more button { justify-content: flex-start; border: 0; }
 .su-subheader { display: flex; align-items: center; gap: 18px; padding: 9px 24px; background: #fff; border-bottom: 1px solid #dde5e3; flex-shrink: 0; }
+.su-outfit-bar { flex-shrink:0; display:flex; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 24px; border-bottom:1px solid #dde5e3; background:#fff; font-size:12px; }
+.su-outfit-bar button[aria-pressed="true"] { background:#1f6f5f; color:#fff; border-color:#1f6f5f; }
+.su-outfit-bar > span { color:#637a77; margin-left:auto; }
+@media(max-width:600px) { .su-outfit-bar { padding:6px 10px; } .su-outfit-bar > span { width:100%; margin:0; font-size:10px; } .su-outfit-bar button { min-height:36px; padding:6px 10px; } }
 .su-steps { display: flex; align-items: center; gap: 4px; flex: 1; }
 .su-steps button { background: none; border: 0; padding: 8px; color: #728480; font-size: 12px; }
 .su-steps button > span { display: grid; place-items: center; width: 22px; height: 22px; background: #edf2ef; border-radius: 50%; font-size: 11px; }
@@ -198,7 +218,7 @@
   .su-garment-settings { flex: 1; display: grid; grid-template-columns: 1.5fr 1fr .75fr; }
   .su-garment-settings label { min-width: 0; }
   .su-garment-settings select { width: 100%; min-width: 0; padding: 7px; font-size: 12px; min-height: 38px; }
-  .su-help-button { display: none !important; }
+  .su-help-button { display: inline-flex !important; }
   .su-announcements { max-height: 62px; }
   .su-announcements p { padding: 6px 12px; font-size: 11px; }
   .su-body { flex-direction: column; }
@@ -236,3 +256,32 @@
   .studio-crop-dialog p { font-size: 12px; }
   .su-dialog { padding: 20px; }
 }
+
+/* Guided tour is portaled outside the inert editor. */
+.studio-app .su-help-button { border-radius:50%; width:44px; height:44px; min-height:44px; flex-shrink:0; }
+.su-tour { position:fixed; inset:0; z-index:10000; font-family:Arial,sans-serif; color:#203338; }
+.su-tour-dim { position:fixed; inset:0; background:#0c202bbd; }
+.su-tour-spotlight { position:fixed; border:3px solid #5dd5b3; border-radius:12px; box-shadow:0 0 0 9999px #0c202bbd; pointer-events:none; }
+.su-tour-blocker { position:fixed; inset:0; }
+.su-tour-card { position:fixed; width:min(360px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; padding:20px; background:#fff; border:1px solid #c9dfd7; border-radius:16px; box-shadow:0 14px 60px #001b3140; outline:none; }
+.su-tour-top { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#516f68; font-size:12px; }
+.su-tour-card h2 { margin:10px 0; font-size:23px; line-height:1.25; }
+.su-tour-card p { font-size:14px; line-height:1.6; margin:0 0 20px; }
+.su-tour-card button { min-height:42px; padding:8px 10px; border:1px solid #ccdcd6; border-radius:8px; background:#fff; color:#203e36; cursor:pointer; font:inherit; font-size:12px; }
+.su-tour-card button:disabled { opacity:.4; cursor:default; }
+.su-tour-card button:focus-visible { outline:3px solid #328c78; outline-offset:3px; }
+.su-tour-card .su-tour-close { display:grid; place-items:center; width:38px; min-height:38px; padding:6px; border-radius:50%; }
+.su-tour-card nav { display:flex; gap:8px; align-items:center; }
+.su-tour-card .su-tour-next { background:#1f6f5f; color:#fff; border-color:#1f6f5f; margin-left:auto; }
+@media(max-width:600px) { .su-tour-card { padding:18px; } .su-tour-card button { min-height:44px; } }
+
+.su-preset-tabs { display:flex; flex-wrap:wrap; gap:4px; }
+.studio-app .su-preset-tabs button { flex:1; padding:7px 5px; font-size:11px; }
+.su-preset-tabs button[aria-pressed="true"], .su-preset-grid button[aria-pressed="true"] { border-color:#1f6f5f; background:#e6f3ec; }
+.su-preset-colors { display:flex; gap:14px; }
+.su-preset-colors label { flex:1; }
+.su-preset-colors input[type="color"] { width:100%; min-height:36px; }
+.su-preset-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:12px 0; }
+.studio-app .su-preset-grid button { flex-direction:column; gap:7px; min-width:0; padding:9px; font-size:11px; text-align:center; }
+.su-preset-grid svg { display:block; width:100%; height:70px; border-radius:5px; background:#f2f5f4; }
+.su-preset-grid span { min-height:26px; display:grid; place-items:center; }

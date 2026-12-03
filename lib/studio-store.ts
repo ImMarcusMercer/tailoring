@@ -28,6 +28,18 @@ export async function saveLocalDraft(draft: StudioDraft) { const db = await data
 finally {
     db.close();
 } }
+const recoveryWrites = new Map<string, Promise<void>>();
+export function saveStudioRecovery(id:string,ownerId:string,document:StudioDocument){
+    const copy=structuredClone(document);
+    // Keep artwork recoverable if the browser closes midway through renaming.
+    if(copy.name.trim().length<2)copy.name='Untitled design';
+    const next=(recoveryWrites.get(id)||Promise.resolve()).catch(()=>{}).then(async()=>{
+        const previous=(await localDrafts()).find(draft=>draft.id===id);
+        await saveLocalDraft({id,owner_id:ownerId,revision:(previous?.revision||0)+1,name:copy.name,status:'draft',document:copy,updated_at:new Date().toISOString()});
+    });
+    recoveryWrites.set(id,next.catch(()=>{}));
+    return next;
+}
 export async function uploadStudioAsset(url: string, kind = "source") { if (url.startsWith("/api/studio/assets/"))
     return { url, id: url.split("/").pop()! }; const blob = await studioImageBlob(url); const response = await fetch(`/api/studio/assets?kind=${kind}`, { method: "POST", headers: { "Content-Type": blob.type }, body: blob }); const data = await response.json(); if (!response.ok)
     throw new Error(data.error); return data as {

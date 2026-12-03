@@ -26,9 +26,13 @@ grant usage on schema public,private,auth,storage to authenticated;grant select 
         const doc = createStudioDocument();
         doc.requestId=requestId;
         doc.sources = [{ id: crypto.randomUUID(), name: 'logo', url: `/api/studio/assets/${source}`, originalUrl: `/api/studio/assets/${source}`, width: 2048, height: 2048, provenance: 'uploaded' }];
+        doc.layers=[{id:crypto.randomUUID(),name:'Native star',purpose:'overlay',type:'shape',shape:'star',color:'#1f6f5f',panel:'front',x:.5,y:.4,widthCm:8,heightCm:8,text:'',rotation:0,opacity:1,visible:true,locked:false,fit:'contain',font:'Noto Sans'}];
+        doc.pattern={...doc.pattern,preset:'checker',color:'#1f6f5f',sourceId:doc.sources[0].id};
         const save = async (rev: number, status: string, asset = atlas, document = doc) => db.query('select public.studio_save($1,$2,$3::jsonb,$4,$5,$6) as draft', [draft, rev, JSON.stringify(document), asset, status, 'Reviewed']);
         await login(customer);
         await save(0, 'draft');
+        const stored=(await db.query<{document:typeof doc}>('select document from studio_drafts where id=$1',[draft])).rows[0].document;
+        assert.equal(stored.layers[0].shape,'star');assert.equal(stored.pattern.preset,'checker');assert.equal(stored.pattern.color,'#1f6f5f');
         await assert.rejects(save(0, 'draft'), /Revision conflict/);
         await assert.rejects(save(1, 'approved'), /MFA/);
         await save(1, 'submitted');
@@ -79,6 +83,21 @@ grant usage on schema public,private,auth,storage to authenticated;grant select 
         assert.deepEqual((await db.query<{
             studio_snapshot: unknown;
         }>('select studio_snapshot from order_items')).rows[0].studio_snapshot, snapshot);
+        // Apply to a populated database: published catalog and pinned orders survive.
+        await db.exec(await readFile('supabase/migrations/20261204_studio_garment_additions.sql','utf8'));
+        assert.deepEqual((await db.query<{studio_snapshot:unknown}>('select studio_snapshot from order_items')).rows[0].studio_snapshot,snapshot);
+        await login(customer);
+        for (const category of ['Sleeveless Jersey','Shorts'] as const) {
+            const next=createStudioDocument(category); next.mode='B';
+            const id=crypto.randomUUID();
+            const submit=()=>db.query('select studio_save($1,0,$2::jsonb,$3,$4)',[id,JSON.stringify(next),atlas,'submitted']);
+            await assert.rejects(submit(),/Confirm missing panel/);
+            next.confirmedBlankPanels=category==='Shorts'?['front','back','waistband']:['front','back','collar'];
+            await submit();
+            await login(other);
+            await assert.rejects(db.query('select studio_save($1,1,$2::jsonb,$3,$4)',[id,JSON.stringify(next),atlas,'draft']),/access denied/);
+            await login(customer);
+        }
     }
     finally {
         await db.close();

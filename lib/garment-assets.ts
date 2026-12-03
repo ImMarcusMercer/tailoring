@@ -3,6 +3,8 @@ const categorySlugs: Record<string, string> = {
   Polo: "polo",
   "T-Shirt": "t-shirt",
   Jersey: "jersey",
+  "Sleeveless Jersey": "sleeveless-jersey",
+  Shorts: "shorts",
   Blazer: "blazer",
   Pants: "pants",
   Dress: "dress",
@@ -26,5 +28,6 @@ export function mannequinTemplatePath(sex: PreviewSex, size: string) {
 export function garmentTemplatePath(category: string | undefined, size: string, gender: PreviewSex = "male") {
   const slug = categorySlugs[category || ""];
   if (!slug || !["XS", "S", "M", "L", "XL", "XXL"].includes(size)) return undefined;
-  return `/assets/3d/v2/glb/garment_${slug}_${gender}_${size}.glb`;
+  const directory = ["Sleeveless Jersey", "Shorts"].includes(category || "") ? "additions" : "v2";
+  return `/assets/3d/${directory}/glb/garment_${slug}_${gender}_${size}.glb`;
 }

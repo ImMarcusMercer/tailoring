@@ -1,5 +1,9 @@
 # Salapang Tailors v1.3
 
+For Windows testing without sign-in, see [local testing](docs/LOCAL_TESTING.md)
+and run `start.bat`. It migrates the standalone local SQL-test database and starts
+the existing browser-demo website; those data stores are separate.
+
 Salapang Tailors is a Next.js + Supabase tailoring-shop and inventory management system designed for deployment on Vercel. v1.3 adds stricter role-based access, editable account profiles, safer administrator-only custom-design creation, clearer design publishing, improved loading feedback, and consistent Liquid Glass-style floating dialogs without decorative gradients.
 
 ## Main features

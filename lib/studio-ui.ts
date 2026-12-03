@@ -8,8 +8,8 @@ export function friendlyArtworkName(name: string) {
 
 export function defaultLogoPlacement(doc: StudioDocument, panel: PanelName, ratio: number) {
     const [pw, ph] = panelCentimeters(doc, panel);
-    const chest = panel === 'front' && doc.category !== 'Pants';
-    const leg = panel === 'front' && doc.category === 'Pants';
+    const chest = panel === 'front' && !['Pants','Shorts'].includes(doc.category);
+    const leg = panel === 'front' && ['Pants','Shorts'].includes(doc.category);
     const width = Math.max(.1, Math.min(8, pw * .42, ph * .42 / Math.max(ratio, .001)));
     return { x: chest || leg ? .72 : .5, y: chest ? .28 : leg ? .55 : .5, widthCm: width, heightCm: Math.max(.1, Math.min(200, width * ratio)) };
 }
@@ -21,7 +21,7 @@ export function baseArtworkIds(doc: StudioDocument) {
 
 export function changeBaseMethod(doc: StudioDocument, mode: StudioDocument['mode'], replace: boolean): StudioDocument {
     const base = new Set(baseArtworkIds(doc));
-    return { ...doc, mode, ...(replace ? { layers: doc.layers.filter(layer => !base.has(layer.id)), atlasSourceId: undefined, atlasConfirmed: false, atlasCoverage: undefined, pattern: { ...doc.pattern, sourceId: undefined }, confirmedBlankPanels: [] } : {}) };
+    return { ...doc, mode, ...(replace ? { layers: doc.layers.filter(layer => !base.has(layer.id)), atlasSourceId: undefined, atlasConfirmed: false, atlasCoverage: undefined, pattern: { ...doc.pattern, sourceId: undefined, preset:undefined, color:undefined }, confirmedBlankPanels: [] } : {}) };
 }
 
 export function fitLayerInside(doc: StudioDocument, layer: StudioLayer): Partial<StudioLayer> {

@@ -13,9 +13,9 @@ test("mobile navigation closes after selecting a destination", async ({ page }) 
 
 test("dialog padding preserves the draft and Escape restores focus", async ({ page }) => {
   await page.goto("/designs/admin");
-  const trigger = page.getByRole("button", { name: "Create design", exact: true });
+  const trigger = page.getByRole("button", { name: "Edit", exact: true }).first();
   await trigger.click();
-  const dialog = page.getByRole("dialog", { name: "Create design", exact: true });
+  const dialog = page.getByRole("dialog", { name: /Edit / });
   await dialog.getByLabel("Design name", { exact: true }).fill("Keep this draft");
   await dialog.click({ position: { x: 4, y: 4 } });
   await expect(dialog).toBeVisible();

@@ -1,3 +1,4 @@
+import {drawStudioShape} from "./studio-artwork";
 import registry from "../public/assets/3d/studio/registry.json";
 import { applicablePanels, type PanelName, type StudioDocument, type StudioLayer } from "./studio-document";
 import { loadStudioImage } from "./studio-images";
@@ -90,7 +91,7 @@ export async function composeStudio(doc: StudioDocument, resolution = 1024, sign
                 ctx.fillText(layer.text, 0, 0, lw);
             }
             else if (layer.type === "shape")
-                ctx.fillRect(-lw / 2, -lh / 2, lw, lh);
+                drawStudioShape(ctx,layer.shape,lw,lh);
             else {
                 const im = layer.sourceId ? images.get(layer.sourceId) : undefined;
                 if (im) {

@@ -1,0 +1,144 @@
+import {test,expect} from './studio-test';
+import {mkdir} from 'node:fs/promises';
+const out='artifacts/outfit-editor';
+test('a new lower design keeps the upper female XL fit',async({page})=>{
+  test.setTimeout(60000);await page.goto('/designs/studio/editor');
+  await page.getByLabel('Studio fit').selectOption('female');await page.getByLabel('Studio size').selectOption('XL');
+  await page.getByRole('button',{name:'Start customizing',exact:true}).click();
+  await page.getByLabel('Preview lower garment').selectOption('Pants');
+  await page.getByRole('button',{name:'Edit pants',exact:true}).click();
+  await expect(page.getByLabel('Studio fit')).toHaveValue('female');
+  await expect(page.getByLabel('Studio size')).toHaveValue('XL');
+  await page.getByRole('button',{name:'More design actions',exact:true}).click();
+  await page.getByRole('button',{name:'New design',exact:true}).click();
+  await expect(page.getByLabel('Studio garment')).toHaveValue('Pants');
+  await expect(page.getByLabel('Studio fit')).toHaveValue('female');
+  await expect(page.getByLabel('Studio size')).toHaveValue('XL');
+  await page.getByRole('button',{name:'Start customizing',exact:true}).click();
+  await expect(page.locator('.garment-preview')).toHaveAttribute('aria-busy','false');
+});
+for(const width of [1440,390])test(`upper, shorts and pants edit independently in one workspace at ${width}px`,async({page})=>{
+  test.setTimeout(180000);page.setDefaultTimeout(15000);await mkdir(out,{recursive:true});
+  await page.setViewportSize({width,height:width===390?844:1000});
+  const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message));
+  await page.goto('/designs/studio/editor');
+  await page.getByLabel('Studio garment').selectOption('Sleeveless Jersey');
+  await page.getByRole('button',{name:'Start customizing',exact:true}).click();
+  const ready=async()=>{await expect(page.locator('.su-workspace')).toHaveAttribute('aria-busy','false');await expect(page.locator('.garment-preview')).toHaveAttribute('aria-busy','false',{timeout:30000});};
+  await ready();
+  await page.getByLabel('Studio design name').fill('Outfit upper');
+  await page.getByRole('button',{name:'Text tool',exact:true}).click();
+  await page.getByRole('button',{name:'Add text / number',exact:true}).click();
+  await page.getByLabel('Layer text',{exact:true}).fill('UPPER 27');
+  await page.locator('.su-header').getByRole('button',{name:'Save draft',exact:true}).click();
+  await expect(page.getByRole('status').filter({hasText:'Revision 1 saved.'})).toBeVisible();
+  await page.getByLabel('Preview lower garment').selectOption('Shorts');
+  await page.getByRole('button',{name:'Edit shorts',exact:true}).click();await ready();
+  await expect(page.getByLabel('Studio garment')).toHaveValue('Shorts');
+  await expect(page.getByLabel('Studio fit')).toBeDisabled();
+  await page.getByLabel('Studio design name').fill('Outfit shorts');
+  await page.getByRole('button',{name:'Design tool',exact:true}).click();
+  await page.getByRole('button',{name:'Fabric color #1f6f5f',exact:true}).click();
+  await page.getByRole('button',{name:'Logos tool',exact:true}).click();
+  await page.getByLabel('Upload logo',{exact:true}).setInputFiles('artifacts/design-studio/fixtures/crest.png');
+  await page.getByRole('button',{name:'Crop / remove background',exact:true}).click();
+  await page.getByLabel('Crop shape',{exact:true}).selectOption('circle');
+  await page.getByRole('button',{name:'Apply crop',exact:true}).click();
+  await page.getByRole('button',{name:'Text tool',exact:true}).click();
+  await page.getByRole('button',{name:'Add text / number',exact:true}).click();
+  await page.getByLabel('Layer text',{exact:true}).fill('LOWER 9');
+  await page.locator('.su-header').getByRole('button',{name:'Save draft',exact:true}).click();
+  await expect(page.getByRole('status').filter({hasText:'Revision 1 saved.'})).toBeVisible();
+  await page.getByRole('button',{name:'Close artwork inspector',exact:true}).click();
+  if(await page.getByRole('button',{name:'Close tool panel',exact:true}).isVisible())await page.getByRole('button',{name:'Close tool panel',exact:true}).click();
+  await ready();await page.screenshot({path:`${out}/editing-shorts-${width}.png`});
+  await page.getByRole('button',{name:'2D Layout',exact:true}).click();
+  await expect(page.getByLabel('2D clothing part').locator('option')).toHaveText(['Front','Back','Waistband']);
+  await page.getByLabel('2D clothing part').selectOption('waistband');
+  await page.screenshot({path:`${out}/shorts-waistband-${width}.png`});
+  await page.getByRole('button',{name:'Edit upper',exact:true}).click();await ready();
+  await expect(page.getByLabel('Studio design name')).toHaveValue('Outfit upper');
+  await page.getByRole('button',{name:'Edit selected artwork',exact:true}).click();
+  await expect(page.getByLabel('Layer text',{exact:true})).toHaveValue('UPPER 27');
+  await page.getByLabel('Layer text',{exact:true}).fill('UPPER 28');
+  await page.getByRole('button',{name:'Edit shorts',exact:true}).click();await ready();
+  await page.getByRole('button',{name:'Edit upper',exact:true}).click();await ready();
+  await page.getByRole('button',{name:'Undo',exact:true}).click();
+  await page.getByRole('button',{name:'Edit selected artwork',exact:true}).click();
+  await expect(page.getByLabel('Layer text',{exact:true})).toHaveValue('UPPER 27');
+  await page.getByRole('button',{name:'Edit shorts',exact:true}).click();await ready();
+  await page.getByRole('button',{name:'Edit selected artwork',exact:true}).click();
+  await expect(page.getByLabel('Layer text',{exact:true})).toHaveValue('LOWER 9');
+  await expect(page.locator('.su-workspace')).toHaveClass(/view-2d/);
+  await page.getByRole('button',{name:'3D Preview',exact:true}).click();
+  await page.getByLabel('Preview lower garment').selectOption('Pants');await ready();
+  await expect(page.getByLabel('Studio garment')).toHaveValue('Pants');
+  await page.getByLabel('Studio design name').fill('Outfit pants');
+  await page.getByRole('button',{name:'Text tool',exact:true}).click();
+  await page.getByRole('button',{name:'Add text / number',exact:true}).click();
+  await page.getByLabel('Layer text',{exact:true}).fill('PANTS 5');
+  await page.locator('.su-header').getByRole('button',{name:'Save draft',exact:true}).click();
+  await expect(page.getByRole('status').filter({hasText:'Revision 1 saved.'})).toBeVisible();
+  await page.getByLabel('Preview lower garment').selectOption('Shorts');await ready();
+  await expect(page.getByLabel('Studio design name')).toHaveValue('Outfit shorts');
+  await page.getByLabel('Preview lower garment').selectOption('none');await ready();
+  await expect(page.getByLabel('Studio design name')).toHaveValue('Outfit upper');
+  await page.getByLabel('Preview lower garment').selectOption('Shorts');
+  await page.getByRole('button',{name:'Edit shorts',exact:true}).click();await ready();
+  await expect(page.getByLabel('Studio design name')).toHaveValue('Outfit shorts');
+  await expect(page.getByLabel('Design save status')).toContainText('Saved');
+  await page.reload();await ready();
+  await expect(page.getByLabel('Studio design name')).toHaveValue('Outfit upper');
+  await page.getByRole('button',{name:'Edit shorts',exact:true}).click();await ready();
+  await expect(page.getByLabel('Studio design name')).toHaveValue('Outfit shorts');
+  await page.getByRole('button',{name:'Show layers',exact:true}).click();
+  await expect(page.locator('.studio-layer-row')).toHaveCount(2);
+  await page.locator('.studio-layer-row').first().getByRole('button').first().click();
+  await page.locator('.su-inspector').getByRole('button',{name:'Edit',exact:true}).click();
+  await expect(page.getByLabel('Layer text',{exact:true})).toHaveValue('LOWER 9');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  expect(errors).toEqual([]);
+});
+
+test('direct 3D placement edits the selected lower UVs and leaves the upper untouched',async({page})=>{
+  test.setTimeout(90000);page.setDefaultTimeout(15000);
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/designs/studio/editor');await page.getByRole('button',{name:'Start customizing',exact:true}).click();
+  await page.getByLabel('Preview lower garment').selectOption('Shorts');
+  await page.getByRole('button',{name:'Edit shorts',exact:true}).click();
+  await page.getByLabel('Studio design name').fill('Direct lower placement');
+  await page.getByRole('button',{name:'Text tool',exact:true}).click();
+  await page.getByRole('button',{name:'Add text / number',exact:true}).click();
+  await page.getByLabel('Layer text',{exact:true}).fill('LEG 42');
+  await page.getByRole('button',{name:'Close artwork inspector',exact:true}).click();
+  if(await page.getByRole('button',{name:'Close tool panel',exact:true}).isVisible())await page.getByRole('button',{name:'Close tool panel',exact:true}).click();
+  await expect(page.locator('.su-workspace')).toHaveAttribute('aria-busy','false');
+  await expect(page.locator('.garment-preview')).toHaveAttribute('aria-busy','false');
+  await page.getByRole('button',{name:'Place on clothing',exact:true}).click();
+  const box=(await page.locator('.studio-3d canvas').boundingBox())!;
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  // Probe actual visible leg positions; framing changes with the toolbar size.
+  // Misses must keep placement active, rather than reporting a false success.
+  const placed=page.getByRole('status').filter({hasText:'Artwork placed.'});
+  let hit=false;
+  for(const y of [.78,.86,.7,.6]){
+    for(const offset of [.08,-.08,.12]){
+      await page.mouse.click(box.x+box.width*.5+box.height*offset,box.y+box.height*y);
+      if(await placed.isVisible()){hit=true;break;}
+    }
+    if(hit)break;
+  }
+  expect(hit).toBe(true);
+  await page.locator('.su-header').getByRole('button',{name:'Save draft',exact:true}).click();
+  await expect(page.getByRole('status').filter({hasText:'Revision 1 saved.'})).toBeVisible();
+  const positions=await page.evaluate(()=>new Promise<{x:number;y:number}[]>((resolve,reject)=>{
+    const open=indexedDB.open('salapang-studio-v1');open.onerror=()=>reject(open.error);open.onsuccess=()=>{
+      const db=open.result,req=db.transaction('drafts').objectStore('drafts').getAll();req.onsuccess=()=>{const draft=req.result.find(d=>d.name==='Direct lower placement'&&!d.id.startsWith('recovery-'));db.close();resolve(draft.document.layers.map((layer:{x:number;y:number})=>({x:layer.x,y:layer.y})));};
+    };
+  }));
+  expect(positions).toHaveLength(1);expect(Math.abs(positions[0].x-.72)+Math.abs(positions[0].y-.55)).toBeGreaterThan(.03);
+  await page.screenshot({path:`${out}/direct-lower-placement.png`});
+  await page.getByRole('button',{name:'Edit upper',exact:true}).click();
+  await page.getByRole('button',{name:'Show layers',exact:true}).click();
+  await expect(page.locator('.studio-layer-row')).toHaveCount(0);
+});

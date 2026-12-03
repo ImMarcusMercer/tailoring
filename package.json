@@ -9,7 +9,10 @@
     "lint": "eslint app components lib tests proxy.ts playwright.config.ts *.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "playwright test",
-    "test": "node --import tsx --test tests/*.test.ts tests/security-static.test.mjs",
+    "test": "node --import tsx --test tests/*.test.ts tests/*.test.mjs",
+    "db:local:migrate": "node scripts/local-db.mjs migrate",
+    "db:local:status": "node scripts/local-db.mjs status",
+    "db:local:verify": "node scripts/local-db.mjs verify",
     "security:check": "node --test tests/security-static.test.mjs"
   },
   "dependencies": {

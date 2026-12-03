@@ -1,0 +1,42 @@
+import {test,expect} from './studio-test';
+
+test('each garment remembers its workspace view across upper and lower switches',async({page})=>{
+  test.setTimeout(90000);
+  await page.setViewportSize({width:1440,height:1000});
+  await page.goto('/designs/studio/editor');
+  await page.getByRole('button',{name:'Start customizing',exact:true}).click();
+  const view=page.getByRole('group',{name:'Workspace view',exact:true});
+  const expectView=async(name:string)=>{
+    await expect(view.getByRole('button',{name,exact:true})).toHaveAttribute('aria-pressed','true');
+    await expect(view.locator('[aria-pressed="true"]')).toHaveCount(1);
+  };
+  await page.getByLabel('Preview lower garment').selectOption('Shorts');
+  await view.getByRole('button',{name:'2D Layout',exact:true}).click();
+  await page.getByRole('button',{name:'Edit shorts',exact:true}).click();
+  await expectView('3D Preview');
+  await view.getByRole('button',{name:'Split view',exact:true}).click();
+  await page.getByRole('button',{name:'Edit upper',exact:true}).click();
+  await expectView('2D Layout');
+  await page.getByRole('button',{name:'Edit shorts',exact:true}).click();
+  await expectView('Split view');
+  await page.getByLabel('Preview lower garment').selectOption('Pants');
+  await expectView('3D Preview');
+  await view.getByRole('button',{name:'2D Layout',exact:true}).click();
+  await page.getByRole('button',{name:'Edit upper',exact:true}).click();
+  await expectView('2D Layout');
+  await view.getByRole('button',{name:'3D Preview',exact:true}).click();
+  await page.getByRole('button',{name:'Edit pants',exact:true}).click();
+  await expectView('2D Layout');
+  await page.getByRole('button',{name:'Edit upper',exact:true}).click();
+  await page.getByLabel('Preview lower garment').selectOption('Shorts');
+  await page.getByRole('button',{name:'Edit shorts',exact:true}).click();
+  await expectView('Split view');
+  await page.getByRole('button',{name:'Edit upper',exact:true}).click();
+  await expectView('3D Preview');
+  await page.getByRole('button',{name:'Edit shorts',exact:true}).click();
+  await page.getByLabel('Preview lower garment').selectOption('Pants');
+  await expectView('2D Layout');
+  await page.getByRole('button',{name:'Edit upper',exact:true}).click();
+  await page.getByLabel('Preview lower garment').selectOption('none');
+  await expectView('3D Preview');
+});

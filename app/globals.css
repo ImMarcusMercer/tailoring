@@ -173,7 +173,18 @@ tbody tr:hover { background: rgba(255,255,255,.44); }
 .design-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
 .design-card { overflow: hidden; padding: 0; }
 .design-preview { min-height: 230px; display: grid; place-items: center; background: rgba(255,255,255,.44); position: relative; }
-.design-preview::after { content: "360° preview"; position: absolute; right: 12px; bottom: 12px; padding: 6px 9px; border-radius: 999px; font-size: 11px; background: rgba(255,255,255,.72); border: 1px solid var(--border); }
+.catalog-preview-badge { position: absolute; right: 12px; bottom: 12px; padding: 6px 9px; border-radius: 999px; font-size: 11px; background: rgba(255,255,255,.9); border: 1px solid var(--border); pointer-events: none; }
+.catalog-toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+.catalog-toolbar .filter { flex: 1; min-width: 190px; margin: 0; }
+.catalog-view-selector { display: flex; align-items: center; gap: 8px; }
+.catalog-view-selector select { width: auto; min-height: 44px; }
+.catalog-garment { width: 100%; height: 260px; display: grid; place-items: center; background: #e4ebef; }
+.catalog-garment > img { width: 100%; height: 100%; object-fit: contain; }
+.catalog-garment .garment-preview { min-height: 0; height: 260px; pointer-events: none; }
+.catalog-garment .garment-stage { min-height: 0; }
+.catalog-render-stage { width: 100%; height: 260px; }
+.preview-options-row { display: flex; flex-basis: 100%; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.preview-options-row .preview-artwork-selector { flex-basis: auto; }
 .shirt-glyph { font-size: 86px; filter: saturate(.75); transform: rotate(-2deg); }
 .design-body { padding: 16px; }
 .design-card h3 { margin: 0; }

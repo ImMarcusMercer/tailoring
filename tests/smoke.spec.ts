@@ -182,7 +182,7 @@ test("reviews save and report CSV downloads", async ({ page }) => {
   expect((await download).suggestedFilename()).toBe("shop-report.csv");
 });
 
-test("design uploads publish to the catalog and custom artwork reaches the order", async ({
+test("historical catalog artwork edits publish and custom artwork reaches the order", async ({
   page,
 }) => {
   const png = {
@@ -194,8 +194,8 @@ test("design uploads publish to the catalog and custom artwork reaches the order
     ),
   };
   await page.goto("/designs/admin");
-  await page.getByRole("button", { name: "Create design", exact: true }).click();
-  const editor = page.getByRole("dialog", { name: "Create design", exact: true });
+  await page.getByRole("button", { name: "Edit", exact: true }).first().click();
+  const editor = page.getByRole("dialog", { name: /Edit / });
   await editor
     .getByLabel("Design name", { exact: true })
     .fill("Regression Shirt");
@@ -204,7 +204,7 @@ test("design uploads publish to the catalog and custom artwork reaches the order
     .fill("Custom regression shirt with printed artwork.");
   await editor.locator('input[name="front"]').setInputFiles(png);
   await editor.locator('input[name="back"]').setInputFiles(png);
-  await editor.getByRole("button", { name: "Save design" }).click();
+  await editor.getByRole("button", { name: "Update design" }).click();
   await expect(
     page.getByText("Regression Shirt", { exact: true }),
   ).toBeVisible();
