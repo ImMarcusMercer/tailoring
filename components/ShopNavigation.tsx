@@ -7,6 +7,7 @@ import { useShop } from "./ShopProvider";
 import { balance, isAdmin, isStaff } from "@/lib/shop";
 import { canAccess, type AppSection } from "@/lib/permissions";
 import { createClient } from "@/lib/supabase/client";
+import {designStudioEnabled} from "@/lib/studio-flags";
 
 type NavItem = { name: string; href: string; section: AppSection };
 
@@ -18,6 +19,7 @@ export function SidebarAccount() {
 const staffLinks: NavItem[] = [
   { name: "Dashboard", href: "/dashboard", section: "dashboard" },
   { name: "Designs", href: "/designs", section: "designs" },
+  { name: "Design Studio", href: "/designs/studio", section: "designs" },
   { name: "Orders", href: "/orders", section: "orders" },
   { name: "Customers", href: "/customers", section: "customers" },
   { name: "Measurements", href: "/measurements", section: "measurements" },
@@ -33,6 +35,7 @@ const staffLinks: NavItem[] = [
 const customerLinks: NavItem[] = [
   { name: "Home", href: "/dashboard", section: "dashboard" },
   { name: "Browse designs", href: "/designs", section: "designs" },
+  { name: "Design Studio", href: "/designs/studio", section: "designs" },
   { name: "My orders", href: "/orders", section: "orders" },
   { name: "My measurements", href: "/measurements", section: "measurements" },
   { name: "My fittings", href: "/fittings", section: "fittings" },
@@ -40,7 +43,7 @@ const customerLinks: NavItem[] = [
   { name: "Profile & security", href: "/settings", section: "settings" },
 ];
 
-export function Navigation() {
+export function Navigation({ onNavigate }: { onNavigate?: () => void }) {
   const { user } = useShop();
   const path = usePathname();
   const links = user.role === "customer" ? customerLinks : staffLinks;
@@ -48,12 +51,13 @@ export function Navigation() {
   return (
     <nav className="nav" aria-label="Main navigation">
       {links
-        .filter((link) => canAccess(user.role, link.section))
+        .filter((link) => canAccess(user.role, link.section) && (designStudioEnabled || link.href !== "/designs/studio"))
         .map(({ name, href }) => (
           <Link
             key={href}
             href={href}
-            aria-current={path === href || (href !== "/dashboard" && path.startsWith(`${href}/`)) ? "page" : undefined}
+            onClick={onNavigate}
+            aria-current={path === href || (href !== "/dashboard" && path.startsWith(`${href}/`) && !links.some(link => link.href !== href && link.href.length > href.length && (path === link.href || path.startsWith(`${link.href}/`)))) ? "page" : undefined}
           >
             {name}
           </Link>
@@ -88,7 +92,7 @@ export function ShopTopbar() {
         ...state.orders.map((o) => ({ name: o.order_number, href: `/orders/${o.id}` })),
         ...state.designs.filter((d) => d.is_published || isAdmin(user.role)).map((d) => ({ name: d.name, href: "/designs" })),
       ]
-        .filter((x) => x.name.toLowerCase().includes(search.toLowerCase()))
+        .filter((x) => x.name.toLowerCase().includes(search.trim().toLowerCase()))
         .slice(0, 10)
     : [];
 
@@ -99,6 +103,7 @@ export function ShopTopbar() {
           className="btn btn-ghost mobile-menu"
           onClick={() => setMenu(!menu)}
           aria-expanded={menu}
+          aria-controls="mobile-navigation"
         >
           Menu
         </button>
@@ -133,6 +138,8 @@ export function ShopTopbar() {
           <button
             className="btn btn-ghost"
             aria-label="Notifications"
+            aria-expanded={show}
+            aria-controls="notifications"
             onClick={() => setShow(!show)}
           >
             Alerts ({low.length + due.length})
@@ -164,13 +171,15 @@ export function ShopTopbar() {
       </header>
 
       {menu && (
-        <div className="mobile-navigation floating-glass">
-          <Navigation />
+        <div id="mobile-navigation" className="mobile-navigation floating-glass" onKeyDown={(event) => {
+          if (event.key === "Escape") setMenu(false);
+        }}>
+          <Navigation onNavigate={() => setMenu(false)} />
         </div>
       )}
 
       {show && (
-        <section className="glass card alert-panel floating-glass" aria-live="polite">
+        <section id="notifications" className="glass card alert-panel floating-glass" aria-live="polite">
           <div className="dialog-top">
             <h2>Notifications</h2>
             <button className="btn btn-ghost" onClick={() => setShow(false)}>Close</button>

@@ -8,6 +8,9 @@ export default defineConfig({
   testMatch: "**/*.spec.ts",
   use: {
     baseURL,
+    ...(process.env.PLAYWRIGHT_SOFTWARE_GPU === "true"
+      ? { launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } }
+      : {}),
     ...(process.env.PLAYWRIGHT_CHANNEL
       ? { channel: process.env.PLAYWRIGHT_CHANNEL }
       : {}),

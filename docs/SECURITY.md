@@ -21,4 +21,13 @@ Customer custom-order creation is disabled by default through `public.app_settin
 
 ## Secrets
 
+The Design Studio adds private drafts/revisions and a `studio-private` bucket.
+Normalized uploads pass through the authenticated server validator; direct
+client writes to its object/metadata tables are denied. RLS scopes draft and
+source reads; administrator review/publication also requires AAL2. Missing AAL
+claims fail closed. Atlas reads use authorized 120-second signed URLs, with
+non-cacheable redirects. Public catalog snapshots omit editable source data.
+Orders pin the approved revision and all fit-specific atlas references.
+See `20261203_design_studio.sql` and `DESIGN_STUDIO_IMPLEMENTATION.md`.
+
 Only the Supabase URL and publishable/anon key belong in `NEXT_PUBLIC_*`. `SUPABASE_SECRET_KEY` and legacy `SUPABASE_SERVICE_ROLE_KEY` are server-only and must be stored as secrets in Vercel.

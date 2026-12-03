@@ -71,7 +71,9 @@ export async function POST(request: Request) {
     },
     body: JSON.stringify({
       prompt,
-      negative_prompt: customDesignNegativePrompt,
+      negative_prompt: parsed.data.outputMode === "fabric-pattern"
+        ? `${customDesignNegativePrompt}, garment, clothing mockup, sewing pattern, fabric folds, perspective, baked lighting, shadows`
+        : customDesignNegativePrompt,
       width: 1024,
       height: 1024,
       num_steps: 8,
@@ -87,5 +89,5 @@ export async function POST(request: Request) {
 
   const image = await readGeneratedImage(response);
   if (!image) return errorResponse("Cloudflare returned no image. Try a more specific design request.", 502);
-  return Response.json({ image, prompt, model });
+  return Response.json({ image, prompt, model, outputMode: parsed.data.outputMode });
 }

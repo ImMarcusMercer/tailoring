@@ -52,3 +52,18 @@ where grantee = 'authenticated'
   and table_schema = 'public'
   and table_name in ('designs','orders','order_items','inventory_items','payments')
 order by table_name, privilege_type;
+
+-- 7) Checkout must retain individual details and reject omitted details.
+select column_name, data_type
+from information_schema.columns
+where table_schema = 'public' and table_name = 'order_items' and column_name = 'jersey_details';
+
+select position(
+  $check$jsonb_typeof(command->'jersey_details') is distinct from 'array'$check$
+  in pg_get_functiondef('public.atelier_mutate(jsonb)'::regprocedure)
+) > 0 as jersey_details_required;
+
+-- Design Studio additive installation
+select to_regclass('public.studio_drafts') is not null as studio_drafts_installed,
+ to_regclass('public.studio_assets') is not null as studio_assets_installed,
+ to_regprocedure('public.studio_save(uuid,integer,jsonb,uuid,text,text)') is not null as studio_save_installed;

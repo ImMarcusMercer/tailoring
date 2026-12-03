@@ -73,6 +73,7 @@ export function Field({
           {...common}
           className="textarea"
           defaultValue={value}
+          minLength={props.minLength}
           maxLength={props.maxLength ?? 2000}
           placeholder={props.placeholder}
         />
@@ -125,6 +126,7 @@ export function SaveForm({
   disabled?: boolean;
 }) {
   const { busy } = useShop();
+  const formRef = useRef<HTMLFormElement>(null);
   const request = useRef<string | null>(null);
   const submitting = useRef(false);
   const [error, setError] = useState("");
@@ -132,8 +134,18 @@ export function SaveForm({
   const [saving, setSaving] = useState(false);
   const [valid, setValid] = useState(true);
 
+  useEffect(() => {
+    // Quantity/customer changes can add or remove required controls after the
+    // input event. Check the committed form, including after a successful reset.
+    const frame = requestAnimationFrame(() => {
+      if (formRef.current) setValid(formRef.current.checkValidity());
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [children, busy, saving, disabled]);
+
   return (
     <form
+      ref={formRef}
       noValidate
       onInput={(e) => { setValid(e.currentTarget.checkValidity()); setSaved(false); setError(""); }}
       onChange={(e) => { setValid(e.currentTarget.checkValidity()); setSaved(false); setError(""); }}
@@ -180,6 +192,7 @@ export function SaveForm({
           </button>
         </div>
       </fieldset>
+      {!valid && !error && <p className="form-validation-hint" role="status">Complete the required fields and correct invalid values to continue.</p>}
       {saving && (
         <p className="form-progress" role="status" aria-live="polite">
           <LoadingSpinner label="Processing" /> Please keep this page open while we finish.
@@ -243,11 +256,25 @@ export function LiquidDialog({
   className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const returnFocus = useRef<Element | null>(null);
 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open) {
+      if (!dialog.open) {
+        returnFocus.current = document.activeElement;
+        dialog.showModal();
+      }
+      const trigger = returnFocus.current;
+      return () => {
+        // Unmounting an open native dialog does not restore focus. Wait for
+        // removal, and ignore React Strict Mode's initial effect cleanup.
+        queueMicrotask(() => {
+          if ((!dialog.isConnected || !dialog.open) && trigger instanceof HTMLElement && trigger.isConnected) trigger.focus();
+        });
+      };
+    }
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
@@ -270,7 +297,10 @@ export function LiquidDialog({
       }}
       onClose={onClose}
       onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
+        if (event.target !== event.currentTarget) return;
+        const bounds = event.currentTarget.getBoundingClientRect();
+        if (event.clientX < bounds.left || event.clientX > bounds.right ||
+            event.clientY < bounds.top || event.clientY > bounds.bottom) onClose();
       }}
       aria-label={title}
     >
