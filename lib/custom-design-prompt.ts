@@ -14,24 +14,19 @@ export const customDesignGenerationSchema = z.object({
 export type CustomDesignGeneration = z.infer<typeof customDesignGenerationSchema>;
 
 export function compileCustomDesignPrompt(request: CustomDesignGeneration) {
-  if(request.outputMode === "panel-artwork") return [
-    `Create flat orthographic artwork for the ${request.panel || "front"} panel of a ${request.category}.`,
-    "Even lighting, exact straight-on view, consistent palette and matching seam continuation for separate front/back and sleeve artwork. No mannequin, person, perspective, garment mockup, background, shadows, folds or baked lighting.",
-    `Design: ${request.name}. Description: ${request.description}. Colors: ${request.colors}. Details: ${request.details}.`,
-    "This is a draft panel image for deterministic masked composition, not a trusted UV atlas."
-  ].join("\n");
-  if (request.outputMode === "fabric-pattern") return [
-    "Create flat, seamless, all-over textile print artwork for a garment fabric atlas.",
-    "Fill the entire square with the repeatable print at an even scale, viewed straight on.",
-    "Show only the flat print. Do not depict a garment, sewing template, mannequin, person, perspective, lighting, shadows, folds, photograph, mockup, watermark or text.",
-    `Design name (context only; do not print words): ${request.name}`,
-    `Intended garment: ${request.category}`,
-    `Artwork description: ${request.description}`,
-    `Colors: ${request.colors || "Use colors appropriate to the description."}`,
-    `Fabric context: ${request.fabric || "Cotton textile."}`,
-    `Additional artwork details: ${request.details || "None."}`,
-    "The image will be tiled onto front, back, sleeve, collar and cuff UV regions. Keep outlines sharp and avoid baked fabric shading.",
-  ].join("\n");
+  if(request.outputMode==='panel-artwork'||request.outputMode==='fabric-pattern')return [
+    request.outputMode==='fabric-pattern'
+      ? `Seamless repeating surface pattern illustration: ${request.description}`
+      : `Flat graphic illustration: ${request.description}`,
+    'Artwork only, full-bleed square digital canvas, viewed straight on. The illustration fills all four edges.',
+    request.outputMode==='fabric-pattern'
+      ? 'Distribute the motifs evenly across the entire canvas as a continuous all-over repeat. Match opposite edges. No central product or isolated object.'
+      : 'One continuous edge-to-edge composition of the requested motifs, ready to print. Do not draw a physical object carrying the illustration.',
+    request.colors ? `Additional palette guidance: ${request.colors}. Preserve the motif and accent colors explicitly requested above.` : 'Use the colors requested in the subject; otherwise choose a harmonious palette.',
+    request.details ? `Artwork details: ${request.details}` : '',
+    'Crisp clean 2D shapes, uniform flat colors and even scale. No fabric texture, lighting, shading, shadows, folds, stitching, pockets, waistbands, drawstrings, mannequins, people, product photography, mockups, text or watermarks.',
+    'Output the decorative illustration itself, not a product decorated with it.'
+  ].filter(Boolean).join('\n');
   return [
     "Create a professional fashion design concept for a tailoring shop.",
     "Show a clean, centered front-facing garment on a plain light background.",

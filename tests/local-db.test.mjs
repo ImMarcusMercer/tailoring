@@ -19,6 +19,14 @@ test('local launcher enables only demo mode and isolates hosted credentials with
   const original={PATH:'existing-path',NEXT_PUBLIC_SUPABASE_URL:'https://example.supabase.co',SUPABASE_SECRET_KEY:'test-only-placeholder',NEXT_PUBLIC_DEMO_MODE:'false',LOCAL_DATABASE_URL:'test-only-placeholder'};
   const local=localDemoEnvironment(original);assert.equal(local.NEXT_PUBLIC_DEMO_MODE,'true');assert.equal(local.NEXT_PUBLIC_SUPABASE_URL,'');assert.equal(local.SUPABASE_SECRET_KEY,'');assert.equal(local.LOCAL_DATABASE_URL,'');assert.equal(local.PATH,'existing-path');assert.equal(original.NEXT_PUBLIC_DEMO_MODE,'false');
 });
+
+test('local Cloudflare opt-in preserves only the configured Cloudflare credentials',()=>{
+  const original={LOCAL_ENABLE_CLOUDFLARE_AI:'true',CLOUDFLARE_ACCOUNT_ID:'test-account',CLOUDFLARE_API_TOKEN:'test-token',CLOUDFLARE_AI_MODEL:'test-model',NEXT_PUBLIC_SUPABASE_URL:'https://example.supabase.co',SUPABASE_SECRET_KEY:'test-secret',GEMINI_API_KEY:'test-other-provider'};
+  const enabled=localDemoEnvironment(original);
+  assert.equal(enabled.CLOUDFLARE_API_TOKEN,'test-token');assert.equal(enabled.CLOUDFLARE_ACCOUNT_ID,'test-account');assert.equal(enabled.CLOUDFLARE_AI_MODEL,'test-model');
+  assert.equal(enabled.NEXT_PUBLIC_SUPABASE_URL,'');assert.equal(enabled.SUPABASE_SECRET_KEY,'');assert.equal(enabled.GEMINI_API_KEY,'');assert.equal(enabled.NEXT_PUBLIC_ENABLE_DEMO_PAYMENTS,'false');
+  assert.equal(localDemoEnvironment({...original,LOCAL_ENABLE_CLOUDFLARE_AI:'false'}).CLOUDFLARE_API_TOKEN,'');
+});
 test('a running isolated Salapang demo is reused, while other apps and hosted-connected servers are rejected',async()=>{
   const response=(body='Salapang Tailors demo-owner',csp="connect-src 'self' blob:",status=200)=>async()=>new Response(body,{status,headers:{'Content-Security-Policy':csp}});
   assert.equal(await isRunningLocalDemo(response()),true);

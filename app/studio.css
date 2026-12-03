@@ -72,6 +72,11 @@
 .su-tool-rail { display: flex; flex-direction: column; gap: 5px; width: 76px; flex-shrink: 0; padding: 15px 6px; background: #fff; border-right: 1px solid #dde5e3; }
 .su-tool-rail button { flex-direction: column; border: 0; border-radius: 10px; gap: 5px; font-size: 10px; padding: 12px 2px; min-height: 66px; }
 .su-tool-rail button[aria-pressed="true"] { background: #e7f2ed; color: #1c6b56; }
+.su-tool-rail { overflow-y: auto; }
+.su-ai-result > img, .su-ai-repeat { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; border: 1px solid #c6d5cf; border-radius: 10px; }
+.su-ai-repeat { background-size: 50% 50%; background-repeat: repeat; }
+.su-ai-result { margin-top: 20px; padding-top: 12px; border-top: 1px solid #d6e0df; }
+.su-ai-generator textarea { min-height: 110px; }
 .su-tool-panel, .su-inspector { width: 278px; flex-shrink: 0; padding: 18px; border-right: 1px solid #dde5e3; background: #fff; }
 .su-inspector { width: 288px; border-right: 0; border-left: 1px solid #dde5e3; }
 .su-tool-panel > header, .su-inspector > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 18px; }
