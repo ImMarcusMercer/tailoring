@@ -43,7 +43,7 @@ export default function CatalogGarmentPreview({design,mode}:{design:ShopDesign;m
   },[key]);
   return <div ref={root} className="catalog-garment" data-preview-mode={mode} aria-busy={!capture&&!failed}>
     {capture ? <img src={capture} alt={`${design.name} finished ${mode==='2d'?'2D cutout':'3D model'}`} width={480} height={280}/> : active ?
-      <div className="catalog-render-stage" aria-hidden="true" inert><Garment3D size={size} category={design.category} frontImage={imageUrl(design.front_asset_path)} backImage={imageUrl(design.back_asset_path)} modelPath={design.model_asset_path} atlasImage={design.studio_snapshot?imageUrl(design.studio_snapshot.atlasUrl):undefined} atlasVariants={design.studio_snapshot?.variantAtlases} previewMode={mode} thumbnail onSnapshot={snapshot}/></div> :
+      <div className="catalog-render-stage" aria-hidden="true" inert><Garment3D dressStyle={design.studio_snapshot?.dressStyle} size={size} category={design.category} frontImage={imageUrl(design.front_asset_path)} backImage={imageUrl(design.back_asset_path)} modelPath={design.model_asset_path} atlasImage={design.studio_snapshot?imageUrl(design.studio_snapshot.atlasUrl):undefined} atlasVariants={design.studio_snapshot?.variantAtlases} previewMode={mode} thumbnail onSnapshot={snapshot}/></div> :
       <span className="muted">{failed?'Preview unavailable. Open details to retry.':'Preparing garment preview…'}</span>}
   </div>;
 }

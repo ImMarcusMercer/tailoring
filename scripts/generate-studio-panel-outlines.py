@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageChops, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
-registry = json.loads((ROOT / 'public/assets/3d/studio/registry.json').read_text())
+registry = json.loads((ROOT / ('public/assets/3d/dresses/registry.json' if '--dresses' in sys.argv else 'public/assets/3d/studio/registry.json')).read_text())
 
 def accessor_reader(path):
     data = path.read_bytes()
@@ -66,5 +66,5 @@ for template in registry['templates']:
             outline.alpha_composite(edge,(box[0],box[1]))
         outline.save(directory / f'{fit}-outline.png', optimize=True)
         count += 1
-    print(template['category'], '12 fit boundaries', flush=True)
+    print(template['category'], str(len(template['variants']))+' fit boundaries', flush=True)
 print('Generated', count, 'fit masks and outlines')

@@ -116,6 +116,35 @@ grant usage on schema public,private,auth,storage to authenticated;grant select 
             await assert.rejects(db.query('select studio_save($1,1,$2::jsonb,$3,$4)',[id,JSON.stringify(next),atlas,'draft']),/access denied/);
             await login(customer);
         }
+        // New female-only styles remain private, reviewed, fitted and pinned to orders.
+        await db.exec('reset role');
+        await db.exec(await readFile('supabase/migrations/20261204_studio_style_variants.sql','utf8'));
+        assert.deepEqual((await db.query<{studio_snapshot:unknown}>('select studio_snapshot from order_items')).rows[0].studio_snapshot,snapshot);
+        const dressId=crypto.randomUUID(),dress=createStudioDocument('Dress');dress.dressStyle='shirt-dress';dress.mode='B';
+        const saveDress=(rev:number,status:string,document=dress)=>db.query('select studio_save($1,$2,$3::jsonb,$4,$5)',[dressId,rev,JSON.stringify(document),adminAtlas,status]);
+        await login(admin,'aal2');
+        await assert.rejects(saveDress(0,'draft',{...dress,sex:'male'}),/incompatible fit/);
+        await assert.rejects(saveDress(0,'draft',{...dress,dressStyle:'invented'}),/Invalid dress style/);
+        await saveDress(0,'draft');
+        dress.confirmedBlankPanels=['front','back','collar'];
+        await assert.rejects(saveDress(1,'submitted'),/missing panel/);
+        dress.confirmedBlankPanels=['front','back','collar','leftSleeve','rightSleeve','leftCuff','rightCuff','waistband'];
+        await saveDress(1,'submitted');await saveDress(2,'approved');
+        await assert.rejects(db.query('select studio_variant_atlases($1,3,$2::jsonb)',[dressId,JSON.stringify(outputs)]),/6 fitted/);
+        const femaleOutputs=Object.fromEntries(Object.entries(outputs).filter(([key])=>key.startsWith('female_')));
+        const bad={...femaleOutputs,male_M:femaleOutputs.female_M};delete (bad as Record<string,string>).female_M;
+        await assert.rejects(db.query('select studio_variant_atlases($1,3,$2::jsonb)',[dressId,JSON.stringify(bad)]),/Invalid fitted/);
+        await login(customer,'aal2');
+        await assert.rejects(db.query('select studio_variant_atlases($1,3,$2::jsonb)',[dressId,JSON.stringify(femaleOutputs)]),/MFA/);
+        await login(admin,'aal2');
+        await db.query('select studio_variant_atlases($1,3,$2::jsonb)',[dressId,JSON.stringify(femaleOutputs)]);
+        const dressDesign=(await db.query<{id:string}>('select studio_publish($1,3,700,$2,$3) as id',[dressId,'Cotton','Female shirt dress reviewed and approved'])).rows[0].id;
+        await db.exec('reset role');
+        const itemId=crypto.randomUUID();await db.query('insert into order_items(id,order_id,design_id) values($1,$2,$3)',[itemId,order,dressDesign]);
+        const pinned=(await db.query<{studio_snapshot:{dressStyle:string;variantAtlases:Record<string,string>}}>('select studio_snapshot from order_items where id=$1',[itemId])).rows[0].studio_snapshot;
+        assert.equal(pinned.dressStyle,'shirt-dress');assert.equal(Object.keys(pinned.variantAtlases).length,6);
+        await db.query('update designs set studio_snapshot=$1 where id=$2',[JSON.stringify({dressStyle:'sheath'}),dressDesign]);
+        assert.deepEqual((await db.query<{studio_snapshot:unknown}>('select studio_snapshot from order_items where id=$1',[itemId])).rows[0].studio_snapshot,pinned);
     }
     finally {
         await db.close();

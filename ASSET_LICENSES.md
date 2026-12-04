@@ -14,6 +14,13 @@ Their hashes and fit-validation records are in
 `public/assets/3d/additions/manifest.json`; no downloaded garment meshes or artwork
 from the supplied reference image are embedded in these assets.
 
+The thirteen dress styles in `public/assets/3d/dresses/` are also procedural
+workspace-authored garments. They reuse the existing sewn-panel construction
+helpers and grading measurements, with explicit silhouette, neckline, sleeve,
+length and construction configurations. No downloaded dress mesh or external
+fashion artwork is included. Their hashes and fit checks are in `manifest.json`;
+the source mannequin licensing limitation above remains unchanged.
+
 The premade shape paths, fabric repeat motifs and editable layouts in
 `lib/studio-artwork.ts` were authored in this workspace. Pattern PNGs are generated
 locally from those paths. They contain no third-party logos or downloaded artwork.

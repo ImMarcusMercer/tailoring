@@ -1,4 +1,5 @@
 "use client";
+import {decodeDemoState,encodeDemoState} from "@/lib/demo-storage";
 
 import {
   createContext,
@@ -63,7 +64,7 @@ export default function ShopProvider({
     try {
       if (user.demo) {
         const raw = localStorage.getItem(storageKey);
-        const next = raw ? (JSON.parse(raw) as ShopState) : seedState();
+        const next = raw ? decodeDemoState<ShopState>(raw) : seedState();
         if (!tables.every((table) => Array.isArray(next[table])))
           throw new Error(
             "Stored shop data is invalid. Restore a valid backup or clear this site's storage.",
@@ -137,14 +138,14 @@ export default function ShopProvider({
       if (user.demo) {
         const commit = async () => {
           const raw = localStorage.getItem(storageKey);
-          const base = raw ? (JSON.parse(raw) as ShopState) : current.current;
+          const base = raw ? decodeDemoState<ShopState>(raw) : current.current;
           const next = applyCommand(base, command, {
             id: user.id,
             display_name: user.name,
             role: user.role,
           });
           try {
-            localStorage.setItem(storageKey, JSON.stringify(next));
+            localStorage.setItem(storageKey, encodeDemoState(next));
           } catch {
             throw new Error(
               "Browser storage is full or unavailable. Reduce artwork sizes or export your data before clearing storage.",
@@ -180,7 +181,7 @@ export default function ShopProvider({
     try {
       const commit = async () => {
         const raw = user.demo ? localStorage.getItem(storageKey) : null;
-        const base = raw ? JSON.parse(raw) as ShopState : current.current;
+        const base = raw ? decodeDemoState<ShopState>(raw) : current.current;
         let saved = result.data;
         if (!user.demo) {
           const sb = createClient();
@@ -192,7 +193,7 @@ export default function ShopProvider({
         const next = { ...base, profiles: base.profiles.some(profile => profile.id === user.id)
           ? base.profiles.map(profile => profile.id === user.id ? { ...profile, ...saved } : profile)
           : [...base.profiles, { id: user.id, role: user.role, ...saved }] };
-        if (user.demo) localStorage.setItem(storageKey, JSON.stringify(next));
+        if (user.demo) localStorage.setItem(storageKey, encodeDemoState(next));
         publish(next);
       };
       if (user.demo && navigator.locks) await navigator.locks.request(storageKey, commit);

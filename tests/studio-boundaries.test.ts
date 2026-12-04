@@ -4,7 +4,7 @@ import {access} from 'node:fs/promises';
 import sharp from 'sharp';
 import {studioTemplates} from '../lib/studio-compositor';
 
-test('all 108 fitted garments ship nonempty exact UV masks and panel outlines',async()=>{
+test('all 186 fitted garments ship nonempty exact UV masks and panel outlines',async()=>{
   let count=0;
   for(const template of studioTemplates)for(const fit of Object.keys(template.variants)){
     const root=`public/assets/3d/studio/${template.id}/boundaries/${fit}`;
@@ -16,5 +16,5 @@ test('all 108 fitted garments ship nonempty exact UV masks and panel outlines',a
     }
     count++;
   }
-  assert.equal(count,108);
+  assert.equal(count,186);
 });

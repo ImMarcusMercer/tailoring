@@ -1,4 +1,5 @@
 "use client";
+import {dressStyleFor} from "@/lib/dress-styles";
 
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { OrbitControls, useTexture, useGLTF, Center, Html } from "@react-three/drei";
@@ -221,7 +222,7 @@ function PreviewMetrics(){
 
 type View = "Front" | "Back" | "Side";
 
-type PreviewProps = { previewMode?:"2d"|"3d"; onPreviewModeChange?:(mode:"2d"|"3d")=>void; thumbnail?:boolean; onSnapshot?:(url:string)=>void; lowerGarment?:"none"|"Shorts"|"Pants"; onLowerGarmentChange?:(lower:"none"|"Shorts"|"Pants")=>void; lowerAtlasCanvas?:HTMLCanvasElement; editTarget?:"upper"|"lower"; lowerSelectionDisabled?:boolean; size: string; frontImage?: string; backImage?: string; modelPath?: string | null; category?: string; sex?: PreviewSex; onSexChange?: (sex: PreviewSex) => void; atlasCanvas?:HTMLCanvasElement; atlasImage?:string; atlasVariants?:Record<string,string>; showBody?:boolean; placing?:boolean; showSexControls?:boolean; straightOn?:boolean; preserveCameraOnResize?:boolean; onPlacementEnd?:()=>void; onSurfacePlace?:(u:number,v:number,sourceId?:string)=>void };
+type PreviewProps = { previewMode?:"2d"|"3d"; onPreviewModeChange?:(mode:"2d"|"3d")=>void; thumbnail?:boolean; onSnapshot?:(url:string)=>void; lowerGarment?:"none"|"Shorts"|"Pants"; onLowerGarmentChange?:(lower:"none"|"Shorts"|"Pants")=>void; lowerAtlasCanvas?:HTMLCanvasElement; editTarget?:"upper"|"lower"; lowerSelectionDisabled?:boolean; size: string; frontImage?: string; backImage?: string; modelPath?: string | null; category?: string; dressStyle?:string; sex?: PreviewSex; onSexChange?: (sex: PreviewSex) => void; atlasCanvas?:HTMLCanvasElement; atlasImage?:string; atlasVariants?:Record<string,string>; showBody?:boolean; placing?:boolean; showSexControls?:boolean; straightOn?:boolean; preserveCameraOnResize?:boolean; onPlacementEnd?:()=>void; onSurfacePlace?:(u:number,v:number,sourceId?:string)=>void };
 const previewCamera = { position: [0, 0.9, 6.5] as [number, number, number], fov: 36 };
 const straightCamera = { position: [0, 0, 6.5] as [number, number, number], fov: 36 };
 
@@ -288,13 +289,14 @@ function Garment3D(props: PreviewProps) {
   const [localLower, setLocalLower] = useState<"none" | "Shorts" | "Pants">("none");
   const lower = props.lowerGarment ?? localLower;
   const [localSex, setLocalSex] = useState<PreviewSex>("male");
-  const sex = props.sex || localSex;
+  const dress=dressStyleFor(props.category==="Dress"?props.dressStyle:undefined);
+  const sex = dress ? "female" : props.sex || localSex;
   const uploadedModelUrl = assetUrl(props.modelPath, "garment-models");
-  const templateUrl = garmentTemplatePath(props.category, props.size, sex);
+  const templateUrl = garmentTemplatePath(props.category, props.size, sex,props.dressStyle);
   const canAddLower = Boolean(templateUrl) && !uploadedModelUrl && !["Pants", "Shorts", "Dress"].includes(props.category || "");
   const lowerUrl = canAddLower && lower !== "none" ? garmentTemplatePath(lower, props.size, sex) : undefined;
   const [placement, setPlacement] = useState<ArtworkPlacement>("pattern");
-  const version = useMemo(() => ({ sex, lowerUrl, size: props.size, category: props.category, model: props.modelPath, front: props.frontImage, back: props.backImage, placement, mode:props.previewMode, atlas:props.atlasImage, variants:props.atlasVariants }), [sex, lowerUrl, props.size, props.category, props.modelPath, props.frontImage, props.backImage, placement, props.previewMode, props.atlasImage, props.atlasVariants]);
+  const version = useMemo(() => ({ sex, lowerUrl, size: props.size, category: props.category, dressStyle:props.dressStyle, model: props.modelPath, front: props.frontImage, back: props.backImage, placement, mode:props.previewMode, atlas:props.atlasImage, variants:props.atlasVariants }), [sex, lowerUrl, props.size, props.category, props.dressStyle, props.modelPath, props.frontImage, props.backImage, placement, props.previewMode, props.atlasImage, props.atlasVariants]);
   const [readyVersion, setReadyVersion] = useState<object | null>(null);
   const reportReady = useCallback(() => setReadyVersion(version), [version]);
   const [rotating, setRotating] = useState(false);
@@ -328,14 +330,14 @@ function Garment3D(props: PreviewProps) {
       {props.atlasCanvas && <PreviewMetrics/>}
       <RotationFrames active={rotating && !flat} />
     </Canvas>),[flat,props.previewMode,props.straightOn,props.preserveCameraOnResize,props.frontImage,props.backImage,props.size,props.atlasCanvas,props.atlasImage,props.atlasVariants,props.lowerAtlasCanvas,props.editTarget,props.showBody,props.placing,props.thumbnail,props.onSurfacePlace,props.onPlacementEnd,props.onSnapshot,sex,lowerUrl,uploadedModelUrl,templateUrl,placement,rotating,resetVersion,reportReady,readyVersion,version]);
-  return <div className="garment-preview" role="group" aria-busy={readyVersion !== version} data-preview-mode={props.previewMode || '3d'} aria-label={uploadedModelUrl ? "Uploaded garment preview" : `${sex === "male" ? "Male" : "Female"} garment preview`}><div className="garment-stage"><PreviewBoundary key={`${props.previewMode}-${props.frontImage}-${props.backImage}-${props.modelPath}-${props.category}-${props.size}-${sex}-${lowerUrl}`}>
+  return <div className="garment-preview" role="group" aria-busy={readyVersion !== version} data-preview-mode={props.previewMode || '3d'} aria-label={uploadedModelUrl ? "Uploaded garment preview" : `${sex === "male" ? "Male" : "Female"} garment preview`}><div className="garment-stage"><PreviewBoundary key={`${props.previewMode}-${props.frontImage}-${props.backImage}-${props.modelPath}-${props.category}-${props.dressStyle}-${props.size}-${sex}-${lowerUrl}`}>
     {webgl===false ? <p style={{color:'white',padding:20}}>3D preview unavailable on this device. The 2D editor, artwork exports and size selection remain available.</p> : webgl===null ? <p style={{color:'white',padding:20}}>Checking 3D support…</p> : scene}
   </PreviewBoundary></div>
     {!props.thumbnail && <div className="garment-controls" role="group" aria-label="3D preview controls">
       {(flat ? ["Front", "Back"] as const : ["Front", "Back", "Side"] as const).map(candidate => <button type="button" key={candidate} onClick={() => showView(candidate)}>{candidate}</button>)}
       {!flat && <button type="button" onClick={() => setRotating(value => !value)} aria-pressed={rotating}>{rotating ? "Pause" : "Rotate"}</button>}
       {props.atlasCanvas && <><button type="button" onClick={()=>{setRotating(false);const orbit=controls.current;if(orbit){orbit.object.position.copy(orbit.target).add(new Vector3(0,0,2.8));orbit.update();setResetVersion(value=>value+1);}}}>Reset view</button><button type="button" onClick={()=>{const orbit=controls.current;if(orbit){const direction=orbit.object.position.clone().sub(orbit.target).multiplyScalar(.8);orbit.object.position.copy(orbit.target).add(direction);orbit.update();}}}>Zoom in</button><button type="button" onClick={()=>{const orbit=controls.current;if(orbit){const direction=orbit.object.position.clone().sub(orbit.target).multiplyScalar(1.3);orbit.object.position.copy(orbit.target).add(direction);orbit.update();}}}>Zoom out</button></>}
-      {!uploadedModelUrl && props.showSexControls !== false && <div className="preview-sex-selector" role="group" aria-label="Preview sex">
+      {!uploadedModelUrl && props.showSexControls !== false && !dress && <div className="preview-sex-selector" role="group" aria-label="Preview sex">
         <span>Sex</span>
         {(["male", "female"] as const).map(option => <button key={option} type="button" onClick={() => { setLocalSex(option); props.onSexChange?.(option); }} aria-pressed={sex === option}>{option === "male" ? "Male" : "Female"}</button>)}
       </div>}

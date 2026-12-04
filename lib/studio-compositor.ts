@@ -3,19 +3,21 @@ import {studioRenderCheckpoint,yieldStudioWork} from './studio-render-scheduling
 import registry from "../public/assets/3d/studio/registry.json";
 import { applicablePanels, type PanelName, type StudioDocument, type StudioLayer } from "./studio-document";
 import { loadStudioImage } from "./studio-images";
-export const studioTemplates = registry.templates;
+import dressRegistry from "../public/assets/3d/dresses/registry.json";
+type StudioTemplate = Omit<typeof registry.templates[number],'variants'> & {dressStyle?:string;variants:Record<string,{asset:string;sha256:string;panelCm:Record<string,number[]>;triangles:number}>};
+export const studioTemplates:StudioTemplate[] = [...registry.templates,...(dressRegistry.templates as unknown as StudioTemplate[])];
 let fontReady:Promise<void>|undefined;
 async function ensureStudioFont(){
     if(!fontReady)fontReady=(async()=>{const font=await new FontFace('Noto Sans','url(/fonts/NotoSans.ttf)',{weight:'100 900'}).load();document.fonts.add(font);})();
     await fontReady;
 }
-export function templateFor(category: string) { const result = studioTemplates.find(t => t.category === category); if (!result)
+export function templateFor(category: string,style?:string) { const result = studioTemplates.find(t => t.category === category && t.dressStyle===style); if (!result)
     throw new Error("Unsupported garment template."); return result; }
-export function panelRect(category: string, panel: PanelName) { return templateFor(category).panels.find(p => p.id === panel)!.rect; }
-export function panelCentimeters(doc: StudioDocument, panel: PanelName): number[] { const variants = templateFor(doc.category).variants as Record<string, {
+export function panelRect(category: string, panel: PanelName,style?:string) { return templateFor(category,style).panels.find(p => p.id === panel)!.rect; }
+export function panelCentimeters(doc: StudioDocument, panel: PanelName): number[] { const variants = templateFor(doc.category,doc.dressStyle).variants as Record<string, {
     panelCm: Record<string, number[]>;
 }>; return variants[`${doc.sex}_${doc.size}`].panelCm[panel]; }
-export function uvToPanel(category: string, u: number, v: number) { return templateFor(category).panels.filter(p => applicablePanels(category).includes(p.id as PanelName)).map(p => ({ p, r: p.rect })).find(({ r }) => u >= r[0] && u <= r[0] + r[2] && v >= r[1] && v <= r[1] + r[3]); }
+export function uvToPanel(category: string, u: number, v: number,style?:string) { return templateFor(category,style).panels.filter(p => applicablePanels(category,style).includes(p.id as PanelName)).map(p => ({ p, r: p.rect })).find(({ r }) => u >= r[0] && u <= r[0] + r[2] && v >= r[1] && v <= r[1] + r[3]); }
 export function layerBounds(doc: StudioDocument, layer: StudioLayer) { const [pw, ph] = panelCentimeters(doc, layer.panel); return { x: layer.x, y: layer.y, w: layer.widthCm / pw, h: layer.heightCm / ph }; }
 export function layerCrossesSeam(doc: StudioDocument, layer: StudioLayer) { const b = layerBounds(doc, layer), a = layer.rotation * Math.PI / 180, w = Math.abs(b.w * Math.cos(a)) + Math.abs(b.h * Math.sin(a)), h = Math.abs(b.w * Math.sin(a)) + Math.abs(b.h * Math.cos(a)); return b.x - w / 2 < .01 || b.x + w / 2 > .99 || b.y - h / 2 < .01 || b.y + h / 2 > .99; }
 export type StudioRasterImage=CanvasImageSource & {width:number;height:number};
@@ -42,14 +44,14 @@ export function composeStudio(doc:StudioDocument,resolution=1024,signal?:AbortSi
     return composeStudioRaster(doc,resolution,{createCanvas:(width,height)=>{const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;return canvas;},loadImage:loadStudioImage,ensureFont:ensureStudioFont},signal,onProgress);
 }
 export async function composeStudioRaster<T extends HTMLCanvasElement|OffscreenCanvas>(doc:StudioDocument,resolution:number,adapter:StudioRasterAdapter<T>,signal?:AbortSignal,onProgress?:(percent:number)=>void){
-    const start = performance.now(), template = templateFor(doc.category);
+    const start = performance.now(), template = templateFor(doc.category,doc.dressStyle);
     const checkpoint=studioRenderCheckpoint(signal);
     await yieldStudioWork();
     if(doc.layers.some(layer=>layer.type==='text'&&layer.font==='Noto Sans'))await adapter.ensureFont();
     if (doc.templateVersion !== template.version)
         throw new Error("Incompatible template version. Original design retained.");
     const images = new Map<string, StudioRasterImage>();
-    const maskPromise = adapter.loadImage(template.mask.replace('mask.png', 'bleed-mask.png'));
+    const maskPromise = adapter.loadImage(doc.dressStyle?`/assets/3d/studio/${template.id}/boundaries/${doc.sex}_${doc.size}-bleed-mask.png`:template.mask.replace('mask.png', 'bleed-mask.png'));
     const needed=new Set(doc.layers.filter(l=>l.visible&&l.type==='image').map(l=>l.sourceId));
     if(doc.mode==='A')needed.add(doc.atlasSourceId);
     if(doc.mode==='C')needed.add(doc.pattern.sourceId);
@@ -68,10 +70,10 @@ export async function composeStudioRaster<T extends HTMLCanvasElement|OffscreenC
             throw new Error("Mode A requires the selected template's original 2048 × 2048 canvas.");
         ctx.drawImage(im, 0, 0, resolution, resolution);
     }
-    const panels=applicablePanels(doc.category);let completed=0;
+    const panels=applicablePanels(doc.category,doc.dressStyle);let completed=0;
     for (const panel of panels) {
         await checkpoint();onProgress?.(Math.round(completed/panels.length*100));
-        const [rx, ry, rw, rh] = panelRect(doc.category, panel), x = rx * resolution, y = ry * resolution, w = rw * resolution, h = rh * resolution;
+        const [rx, ry, rw, rh] = panelRect(doc.category, panel,doc.dressStyle), x = rx * resolution, y = ry * resolution, w = rw * resolution, h = rh * resolution;
         ctx.save();
         ctx.beginPath();
         ctx.rect(x, y, w, h);

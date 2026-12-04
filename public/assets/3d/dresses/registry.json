@@ -1,0 +1,4098 @@
+{
+  "templates": [
+    {
+      "id": "dress-sleeveless-basic",
+      "category": "Dress",
+      "dressStyle": "sleeveless-basic",
+      "version": "retail-panels-v2-uv1",
+      "resolution": 2048,
+      "printableMaterials": [
+        "Fabric_Atlas",
+        "Fabric_Trim"
+      ],
+      "panels": [
+        {
+          "id": "front",
+          "rect": [
+            0,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "back",
+          "rect": [
+            0.5,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "collar",
+          "rect": [
+            0.52,
+            0.32,
+            0.46,
+            0.08
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        }
+      ],
+      "mask": "/assets/3d/studio/dress-sleeveless-basic/mask.png",
+      "guidePng": "/assets/3d/studio/dress-sleeveless-basic/guide.png",
+      "guideSvg": "/assets/3d/studio/dress-sleeveless-basic/guide.svg",
+      "blank": "/assets/3d/studio/dress-sleeveless-basic/blank.png",
+      "example": "/assets/3d/studio/dress-sleeveless-basic/example.png",
+      "variants": {
+        "female_L": {
+          "asset": "/assets/3d/dresses/glb/dress_sleeveless-basic_female_L.glb",
+          "sha256": "1cccfde7dd5ef2514584fe1f90450a5db36fc457ff25e59c0e92cec386c214b9",
+          "panelCm": {
+            "front": [
+              53.9,
+              89.83
+            ],
+            "back": [
+              53.97,
+              89.13
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              58.05,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 24352
+        },
+        "female_M": {
+          "asset": "/assets/3d/dresses/glb/dress_sleeveless-basic_female_M.glb",
+          "sha256": "f0fd6450fc98ddcd9116a6e6116ef73aa48133cd8a084762b3216dc0c9686652",
+          "panelCm": {
+            "front": [
+              51.65,
+              89.85
+            ],
+            "back": [
+              51.78,
+              89.13
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              58.05,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 24352
+        },
+        "female_S": {
+          "asset": "/assets/3d/dresses/glb/dress_sleeveless-basic_female_S.glb",
+          "sha256": "21c6c9a233169141e1773f9be0588095e3631fd121581bd96b20f36320f2922b",
+          "panelCm": {
+            "front": [
+              49.27,
+              89.96
+            ],
+            "back": [
+              49.47,
+              89.14
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              57.71,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 24320
+        },
+        "female_XL": {
+          "asset": "/assets/3d/dresses/glb/dress_sleeveless-basic_female_XL.glb",
+          "sha256": "2ad702f340400970e7af26d9e2208115802696e5ca896a4309cc929d0bfc81e3",
+          "panelCm": {
+            "front": [
+              56.07,
+              89.85
+            ],
+            "back": [
+              56.24,
+              89.13
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              58.05,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 24384
+        },
+        "female_XS": {
+          "asset": "/assets/3d/dresses/glb/dress_sleeveless-basic_female_XS.glb",
+          "sha256": "460e06a93c6b300c548b36f56f89000a30fd16000994ce73067df31fabb687c6",
+          "panelCm": {
+            "front": [
+              46.93,
+              90.09
+            ],
+            "back": [
+              47.1,
+              89.14
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              57.39,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 24288
+        },
+        "female_XXL": {
+          "asset": "/assets/3d/dresses/glb/dress_sleeveless-basic_female_XXL.glb",
+          "sha256": "51a440befecb3d22fb308eac37a7c8560aad109266029b03f4b1df8ba60f7d31",
+          "panelCm": {
+            "front": [
+              58.23,
+              89.89
+            ],
+            "back": [
+              58.46,
+              89.14
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              57.71,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 24416
+        }
+      }
+    },
+    {
+      "id": "dress-short-sleeve",
+      "category": "Dress",
+      "dressStyle": "short-sleeve",
+      "version": "retail-panels-v2-uv1",
+      "resolution": 2048,
+      "printableMaterials": [
+        "Fabric_Atlas",
+        "Fabric_Trim"
+      ],
+      "panels": [
+        {
+          "id": "front",
+          "rect": [
+            0,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "back",
+          "rect": [
+            0.5,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "leftSleeve",
+          "rect": [
+            0,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "rightSleeve",
+          "rect": [
+            0.26,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "collar",
+          "rect": [
+            0.52,
+            0.32,
+            0.46,
+            0.08
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "waistband",
+          "rect": [
+            0,
+            0.005000000000000039,
+            1,
+            0.04
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        }
+      ],
+      "mask": "/assets/3d/studio/dress-short-sleeve/mask.png",
+      "guidePng": "/assets/3d/studio/dress-short-sleeve/guide.png",
+      "guideSvg": "/assets/3d/studio/dress-short-sleeve/guide.svg",
+      "blank": "/assets/3d/studio/dress-short-sleeve/blank.png",
+      "example": "/assets/3d/studio/dress-short-sleeve/example.png",
+      "variants": {
+        "female_L": {
+          "asset": "/assets/3d/dresses/glb/dress_short-sleeve_female_L.glb",
+          "sha256": "71bb8b6cbbb7b963dce2e2cfe98c46050939d44f34e32ac39991a5bdc579b115",
+          "panelCm": {
+            "front": [
+              55.34,
+              89.91
+            ],
+            "back": [
+              55.49,
+              89.22
+            ],
+            "leftSleeve": [
+              34.74,
+              42.31
+            ],
+            "rightSleeve": [
+              34.75,
+              42.31
+            ],
+            "collar": [
+              43.97,
+              1.44
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              88.44,
+              2.19
+            ]
+          },
+          "triangles": 28956
+        },
+        "female_M": {
+          "asset": "/assets/3d/dresses/glb/dress_short-sleeve_female_M.glb",
+          "sha256": "0bf255aa9a6bf8a30a06dc71cce4f6e8da8f3da933bc2fbec09eeb6c75cadf8e",
+          "panelCm": {
+            "front": [
+              53.15,
+              89.95
+            ],
+            "back": [
+              53.25,
+              89.21
+            ],
+            "leftSleeve": [
+              33.92,
+              42.33
+            ],
+            "rightSleeve": [
+              33.92,
+              42.33
+            ],
+            "collar": [
+              43.92,
+              1.45
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              84.12,
+              2.19
+            ]
+          },
+          "triangles": 28924
+        },
+        "female_S": {
+          "asset": "/assets/3d/dresses/glb/dress_short-sleeve_female_S.glb",
+          "sha256": "2b3d1f43a473d99f62865d02046bb239cfa4dfb5c806733903dc32f3f883894a",
+          "panelCm": {
+            "front": [
+              50.76,
+              89.98
+            ],
+            "back": [
+              50.88,
+              89.19
+            ],
+            "leftSleeve": [
+              33.09,
+              42.35
+            ],
+            "rightSleeve": [
+              33.1,
+              42.35
+            ],
+            "collar": [
+              43.84,
+              1.5
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              79.8,
+              2.19
+            ]
+          },
+          "triangles": 28892
+        },
+        "female_XL": {
+          "asset": "/assets/3d/dresses/glb/dress_short-sleeve_female_XL.glb",
+          "sha256": "84636522b4802cdcab3c2a9b5b17fda74700fbc6109bde5de51c290891c70a57",
+          "panelCm": {
+            "front": [
+              57.5,
+              89.88
+            ],
+            "back": [
+              57.75,
+              89.23
+            ],
+            "leftSleeve": [
+              35.68,
+              42.29
+            ],
+            "rightSleeve": [
+              35.69,
+              42.29
+            ],
+            "collar": [
+              44.04,
+              1.43
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              92.73,
+              2.19
+            ]
+          },
+          "triangles": 28980
+        },
+        "female_XS": {
+          "asset": "/assets/3d/dresses/glb/dress_short-sleeve_female_XS.glb",
+          "sha256": "1d006a3dec23f73b1eee8711354f17f25290b2da9495e7ffccaadd563dc7fd90",
+          "panelCm": {
+            "front": [
+              48.43,
+              90.03
+            ],
+            "back": [
+              48.54,
+              89.18
+            ],
+            "leftSleeve": [
+              32.27,
+              42.37
+            ],
+            "rightSleeve": [
+              32.27,
+              42.37
+            ],
+            "collar": [
+              43.85,
+              1.53
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              75.48,
+              2.2
+            ]
+          },
+          "triangles": 28892
+        },
+        "female_XXL": {
+          "asset": "/assets/3d/dresses/glb/dress_short-sleeve_female_XXL.glb",
+          "sha256": "4be235c0ad54a028c3abd92b642c3f6e9a321fad5125fd4ab4b4fc373387c655",
+          "panelCm": {
+            "front": [
+              59.7,
+              89.86
+            ],
+            "back": [
+              59.99,
+              89.25
+            ],
+            "leftSleeve": [
+              36.63,
+              42.27
+            ],
+            "rightSleeve": [
+              36.63,
+              42.27
+            ],
+            "collar": [
+              44.04,
+              1.42
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              97.03,
+              2.19
+            ]
+          },
+          "triangles": 29004
+        }
+      }
+    },
+    {
+      "id": "dress-long-sleeve",
+      "category": "Dress",
+      "dressStyle": "long-sleeve",
+      "version": "retail-panels-v2-uv1",
+      "resolution": 2048,
+      "printableMaterials": [
+        "Fabric_Atlas",
+        "Fabric_Trim"
+      ],
+      "panels": [
+        {
+          "id": "front",
+          "rect": [
+            0,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "back",
+          "rect": [
+            0.5,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "leftSleeve",
+          "rect": [
+            0,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "rightSleeve",
+          "rect": [
+            0.26,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "collar",
+          "rect": [
+            0.52,
+            0.32,
+            0.46,
+            0.08
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "leftCuff",
+          "rect": [
+            0.52,
+            0.24000000000000005,
+            0.22,
+            0.05
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "rightCuff",
+          "rect": [
+            0.76,
+            0.24000000000000005,
+            0.22,
+            0.05
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        }
+      ],
+      "mask": "/assets/3d/studio/dress-long-sleeve/mask.png",
+      "guidePng": "/assets/3d/studio/dress-long-sleeve/guide.png",
+      "guideSvg": "/assets/3d/studio/dress-long-sleeve/guide.svg",
+      "blank": "/assets/3d/studio/dress-long-sleeve/blank.png",
+      "example": "/assets/3d/studio/dress-long-sleeve/example.png",
+      "variants": {
+        "female_L": {
+          "asset": "/assets/3d/dresses/glb/dress_long-sleeve_female_L.glb",
+          "sha256": "f132f99fbedadae0063ea496251c9cf3e453eb7543e2d99b3c8aba24adc0f12f",
+          "panelCm": {
+            "front": [
+              62.14,
+              108.64
+            ],
+            "back": [
+              63.19,
+              108.87
+            ],
+            "leftSleeve": [
+              33.81,
+              40.94
+            ],
+            "rightSleeve": [
+              33.83,
+              40.93
+            ],
+            "collar": [
+              44.01,
+              1.44
+            ],
+            "leftCuff": [
+              25.67,
+              5.2
+            ],
+            "rightCuff": [
+              25.67,
+              5.2
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 28788
+        },
+        "female_M": {
+          "asset": "/assets/3d/dresses/glb/dress_long-sleeve_female_M.glb",
+          "sha256": "77f649b087ca8e8d115813358398216a305f54cc2f9b43fa55aa983b096d59e7",
+          "panelCm": {
+            "front": [
+              60.5,
+              108.67
+            ],
+            "back": [
+              61.28,
+              108.86
+            ],
+            "leftSleeve": [
+              33.06,
+              40.95
+            ],
+            "rightSleeve": [
+              33.07,
+              40.93
+            ],
+            "collar": [
+              43.92,
+              1.45
+            ],
+            "leftCuff": [
+              25.67,
+              5.2
+            ],
+            "rightCuff": [
+              25.67,
+              5.2
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 28792
+        },
+        "female_S": {
+          "asset": "/assets/3d/dresses/glb/dress_long-sleeve_female_S.glb",
+          "sha256": "0ab3aab994df22634ef20a45adeb163d2df87635495c0cd3d9e2ce70853c58d1",
+          "panelCm": {
+            "front": [
+              56.83,
+              108.7
+            ],
+            "back": [
+              57.86,
+              108.93
+            ],
+            "leftSleeve": [
+              32.31,
+              40.95
+            ],
+            "rightSleeve": [
+              32.31,
+              40.94
+            ],
+            "collar": [
+              43.84,
+              1.5
+            ],
+            "leftCuff": [
+              25.67,
+              5.2
+            ],
+            "rightCuff": [
+              25.67,
+              5.2
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 28760
+        },
+        "female_XL": {
+          "asset": "/assets/3d/dresses/glb/dress_long-sleeve_female_XL.glb",
+          "sha256": "05684cb4d6249a0add0790f15014fb10d6eb9d2316a5540d7b2cadb2c1db41a6",
+          "panelCm": {
+            "front": [
+              64.17,
+              108.61
+            ],
+            "back": [
+              65.18,
+              108.9
+            ],
+            "leftSleeve": [
+              34.72,
+              40.94
+            ],
+            "rightSleeve": [
+              34.71,
+              40.93
+            ],
+            "collar": [
+              44.04,
+              1.43
+            ],
+            "leftCuff": [
+              25.67,
+              5.2
+            ],
+            "rightCuff": [
+              25.67,
+              5.2
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 28816
+        },
+        "female_XS": {
+          "asset": "/assets/3d/dresses/glb/dress_long-sleeve_female_XS.glb",
+          "sha256": "347729272f404287d65acbb9fb270cb8ee7fb7029bf9084db5d050e20572da05",
+          "panelCm": {
+            "front": [
+              53.54,
+              108.73
+            ],
+            "back": [
+              54.39,
+              108.92
+            ],
+            "leftSleeve": [
+              31.57,
+              40.95
+            ],
+            "rightSleeve": [
+              31.56,
+              40.94
+            ],
+            "collar": [
+              43.74,
+              1.53
+            ],
+            "leftCuff": [
+              27.67,
+              5.2
+            ],
+            "rightCuff": [
+              27.68,
+              5.2
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 28728
+        },
+        "female_XXL": {
+          "asset": "/assets/3d/dresses/glb/dress_long-sleeve_female_XXL.glb",
+          "sha256": "21f81a28614f68240cd5372da388c6da4af58cf71a34b466b9f359aae13cfe85",
+          "panelCm": {
+            "front": [
+              66.15,
+              108.57
+            ],
+            "back": [
+              67.33,
+              108.91
+            ],
+            "leftSleeve": [
+              35.68,
+              40.94
+            ],
+            "rightSleeve": [
+              35.63,
+              40.91
+            ],
+            "collar": [
+              44.02,
+              1.42
+            ],
+            "leftCuff": [
+              25.67,
+              5.2
+            ],
+            "rightCuff": [
+              25.67,
+              5.2
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 28852
+        }
+      }
+    },
+    {
+      "id": "dress-a-line",
+      "category": "Dress",
+      "dressStyle": "a-line",
+      "version": "retail-panels-v2-uv1",
+      "resolution": 2048,
+      "printableMaterials": [
+        "Fabric_Atlas",
+        "Fabric_Trim"
+      ],
+      "panels": [
+        {
+          "id": "front",
+          "rect": [
+            0,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "back",
+          "rect": [
+            0.5,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "collar",
+          "rect": [
+            0.52,
+            0.32,
+            0.46,
+            0.08
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        }
+      ],
+      "mask": "/assets/3d/studio/dress-a-line/mask.png",
+      "guidePng": "/assets/3d/studio/dress-a-line/guide.png",
+      "guideSvg": "/assets/3d/studio/dress-a-line/guide.svg",
+      "blank": "/assets/3d/studio/dress-a-line/blank.png",
+      "example": "/assets/3d/studio/dress-a-line/example.png",
+      "variants": {
+        "female_L": {
+          "asset": "/assets/3d/dresses/glb/dress_a-line_female_L.glb",
+          "sha256": "286da7c22979961d84a187414a9ef7362828e70bb6f4319b0f0b31665343c873",
+          "panelCm": {
+            "front": [
+              56.35,
+              90.33
+            ],
+            "back": [
+              56.42,
+              89.54
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              58.05,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 24384
+        },
+        "female_M": {
+          "asset": "/assets/3d/dresses/glb/dress_a-line_female_M.glb",
+          "sha256": "c68319877e8d216003f3830bec8d45cb3cd358b45a1711216556cf3e8e5845ba",
+          "panelCm": {
+            "front": [
+              54.11,
+              90.29
+            ],
+            "back": [
+              54.17,
+              89.57
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              58.05,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 24384
+        },
+        "female_S": {
+          "asset": "/assets/3d/dresses/glb/dress_a-line_female_S.glb",
+          "sha256": "68677af1c459db60005dc1c139620871632f3286d441ef206ec14a51fc2beff1",
+          "panelCm": {
+            "front": [
+              51.69,
+              90.24
+            ],
+            "back": [
+              51.77,
+              89.39
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              57.71,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 24352
+        },
+        "female_XL": {
+          "asset": "/assets/3d/dresses/glb/dress_a-line_female_XL.glb",
+          "sha256": "176d76db8d88887598c9da423400793304c5bd05fb5d503c154ff23f5b5077e0",
+          "panelCm": {
+            "front": [
+              58.59,
+              90.36
+            ],
+            "back": [
+              58.68,
+              89.37
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              58.05,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 24416
+        },
+        "female_XS": {
+          "asset": "/assets/3d/dresses/glb/dress_a-line_female_XS.glb",
+          "sha256": "2843cc67abacb041e0efd0c8b4d79dd6a9653a647eff8a49b4d810a46d2fc53c",
+          "panelCm": {
+            "front": [
+              49.31,
+              90.19
+            ],
+            "back": [
+              49.4,
+              89.3
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              57.39,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 24320
+        },
+        "female_XXL": {
+          "asset": "/assets/3d/dresses/glb/dress_a-line_female_XXL.glb",
+          "sha256": "55c3842e2829a7878153ec731969c7c08599faa31bdcd43fba211124afb5cc4c",
+          "panelCm": {
+            "front": [
+              60.83,
+              90.38
+            ],
+            "back": [
+              60.91,
+              89.38
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              57.71,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 24448
+        }
+      }
+    },
+    {
+      "id": "dress-fit-and-flare",
+      "category": "Dress",
+      "dressStyle": "fit-and-flare",
+      "version": "retail-panels-v2-uv1",
+      "resolution": 2048,
+      "printableMaterials": [
+        "Fabric_Atlas",
+        "Fabric_Trim"
+      ],
+      "panels": [
+        {
+          "id": "front",
+          "rect": [
+            0,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "back",
+          "rect": [
+            0.5,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "leftSleeve",
+          "rect": [
+            0,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "rightSleeve",
+          "rect": [
+            0.26,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "collar",
+          "rect": [
+            0.52,
+            0.32,
+            0.46,
+            0.08
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "waistband",
+          "rect": [
+            0,
+            0.005000000000000039,
+            1,
+            0.04
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        }
+      ],
+      "mask": "/assets/3d/studio/dress-fit-and-flare/mask.png",
+      "guidePng": "/assets/3d/studio/dress-fit-and-flare/guide.png",
+      "guideSvg": "/assets/3d/studio/dress-fit-and-flare/guide.svg",
+      "blank": "/assets/3d/studio/dress-fit-and-flare/blank.png",
+      "example": "/assets/3d/studio/dress-fit-and-flare/example.png",
+      "variants": {
+        "female_L": {
+          "asset": "/assets/3d/dresses/glb/dress_fit-and-flare_female_L.glb",
+          "sha256": "61312e202a37dc093efcff2057bbedbba32269a1feb12ed58e621789b721d235",
+          "panelCm": {
+            "front": [
+              53.35,
+              91.89
+            ],
+            "back": [
+              53.32,
+              89.17
+            ],
+            "leftSleeve": [
+              34.74,
+              42.32
+            ],
+            "rightSleeve": [
+              34.74,
+              42.32
+            ],
+            "collar": [
+              44.01,
+              1.44
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              86.59,
+              2.18
+            ]
+          },
+          "triangles": 28924
+        },
+        "female_M": {
+          "asset": "/assets/3d/dresses/glb/dress_fit-and-flare_female_M.glb",
+          "sha256": "e772940e1dd0a275b03cb2c9f86c51601c5c90695b35d5e1404b60dbe2996154",
+          "panelCm": {
+            "front": [
+              51.17,
+              91.83
+            ],
+            "back": [
+              51.16,
+              89.19
+            ],
+            "leftSleeve": [
+              33.92,
+              42.34
+            ],
+            "rightSleeve": [
+              33.92,
+              42.34
+            ],
+            "collar": [
+              43.92,
+              1.45
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              81.11,
+              2.18
+            ]
+          },
+          "triangles": 28892
+        },
+        "female_S": {
+          "asset": "/assets/3d/dresses/glb/dress_fit-and-flare_female_S.glb",
+          "sha256": "74836a00965ff7985c999fff9da306b8676627541293bb453fc2c0d01955027d",
+          "panelCm": {
+            "front": [
+              48.73,
+              91.68
+            ],
+            "back": [
+              48.71,
+              89.19
+            ],
+            "leftSleeve": [
+              33.09,
+              42.36
+            ],
+            "rightSleeve": [
+              33.1,
+              42.36
+            ],
+            "collar": [
+              43.84,
+              1.5
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              75.93,
+              2.18
+            ]
+          },
+          "triangles": 28860
+        },
+        "female_XL": {
+          "asset": "/assets/3d/dresses/glb/dress_fit-and-flare_female_XL.glb",
+          "sha256": "7f0d65f983c1ae3761c55987f093e33c674a862879c086f7c42659de04a433bc",
+          "panelCm": {
+            "front": [
+              55.52,
+              91.94
+            ],
+            "back": [
+              55.51,
+              89.15
+            ],
+            "leftSleeve": [
+              35.68,
+              42.3
+            ],
+            "rightSleeve": [
+              35.69,
+              42.3
+            ],
+            "collar": [
+              44.04,
+              1.43
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              91.67,
+              2.18
+            ]
+          },
+          "triangles": 28952
+        },
+        "female_XS": {
+          "asset": "/assets/3d/dresses/glb/dress_fit-and-flare_female_XS.glb",
+          "sha256": "5d5e3d3a848abceb54e11d5f2d54197f0845445a55b4981cc2795cf18860ea65",
+          "panelCm": {
+            "front": [
+              46.4,
+              91.52
+            ],
+            "back": [
+              46.4,
+              89.21
+            ],
+            "leftSleeve": [
+              32.27,
+              42.38
+            ],
+            "rightSleeve": [
+              32.27,
+              42.39
+            ],
+            "collar": [
+              43.74,
+              1.53
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              71.06,
+              2.18
+            ]
+          },
+          "triangles": 28860
+        },
+        "female_XXL": {
+          "asset": "/assets/3d/dresses/glb/dress_fit-and-flare_female_XXL.glb",
+          "sha256": "5388a4e6946afd483e028bbc0a77df4aa37415e0295b3edb7e561dfe14d24141",
+          "panelCm": {
+            "front": [
+              57.71,
+              92.02
+            ],
+            "back": [
+              57.67,
+              89.15
+            ],
+            "leftSleeve": [
+              36.63,
+              42.28
+            ],
+            "rightSleeve": [
+              36.63,
+              42.28
+            ],
+            "collar": [
+              44.07,
+              1.42
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              95.8,
+              2.18
+            ]
+          },
+          "triangles": 28924
+        }
+      }
+    },
+    {
+      "id": "dress-shift",
+      "category": "Dress",
+      "dressStyle": "shift",
+      "version": "retail-panels-v2-uv1",
+      "resolution": 2048,
+      "printableMaterials": [
+        "Fabric_Atlas",
+        "Fabric_Trim"
+      ],
+      "panels": [
+        {
+          "id": "front",
+          "rect": [
+            0,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "back",
+          "rect": [
+            0.5,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "leftSleeve",
+          "rect": [
+            0,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "rightSleeve",
+          "rect": [
+            0.26,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "collar",
+          "rect": [
+            0.52,
+            0.32,
+            0.46,
+            0.08
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        }
+      ],
+      "mask": "/assets/3d/studio/dress-shift/mask.png",
+      "guidePng": "/assets/3d/studio/dress-shift/guide.png",
+      "guideSvg": "/assets/3d/studio/dress-shift/guide.svg",
+      "blank": "/assets/3d/studio/dress-shift/blank.png",
+      "example": "/assets/3d/studio/dress-shift/example.png",
+      "variants": {
+        "female_L": {
+          "asset": "/assets/3d/dresses/glb/dress_shift_female_L.glb",
+          "sha256": "751da9281c4848df19da9511cc48a66342171f5adbe1e87f46d896ddd43b08ed",
+          "panelCm": {
+            "front": [
+              61.18,
+              79.16
+            ],
+            "back": [
+              61.48,
+              79.77
+            ],
+            "leftSleeve": [
+              34.72,
+              41.55
+            ],
+            "rightSleeve": [
+              34.73,
+              41.55
+            ],
+            "collar": [
+              44.01,
+              1.44
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 29156
+        },
+        "female_M": {
+          "asset": "/assets/3d/dresses/glb/dress_shift_female_M.glb",
+          "sha256": "9605bc46419ef163b865f2cabd2cf72411ef05872aa060f9bd834a4a946e992c",
+          "panelCm": {
+            "front": [
+              59.48,
+              79.15
+            ],
+            "back": [
+              59.8,
+              79.75
+            ],
+            "leftSleeve": [
+              33.91,
+              41.58
+            ],
+            "rightSleeve": [
+              33.91,
+              41.57
+            ],
+            "collar": [
+              43.92,
+              1.45
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 29160
+        },
+        "female_S": {
+          "asset": "/assets/3d/dresses/glb/dress_shift_female_S.glb",
+          "sha256": "a6472e14895c0fd1987176868f89111dfc9a295da76d46ed0cfd800e7f642254",
+          "panelCm": {
+            "front": [
+              57.98,
+              79.14
+            ],
+            "back": [
+              58.33,
+              79.73
+            ],
+            "leftSleeve": [
+              33.09,
+              41.6
+            ],
+            "rightSleeve": [
+              33.09,
+              41.59
+            ],
+            "collar": [
+              43.84,
+              1.5
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 29160
+        },
+        "female_XL": {
+          "asset": "/assets/3d/dresses/glb/dress_shift_female_XL.glb",
+          "sha256": "2dc84b998d8d3ae815586a53b885a38bf489e94d6afffa9571cc3fd0f58ee42b",
+          "panelCm": {
+            "front": [
+              63.16,
+              79.16
+            ],
+            "back": [
+              63.5,
+              79.79
+            ],
+            "leftSleeve": [
+              35.67,
+              41.53
+            ],
+            "rightSleeve": [
+              35.67,
+              41.53
+            ],
+            "collar": [
+              44.04,
+              1.43
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 29160
+        },
+        "female_XS": {
+          "asset": "/assets/3d/dresses/glb/dress_shift_female_XS.glb",
+          "sha256": "c6de5ee4b6c87e9c4e3a7e76bf5f01b81dbaea36187c7728e6b28c72c50097c6",
+          "panelCm": {
+            "front": [
+              56.47,
+              79.12
+            ],
+            "back": [
+              56.85,
+              79.71
+            ],
+            "leftSleeve": [
+              32.29,
+              41.62
+            ],
+            "rightSleeve": [
+              32.29,
+              41.62
+            ],
+            "collar": [
+              43.74,
+              1.53
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 29160
+        },
+        "female_XXL": {
+          "asset": "/assets/3d/dresses/glb/dress_shift_female_XXL.glb",
+          "sha256": "613220adb91716d260e2898f7b310ca80ecf0d2e0f991539e561415d3d95fd38",
+          "panelCm": {
+            "front": [
+              65.14,
+              79.16
+            ],
+            "back": [
+              65.55,
+              79.81
+            ],
+            "leftSleeve": [
+              36.65,
+              41.51
+            ],
+            "rightSleeve": [
+              36.65,
+              41.5
+            ],
+            "collar": [
+              44.02,
+              1.42
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 29156
+        }
+      }
+    },
+    {
+      "id": "dress-sheath",
+      "category": "Dress",
+      "dressStyle": "sheath",
+      "version": "retail-panels-v2-uv1",
+      "resolution": 2048,
+      "printableMaterials": [
+        "Fabric_Atlas",
+        "Fabric_Trim"
+      ],
+      "panels": [
+        {
+          "id": "front",
+          "rect": [
+            0,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "back",
+          "rect": [
+            0.5,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "collar",
+          "rect": [
+            0.52,
+            0.32,
+            0.46,
+            0.08
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        }
+      ],
+      "mask": "/assets/3d/studio/dress-sheath/mask.png",
+      "guidePng": "/assets/3d/studio/dress-sheath/guide.png",
+      "guideSvg": "/assets/3d/studio/dress-sheath/guide.svg",
+      "blank": "/assets/3d/studio/dress-sheath/blank.png",
+      "example": "/assets/3d/studio/dress-sheath/example.png",
+      "variants": {
+        "female_L": {
+          "asset": "/assets/3d/dresses/glb/dress_sheath_female_L.glb",
+          "sha256": "3c24bdba7942b58efb2de38b063954a23ae995f5debf5830867e6e3774ade61a",
+          "panelCm": {
+            "front": [
+              53.03,
+              89.95
+            ],
+            "back": [
+              53.19,
+              89.16
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              58.05,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 24352
+        },
+        "female_M": {
+          "asset": "/assets/3d/dresses/glb/dress_sheath_female_M.glb",
+          "sha256": "786fca053b6e84990e710ca405a04d63b59d9b0998b484deac643f3314591eff",
+          "panelCm": {
+            "front": [
+              50.86,
+              90.03
+            ],
+            "back": [
+              51.07,
+              89.17
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              58.05,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 24320
+        },
+        "female_S": {
+          "asset": "/assets/3d/dresses/glb/dress_sheath_female_S.glb",
+          "sha256": "309e732af2aa64577a3a251425c3503caf051dd2363f8858b74559b7061072ff",
+          "panelCm": {
+            "front": [
+              48.46,
+              90.14
+            ],
+            "back": [
+              48.63,
+              89.18
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              57.71,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 24288
+        },
+        "female_XL": {
+          "asset": "/assets/3d/dresses/glb/dress_sheath_female_XL.glb",
+          "sha256": "ee42221e9ae0e1d1db3f4d3308eb0362382c66fc59065b6c7baafab01285fc3a",
+          "panelCm": {
+            "front": [
+              55.2,
+              89.92
+            ],
+            "back": [
+              55.35,
+              89.15
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              58.05,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 24384
+        },
+        "female_XS": {
+          "asset": "/assets/3d/dresses/glb/dress_sheath_female_XS.glb",
+          "sha256": "1f665f27fb87612c19228d86872a4da3f51136d27ed516c979cb72ab8932a3ab",
+          "panelCm": {
+            "front": [
+              46.06,
+              90.2
+            ],
+            "back": [
+              46.41,
+              89.19
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              57.39,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 24288
+        },
+        "female_XXL": {
+          "asset": "/assets/3d/dresses/glb/dress_sheath_female_XXL.glb",
+          "sha256": "708fee75ef0ee7cf584ad1026fdaf862e712e4c0679edf268f8a1100b1c0ee0b",
+          "panelCm": {
+            "front": [
+              57.37,
+              89.92
+            ],
+            "back": [
+              57.56,
+              89.14
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              57.71,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 24384
+        }
+      }
+    },
+    {
+      "id": "dress-polo",
+      "category": "Dress",
+      "dressStyle": "polo",
+      "version": "retail-panels-v2-uv1",
+      "resolution": 2048,
+      "printableMaterials": [
+        "Fabric_Atlas",
+        "Fabric_Trim"
+      ],
+      "panels": [
+        {
+          "id": "front",
+          "rect": [
+            0,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "back",
+          "rect": [
+            0.5,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "leftSleeve",
+          "rect": [
+            0,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "rightSleeve",
+          "rect": [
+            0.26,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "collar",
+          "rect": [
+            0.52,
+            0.32,
+            0.46,
+            0.08
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        }
+      ],
+      "mask": "/assets/3d/studio/dress-polo/mask.png",
+      "guidePng": "/assets/3d/studio/dress-polo/guide.png",
+      "guideSvg": "/assets/3d/studio/dress-polo/guide.svg",
+      "blank": "/assets/3d/studio/dress-polo/blank.png",
+      "example": "/assets/3d/studio/dress-polo/example.png",
+      "variants": {
+        "female_L": {
+          "asset": "/assets/3d/dresses/glb/dress_polo_female_L.glb",
+          "sha256": "05c35d4f4a7347dac8e6efd6d7b4fbe06d5c194964233906b7f9eae2b7950b19",
+          "panelCm": {
+            "front": [
+              56.18,
+              78.98
+            ],
+            "back": [
+              56.41,
+              79.03
+            ],
+            "leftSleeve": [
+              34.73,
+              42.11
+            ],
+            "rightSleeve": [
+              34.72,
+              42.11
+            ],
+            "collar": [
+              47.79,
+              7.33
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 28836
+        },
+        "female_M": {
+          "asset": "/assets/3d/dresses/glb/dress_polo_female_M.glb",
+          "sha256": "5d104b42646f3b17c5a9ec5e75056945e7a62e730ada6af80879b1ae482215de",
+          "panelCm": {
+            "front": [
+              54.17,
+              78.98
+            ],
+            "back": [
+              54.31,
+              79.01
+            ],
+            "leftSleeve": [
+              33.92,
+              42.13
+            ],
+            "rightSleeve": [
+              33.91,
+              42.14
+            ],
+            "collar": [
+              47.04,
+              7.31
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 28836
+        },
+        "female_S": {
+          "asset": "/assets/3d/dresses/glb/dress_polo_female_S.glb",
+          "sha256": "628d007c1bf584bd9e69291fbd2c74850ce022f6dd50389c093f9ac415f18832",
+          "panelCm": {
+            "front": [
+              51.88,
+              78.99
+            ],
+            "back": [
+              52.03,
+              78.97
+            ],
+            "leftSleeve": [
+              33.12,
+              42.16
+            ],
+            "rightSleeve": [
+              33.1,
+              42.16
+            ],
+            "collar": [
+              47.13,
+              7.31
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 28836
+        },
+        "female_XL": {
+          "asset": "/assets/3d/dresses/glb/dress_polo_female_XL.glb",
+          "sha256": "09b98793c5c8901519911ecdb5c4d292cf7325f17eae171ac13c35e88888d01f",
+          "panelCm": {
+            "front": [
+              58.22,
+              79.0
+            ],
+            "back": [
+              58.52,
+              79.06
+            ],
+            "leftSleeve": [
+              35.67,
+              42.08
+            ],
+            "rightSleeve": [
+              35.67,
+              42.08
+            ],
+            "collar": [
+              47.78,
+              7.24
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 28836
+        },
+        "female_XS": {
+          "asset": "/assets/3d/dresses/glb/dress_polo_female_XS.glb",
+          "sha256": "4628a7bb5038b1b8a0205886a2b3b36aba564ac64be4152ec6a2911514f9a180",
+          "panelCm": {
+            "front": [
+              49.61,
+              79.0
+            ],
+            "back": [
+              49.83,
+              78.94
+            ],
+            "leftSleeve": [
+              32.3,
+              42.19
+            ],
+            "rightSleeve": [
+              32.31,
+              42.19
+            ],
+            "collar": [
+              47.72,
+              7.31
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 28836
+        },
+        "female_XXL": {
+          "asset": "/assets/3d/dresses/glb/dress_polo_female_XXL.glb",
+          "sha256": "36f2700ca2fbb471b570b202b674e6a2e66a2bf4c7a985ec8bf32f877f115148",
+          "panelCm": {
+            "front": [
+              60.34,
+              79.01
+            ],
+            "back": [
+              60.61,
+              79.09
+            ],
+            "leftSleeve": [
+              36.65,
+              42.06
+            ],
+            "rightSleeve": [
+              36.64,
+              42.06
+            ],
+            "collar": [
+              47.78,
+              7.21
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              30,
+              50
+            ]
+          },
+          "triangles": 28836
+        }
+      }
+    },
+    {
+      "id": "dress-shirt-dress",
+      "category": "Dress",
+      "dressStyle": "shirt-dress",
+      "version": "retail-panels-v2-uv1",
+      "resolution": 2048,
+      "printableMaterials": [
+        "Fabric_Atlas",
+        "Fabric_Trim"
+      ],
+      "panels": [
+        {
+          "id": "front",
+          "rect": [
+            0,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "back",
+          "rect": [
+            0.5,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "leftSleeve",
+          "rect": [
+            0,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "rightSleeve",
+          "rect": [
+            0.26,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "collar",
+          "rect": [
+            0.52,
+            0.32,
+            0.46,
+            0.08
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "leftCuff",
+          "rect": [
+            0.52,
+            0.24000000000000005,
+            0.22,
+            0.05
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "rightCuff",
+          "rect": [
+            0.76,
+            0.24000000000000005,
+            0.22,
+            0.05
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "waistband",
+          "rect": [
+            0,
+            0.005000000000000039,
+            1,
+            0.04
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        }
+      ],
+      "mask": "/assets/3d/studio/dress-shirt-dress/mask.png",
+      "guidePng": "/assets/3d/studio/dress-shirt-dress/guide.png",
+      "guideSvg": "/assets/3d/studio/dress-shirt-dress/guide.svg",
+      "blank": "/assets/3d/studio/dress-shirt-dress/blank.png",
+      "example": "/assets/3d/studio/dress-shirt-dress/example.png",
+      "variants": {
+        "female_L": {
+          "asset": "/assets/3d/dresses/glb/dress_shirt-dress_female_L.glb",
+          "sha256": "5e5c81d58bcb4e17a11da24065596941492f6a8f458da1938fced415e534493f",
+          "panelCm": {
+            "front": [
+              60.44,
+              89.5
+            ],
+            "back": [
+              60.2,
+              90.25
+            ],
+            "leftSleeve": [
+              33.93,
+              40.67
+            ],
+            "rightSleeve": [
+              33.96,
+              40.67
+            ],
+            "collar": [
+              47.79,
+              7.33
+            ],
+            "leftCuff": [
+              25.67,
+              5.2
+            ],
+            "rightCuff": [
+              25.67,
+              5.2
+            ],
+            "waistband": [
+              105.02,
+              2.2
+            ]
+          },
+          "triangles": 32008
+        },
+        "female_M": {
+          "asset": "/assets/3d/dresses/glb/dress_shirt-dress_female_M.glb",
+          "sha256": "918e7267b753453b6a9bec0ffe2ef4248c5db656f278a757b0015f91179dee6e",
+          "panelCm": {
+            "front": [
+              58.29,
+              89.51
+            ],
+            "back": [
+              58.02,
+              90.2
+            ],
+            "leftSleeve": [
+              33.17,
+              40.67
+            ],
+            "rightSleeve": [
+              33.2,
+              40.69
+            ],
+            "collar": [
+              47.04,
+              7.31
+            ],
+            "leftCuff": [
+              25.67,
+              5.2
+            ],
+            "rightCuff": [
+              25.67,
+              5.2
+            ],
+            "waistband": [
+              100.74,
+              2.2
+            ]
+          },
+          "triangles": 32008
+        },
+        "female_S": {
+          "asset": "/assets/3d/dresses/glb/dress_shirt-dress_female_S.glb",
+          "sha256": "591da44b35cab206251a71d074a6861b24196a39e262a385c4d34bc1ef028114",
+          "panelCm": {
+            "front": [
+              55.88,
+              89.49
+            ],
+            "back": [
+              55.68,
+              90.14
+            ],
+            "leftSleeve": [
+              32.44,
+              40.68
+            ],
+            "rightSleeve": [
+              32.4,
+              40.7
+            ],
+            "collar": [
+              47.13,
+              7.31
+            ],
+            "leftCuff": [
+              25.67,
+              5.2
+            ],
+            "rightCuff": [
+              25.67,
+              5.2
+            ],
+            "waistband": [
+              96.45,
+              2.2
+            ]
+          },
+          "triangles": 31976
+        },
+        "female_XL": {
+          "asset": "/assets/3d/dresses/glb/dress_shirt-dress_female_XL.glb",
+          "sha256": "4289c7b71354736579bc5f2a893e5ee037d6e39b4a7edabee5f64553f70b27fe",
+          "panelCm": {
+            "front": [
+              62.58,
+              89.52
+            ],
+            "back": [
+              62.36,
+              90.29
+            ],
+            "leftSleeve": [
+              34.81,
+              40.66
+            ],
+            "rightSleeve": [
+              34.82,
+              40.67
+            ],
+            "collar": [
+              47.78,
+              7.24
+            ],
+            "leftCuff": [
+              25.67,
+              5.2
+            ],
+            "rightCuff": [
+              25.67,
+              5.2
+            ],
+            "waistband": [
+              109.3,
+              2.2
+            ]
+          },
+          "triangles": 32040
+        },
+        "female_XS": {
+          "asset": "/assets/3d/dresses/glb/dress_shirt-dress_female_XS.glb",
+          "sha256": "f65e62a1753dec944c40cf24f79345baf008b4b8cc927bfadc4eb785335b63aa",
+          "panelCm": {
+            "front": [
+              53.55,
+              89.46
+            ],
+            "back": [
+              53.29,
+              90.09
+            ],
+            "leftSleeve": [
+              31.71,
+              40.67
+            ],
+            "rightSleeve": [
+              31.64,
+              40.67
+            ],
+            "collar": [
+              47.72,
+              7.31
+            ],
+            "leftCuff": [
+              27.67,
+              5.2
+            ],
+            "rightCuff": [
+              27.68,
+              5.2
+            ],
+            "waistband": [
+              91.76,
+              2.2
+            ]
+          },
+          "triangles": 31944
+        },
+        "female_XXL": {
+          "asset": "/assets/3d/dresses/glb/dress_shirt-dress_female_XXL.glb",
+          "sha256": "94fb8cf435c6428b0323468947e1f150d74a069b1d5f5c578455b997a6bf7867",
+          "panelCm": {
+            "front": [
+              64.71,
+              89.52
+            ],
+            "back": [
+              64.48,
+              90.33
+            ],
+            "leftSleeve": [
+              35.72,
+              40.67
+            ],
+            "rightSleeve": [
+              35.76,
+              40.67
+            ],
+            "collar": [
+              47.78,
+              7.21
+            ],
+            "leftCuff": [
+              25.67,
+              5.2
+            ],
+            "rightCuff": [
+              25.67,
+              5.2
+            ],
+            "waistband": [
+              113.59,
+              2.2
+            ]
+          },
+          "triangles": 32064
+        }
+      }
+    },
+    {
+      "id": "dress-empire-waist",
+      "category": "Dress",
+      "dressStyle": "empire-waist",
+      "version": "retail-panels-v2-uv1",
+      "resolution": 2048,
+      "printableMaterials": [
+        "Fabric_Atlas",
+        "Fabric_Trim"
+      ],
+      "panels": [
+        {
+          "id": "front",
+          "rect": [
+            0,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "back",
+          "rect": [
+            0.5,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "leftSleeve",
+          "rect": [
+            0,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "rightSleeve",
+          "rect": [
+            0.26,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "collar",
+          "rect": [
+            0.52,
+            0.32,
+            0.46,
+            0.08
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "waistband",
+          "rect": [
+            0,
+            0.005000000000000039,
+            1,
+            0.04
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        }
+      ],
+      "mask": "/assets/3d/studio/dress-empire-waist/mask.png",
+      "guidePng": "/assets/3d/studio/dress-empire-waist/guide.png",
+      "guideSvg": "/assets/3d/studio/dress-empire-waist/guide.svg",
+      "blank": "/assets/3d/studio/dress-empire-waist/blank.png",
+      "example": "/assets/3d/studio/dress-empire-waist/example.png",
+      "variants": {
+        "female_L": {
+          "asset": "/assets/3d/dresses/glb/dress_empire-waist_female_L.glb",
+          "sha256": "1bb6db9eb44f0572a5bd09db71df92a833563cfbbd738cbebf2fdee09632a8db",
+          "panelCm": {
+            "front": [
+              73.93,
+              109.62
+            ],
+            "back": [
+              74.22,
+              110.67
+            ],
+            "leftSleeve": [
+              34.7,
+              42.66
+            ],
+            "rightSleeve": [
+              34.7,
+              42.67
+            ],
+            "collar": [
+              43.97,
+              1.44
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              80.59,
+              2.2
+            ]
+          },
+          "triangles": 27084
+        },
+        "female_M": {
+          "asset": "/assets/3d/dresses/glb/dress_empire-waist_female_M.glb",
+          "sha256": "15bf843678e7113f64b2f14b6b7e7ab865af7940b06dc0f75ac6519bc72c1f34",
+          "panelCm": {
+            "front": [
+              72.14,
+              109.68
+            ],
+            "back": [
+              72.58,
+              110.63
+            ],
+            "leftSleeve": [
+              33.88,
+              42.68
+            ],
+            "rightSleeve": [
+              33.88,
+              42.69
+            ],
+            "collar": [
+              43.92,
+              1.45
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              76.95,
+              2.2
+            ]
+          },
+          "triangles": 27084
+        },
+        "female_S": {
+          "asset": "/assets/3d/dresses/glb/dress_empire-waist_female_S.glb",
+          "sha256": "4662723b5489dba1bf4c7bf95d175a89d5355e912e58aa8ea6946914ff6dd9e5",
+          "panelCm": {
+            "front": [
+              68.02,
+              109.61
+            ],
+            "back": [
+              68.66,
+              110.46
+            ],
+            "leftSleeve": [
+              33.07,
+              42.7
+            ],
+            "rightSleeve": [
+              33.05,
+              42.71
+            ],
+            "collar": [
+              43.84,
+              1.5
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              73.31,
+              2.2
+            ]
+          },
+          "triangles": 27052
+        },
+        "female_XL": {
+          "asset": "/assets/3d/dresses/glb/dress_empire-waist_female_XL.glb",
+          "sha256": "c13904fb9494ec3a2f94be49fb5e1c26671b431fb9fccd1dfecdaeba70eb2b73",
+          "panelCm": {
+            "front": [
+              75.78,
+              109.55
+            ],
+            "back": [
+              76.29,
+              110.71
+            ],
+            "leftSleeve": [
+              35.64,
+              42.65
+            ],
+            "rightSleeve": [
+              35.64,
+              42.65
+            ],
+            "collar": [
+              44.04,
+              1.43
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              84.76,
+              2.2
+            ]
+          },
+          "triangles": 27140
+        },
+        "female_XS": {
+          "asset": "/assets/3d/dresses/glb/dress_empire-waist_female_XS.glb",
+          "sha256": "e6f7d11e7aabc1f0e92a41881f6537a46588a96f2d6f10ec2215c3be8b5d9bd8",
+          "panelCm": {
+            "front": [
+              64.4,
+              109.57
+            ],
+            "back": [
+              64.99,
+              110.42
+            ],
+            "leftSleeve": [
+              32.26,
+              42.72
+            ],
+            "rightSleeve": [
+              32.23,
+              42.72
+            ],
+            "collar": [
+              43.85,
+              1.53
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              69.68,
+              2.2
+            ]
+          },
+          "triangles": 27052
+        },
+        "female_XXL": {
+          "asset": "/assets/3d/dresses/glb/dress_empire-waist_female_XXL.glb",
+          "sha256": "1c230f949dadc9c85f3aa9bb03c1e7f7d1a2569d681c6dce15ead332302f4b7f",
+          "panelCm": {
+            "front": [
+              77.68,
+              109.46
+            ],
+            "back": [
+              78.34,
+              110.75
+            ],
+            "leftSleeve": [
+              36.6,
+              42.63
+            ],
+            "rightSleeve": [
+              36.62,
+              42.64
+            ],
+            "collar": [
+              44.04,
+              1.42
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              88.33,
+              2.2
+            ]
+          },
+          "triangles": 27164
+        }
+      }
+    },
+    {
+      "id": "dress-maxi",
+      "category": "Dress",
+      "dressStyle": "maxi",
+      "version": "retail-panels-v2-uv1",
+      "resolution": 2048,
+      "printableMaterials": [
+        "Fabric_Atlas",
+        "Fabric_Trim"
+      ],
+      "panels": [
+        {
+          "id": "front",
+          "rect": [
+            0,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "back",
+          "rect": [
+            0.5,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "collar",
+          "rect": [
+            0.52,
+            0.32,
+            0.46,
+            0.08
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "waistband",
+          "rect": [
+            0,
+            0.005000000000000039,
+            1,
+            0.04
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        }
+      ],
+      "mask": "/assets/3d/studio/dress-maxi/mask.png",
+      "guidePng": "/assets/3d/studio/dress-maxi/guide.png",
+      "guideSvg": "/assets/3d/studio/dress-maxi/guide.svg",
+      "blank": "/assets/3d/studio/dress-maxi/blank.png",
+      "example": "/assets/3d/studio/dress-maxi/example.png",
+      "variants": {
+        "female_L": {
+          "asset": "/assets/3d/dresses/glb/dress_maxi_female_L.glb",
+          "sha256": "5dd5a69cf9909a28dfc5d582bace949b214179218392a781d5ca2dfb7a8a6474",
+          "panelCm": {
+            "front": [
+              73.14,
+              124.57
+            ],
+            "back": [
+              73.98,
+              125.56
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              58.05,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              89.27,
+              2.2
+            ]
+          },
+          "triangles": 24468
+        },
+        "female_M": {
+          "asset": "/assets/3d/dresses/glb/dress_maxi_female_M.glb",
+          "sha256": "7f68ac5caad60f91abaaab2e16a9e760490f5dd3ae196a380afc11ccdbe5d4d9",
+          "panelCm": {
+            "front": [
+              71.49,
+              124.59
+            ],
+            "back": [
+              72.27,
+              125.53
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              57.71,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              84.86,
+              2.2
+            ]
+          },
+          "triangles": 24436
+        },
+        "female_S": {
+          "asset": "/assets/3d/dresses/glb/dress_maxi_female_S.glb",
+          "sha256": "36f8ecbe5f8eb6c1ed0f7d1e6511726ec9076d606a7ed6c6b127158c09562112",
+          "panelCm": {
+            "front": [
+              67.45,
+              124.65
+            ],
+            "back": [
+              67.75,
+              125.51
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              57.71,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              80.45,
+              2.2
+            ]
+          },
+          "triangles": 24404
+        },
+        "female_XL": {
+          "asset": "/assets/3d/dresses/glb/dress_maxi_female_XL.glb",
+          "sha256": "eb9660a27a9925ff2787e9dfc4fe80cc25a3879fbea6a32a542255c729bec6de",
+          "panelCm": {
+            "front": [
+              75.04,
+              124.55
+            ],
+            "back": [
+              76.19,
+              125.6
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              58.05,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              93.66,
+              2.2
+            ]
+          },
+          "triangles": 24500
+        },
+        "female_XS": {
+          "asset": "/assets/3d/dresses/glb/dress_maxi_female_XS.glb",
+          "sha256": "b7a4767f4ad024d481e8ea604fadb666d9e3ac01256b83c52bdb214290b3b94a",
+          "panelCm": {
+            "front": [
+              63.41,
+              124.67
+            ],
+            "back": [
+              63.64,
+              125.44
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              57.71,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              76.03,
+              2.2
+            ]
+          },
+          "triangles": 24404
+        },
+        "female_XXL": {
+          "asset": "/assets/3d/dresses/glb/dress_maxi_female_XXL.glb",
+          "sha256": "d0a28f01d2beafcccc6ea8614ccfc5697187dbbdff30ac09caf3af6de83f38b3",
+          "panelCm": {
+            "front": [
+              77.02,
+              124.52
+            ],
+            "back": [
+              78.46,
+              125.65
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              57.71,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              97.49,
+              2.2
+            ]
+          },
+          "triangles": 24532
+        }
+      }
+    },
+    {
+      "id": "dress-midi",
+      "category": "Dress",
+      "dressStyle": "midi",
+      "version": "retail-panels-v2-uv1",
+      "resolution": 2048,
+      "printableMaterials": [
+        "Fabric_Atlas",
+        "Fabric_Trim"
+      ],
+      "panels": [
+        {
+          "id": "front",
+          "rect": [
+            0,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "back",
+          "rect": [
+            0.5,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "leftSleeve",
+          "rect": [
+            0,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "rightSleeve",
+          "rect": [
+            0.26,
+            0.06,
+            0.24,
+            0.34
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "collar",
+          "rect": [
+            0.52,
+            0.32,
+            0.46,
+            0.08
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "waistband",
+          "rect": [
+            0,
+            0.005000000000000039,
+            1,
+            0.04
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        }
+      ],
+      "mask": "/assets/3d/studio/dress-midi/mask.png",
+      "guidePng": "/assets/3d/studio/dress-midi/guide.png",
+      "guideSvg": "/assets/3d/studio/dress-midi/guide.svg",
+      "blank": "/assets/3d/studio/dress-midi/blank.png",
+      "example": "/assets/3d/studio/dress-midi/example.png",
+      "variants": {
+        "female_L": {
+          "asset": "/assets/3d/dresses/glb/dress_midi_female_L.glb",
+          "sha256": "d3c0e93abb38e8d4b5c89da40363533f5ed7230120522a1a45488ade6a45825a",
+          "panelCm": {
+            "front": [
+              60.71,
+              109.15
+            ],
+            "back": [
+              61.89,
+              109.52
+            ],
+            "leftSleeve": [
+              34.69,
+              42.58
+            ],
+            "rightSleeve": [
+              34.69,
+              42.59
+            ],
+            "collar": [
+              44.01,
+              1.44
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              86.88,
+              2.19
+            ]
+          },
+          "triangles": 28172
+        },
+        "female_M": {
+          "asset": "/assets/3d/dresses/glb/dress_midi_female_M.glb",
+          "sha256": "4e85c555a4370740b8c3d8cdda678bcff84fbe2aa5901b6a5fdb9638ab371ac1",
+          "panelCm": {
+            "front": [
+              59.06,
+              109.2
+            ],
+            "back": [
+              60.06,
+              109.49
+            ],
+            "leftSleeve": [
+              33.87,
+              42.6
+            ],
+            "rightSleeve": [
+              33.87,
+              42.61
+            ],
+            "collar": [
+              43.92,
+              1.45
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              82.51,
+              2.19
+            ]
+          },
+          "triangles": 28140
+        },
+        "female_S": {
+          "asset": "/assets/3d/dresses/glb/dress_midi_female_S.glb",
+          "sha256": "6448cbae88a6122206b25205b1cba2ccd498ff7dbb58a4e3628681da32d71736",
+          "panelCm": {
+            "front": [
+              55.24,
+              109.21
+            ],
+            "back": [
+              56.03,
+              109.57
+            ],
+            "leftSleeve": [
+              33.06,
+              42.62
+            ],
+            "rightSleeve": [
+              33.05,
+              42.63
+            ],
+            "collar": [
+              43.84,
+              1.5
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              78.12,
+              2.2
+            ]
+          },
+          "triangles": 28104
+        },
+        "female_XL": {
+          "asset": "/assets/3d/dresses/glb/dress_midi_female_XL.glb",
+          "sha256": "d9dfc94ee774fa0a2916c70487ed23bd5f3e68c0ae037a12cd94bc8fa6b4023d",
+          "panelCm": {
+            "front": [
+              62.73,
+              109.12
+            ],
+            "back": [
+              64.06,
+              109.54
+            ],
+            "leftSleeve": [
+              35.63,
+              42.57
+            ],
+            "rightSleeve": [
+              35.64,
+              42.57
+            ],
+            "collar": [
+              44.04,
+              1.43
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              91.25,
+              2.19
+            ]
+          },
+          "triangles": 28200
+        },
+        "female_XS": {
+          "asset": "/assets/3d/dresses/glb/dress_midi_female_XS.glb",
+          "sha256": "4b1d979b6cbb42806f09171906f749865386669f25ec952e0c257fbaad296f87",
+          "panelCm": {
+            "front": [
+              51.71,
+              109.25
+            ],
+            "back": [
+              52.68,
+              109.65
+            ],
+            "leftSleeve": [
+              32.25,
+              42.64
+            ],
+            "rightSleeve": [
+              32.23,
+              42.64
+            ],
+            "collar": [
+              43.74,
+              1.53
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              73.74,
+              2.19
+            ]
+          },
+          "triangles": 28092
+        },
+        "female_XXL": {
+          "asset": "/assets/3d/dresses/glb/dress_midi_female_XXL.glb",
+          "sha256": "406ef9d6333c86b421d60efe82ec5b7e860d3e6eb601d3bdd6b760422b079272",
+          "panelCm": {
+            "front": [
+              64.67,
+              109.09
+            ],
+            "back": [
+              66.21,
+              109.56
+            ],
+            "leftSleeve": [
+              36.6,
+              42.55
+            ],
+            "rightSleeve": [
+              36.62,
+              42.55
+            ],
+            "collar": [
+              44.07,
+              1.42
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              95.6,
+              2.19
+            ]
+          },
+          "triangles": 28172
+        }
+      }
+    },
+    {
+      "id": "dress-knee-length",
+      "category": "Dress",
+      "dressStyle": "knee-length",
+      "version": "retail-panels-v2-uv1",
+      "resolution": 2048,
+      "printableMaterials": [
+        "Fabric_Atlas",
+        "Fabric_Trim"
+      ],
+      "panels": [
+        {
+          "id": "front",
+          "rect": [
+            0,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "back",
+          "rect": [
+            0.5,
+            0.42000000000000004,
+            0.5,
+            0.58
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "collar",
+          "rect": [
+            0.52,
+            0.32,
+            0.46,
+            0.08
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        },
+        {
+          "id": "waistband",
+          "rect": [
+            0,
+            0.005000000000000039,
+            1,
+            0.04
+          ],
+          "safeInsetPixels": 8,
+          "orientation": "upright outward; wearer left/right",
+          "seams": "panel boundaries; motif registration requires manual review"
+        }
+      ],
+      "mask": "/assets/3d/studio/dress-knee-length/mask.png",
+      "guidePng": "/assets/3d/studio/dress-knee-length/guide.png",
+      "guideSvg": "/assets/3d/studio/dress-knee-length/guide.svg",
+      "blank": "/assets/3d/studio/dress-knee-length/blank.png",
+      "example": "/assets/3d/studio/dress-knee-length/example.png",
+      "variants": {
+        "female_L": {
+          "asset": "/assets/3d/dresses/glb/dress_knee-length_female_L.glb",
+          "sha256": "8d6361d5046ac46368b071210c79c3e2569679baa5bcfb9c4cd430e19c1e6ebb",
+          "panelCm": {
+            "front": [
+              55.55,
+              90.2
+            ],
+            "back": [
+              55.62,
+              89.25
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              58.05,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              89.26,
+              2.19
+            ]
+          },
+          "triangles": 23516
+        },
+        "female_M": {
+          "asset": "/assets/3d/dresses/glb/dress_knee-length_female_M.glb",
+          "sha256": "5b7ff6a166912093d2bae6bcb456026219d1dbb93eec678426f9aa2c196dc28f",
+          "panelCm": {
+            "front": [
+              53.33,
+              90.2
+            ],
+            "back": [
+              53.37,
+              89.23
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              58.05,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              84.93,
+              2.19
+            ]
+          },
+          "triangles": 23484
+        },
+        "female_S": {
+          "asset": "/assets/3d/dresses/glb/dress_knee-length_female_S.glb",
+          "sha256": "46606252c84a1c591dac00880eb32e904c61fd94d9f9b90b37f38bbaaf39ff3c",
+          "panelCm": {
+            "front": [
+              50.98,
+              90.2
+            ],
+            "back": [
+              51.02,
+              89.22
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              57.71,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              80.61,
+              2.19
+            ]
+          },
+          "triangles": 23484
+        },
+        "female_XL": {
+          "asset": "/assets/3d/dresses/glb/dress_knee-length_female_XL.glb",
+          "sha256": "9cd14c00ca3879bf64f9b22aac4511914a108447239a66162fe5d3bc59f631ad",
+          "panelCm": {
+            "front": [
+              57.75,
+              90.2
+            ],
+            "back": [
+              57.86,
+              89.26
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              58.05,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              93.58,
+              2.19
+            ]
+          },
+          "triangles": 23548
+        },
+        "female_XS": {
+          "asset": "/assets/3d/dresses/glb/dress_knee-length_female_XS.glb",
+          "sha256": "e2d6e7c4394b739db2772a828b2a069b06dfc70a52a1b6e698db2f931818b6db",
+          "panelCm": {
+            "front": [
+              48.67,
+              90.16
+            ],
+            "back": [
+              48.68,
+              89.2
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              57.39,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              76.22,
+              2.19
+            ]
+          },
+          "triangles": 23452
+        },
+        "female_XXL": {
+          "asset": "/assets/3d/dresses/glb/dress_knee-length_female_XXL.glb",
+          "sha256": "915c994d6e85f11a202fc90491e46901c139ab9c6cb9d4b34e6d6ae8979409f8",
+          "panelCm": {
+            "front": [
+              60.01,
+              90.21
+            ],
+            "back": [
+              60.11,
+              89.28
+            ],
+            "leftSleeve": [
+              30,
+              50
+            ],
+            "rightSleeve": [
+              30,
+              50
+            ],
+            "collar": [
+              57.71,
+              1.63
+            ],
+            "leftCuff": [
+              30,
+              50
+            ],
+            "rightCuff": [
+              30,
+              50
+            ],
+            "waistband": [
+              97.9,
+              2.19
+            ]
+          },
+          "triangles": 23580
+        }
+      }
+    }
+  ]
+}
