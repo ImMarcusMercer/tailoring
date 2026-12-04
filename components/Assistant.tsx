@@ -7,10 +7,10 @@ type Message = { role: "user" | "assistant"; content: string };
 
 const welcome: Message = {
   role: "assistant",
-  content: "Hi! I can help with current published designs and prices, orders, jersey details, pickup dates, payments, measurements, and account settings.",
+  content: "Hi! I can help with Design Studio, creating and submitting designs for review, published designs and prices, orders, pickup, measurements, payments, and account settings.",
 };
 
-const suggestions = ["How do I place a jersey order?", "What details are needed for each jersey?", "How do I enable MFA?"];
+const suggestions = ["How do I place a jersey order?", "What details are needed for each jersey?", "Can I submit my own design for review?"];
 
 export default function Assistant() {
   const { state, user } = useShop();
