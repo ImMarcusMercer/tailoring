@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import PageHeader from "./PageHeader";
+import {garmentLabel} from "@/lib/dress-styles";
 import Garment3D from "./Garment3D";
 import { useShop } from "./ShopProvider";
 import { assetUrl } from "@/lib/assets";
@@ -142,7 +143,7 @@ export function Orders() {
                 .filter((i) => i.order_id === o.id)
                 .map((i) => (
                   <div key={i.id}>
-                    {i.garment_type} · {i.selected_size} × {i.quantity}
+                    {i.studio_snapshot?.dressStyle?`${i.garment_type} (${garmentLabel('Dress',i.studio_snapshot.dressStyle)})`:i.garment_type} · {i.selected_size} × {i.quantity}
                   </div>
                 ))}
             </td>
@@ -582,10 +583,10 @@ export function OrderDetails({ id }: { id: string }) {
       {orderItems.map((i) => (
           <section className="glass card editor" key={i.id}>
             <h2>
-              {i.garment_type} · {i.selected_size} × {i.quantity}
+              {i.studio_snapshot?.dressStyle?`${i.garment_type} (${garmentLabel('Dress',i.studio_snapshot.dressStyle)})`:i.garment_type} · {i.selected_size} × {i.quantity}
             </h2>
             <p>{currency(i.unit_price)} per item</p>
-            {i.studio_snapshot && <details><summary>View saved design revision {i.studio_snapshot.revision}</summary><p>This preview uses the artwork revision saved with this order.</p><div className="preview-3d"><Garment3D size={i.selected_size} category={i.studio_snapshot.category || state.designs.find(d=>d.id===i.design_id)?.category} atlasImage={assetUrl(i.studio_snapshot.atlasUrl)} atlasVariants={i.studio_snapshot.variantAtlases} /></div></details>}
+            {i.studio_snapshot && <details><summary>View saved design revision {i.studio_snapshot.revision}</summary><p>This preview uses the artwork revision saved with this order.</p><div className="preview-3d"><Garment3D dressStyle={i.studio_snapshot.dressStyle} size={i.selected_size} category={i.studio_snapshot.category || state.designs.find(d=>d.id===i.design_id)?.category} atlasImage={assetUrl(i.studio_snapshot.atlasUrl)} atlasVariants={i.studio_snapshot.variantAtlases} /></div></details>}
             {i.measurement_profile_id && (
               <p>
                 Measurements:{" "}

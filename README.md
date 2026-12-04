@@ -298,6 +298,9 @@ If all commands pass, push the project to your Git provider and redeploy Vercel.
 /settings
 ```
 
+The dress collection's implementation, asset coverage, rebuild steps, screenshots
+and validation notes are in [docs/DRESS_COLLECTION.md](docs/DRESS_COLLECTION.md).
+
 ## Security notes
 
 - Keep `.env.local` out of Git.

@@ -78,7 +78,7 @@ export const designSchema = z.object({
   front_asset_path: z.string().nullable(),
   back_asset_path: z.string().nullable(),
   model_asset_path: z.string().nullable().default(null),
-  studio_snapshot: z.object({ draftId:z.string(), revision:z.number(), templateVersion:z.string(), category:z.string().optional(), atlasUrl:z.string(), variantAtlases:z.record(z.string(),z.string()).optional(), document:z.unknown().optional() }).nullable().optional(),
+  studio_snapshot: z.object({ draftId:z.string(), revision:z.number(), templateVersion:z.string(), category:z.string().optional(), dressStyle:z.string().optional(), atlasUrl:z.string(), variantAtlases:z.record(z.string(),z.string()).optional(), document:z.unknown().optional() }).nullable().optional(),
   is_published: z.boolean(),
   available_sizes: z
     .array(z.enum(sizes))

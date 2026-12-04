@@ -25,6 +25,8 @@ test('108 fitted template mappings resolve actual assets and preserve physical l
     const t = templateFor(category);
     assert.equal(Object.keys(t.variants).length, 12);
     const doc = createStudioDocument(category as ReturnType<typeof createStudioDocument>['category']);
+    // This test intentionally covers the original twelve-fit family contract.
+    doc.dressStyle=undefined;
     const layer = { id: crypto.randomUUID(), name: 'Logo', type: 'shape' as const, text: '', color: '#ffffff', panel: 'front' as const, x: .5, y: .5, widthCm: 8, heightCm: 4, rotation: 0, opacity: 1, visible: true, locked: false, fit: 'contain' as const, font: 'Arial' as const };
     for (const size of ['XS', 'XXL'] as const) {
         doc.size = size;

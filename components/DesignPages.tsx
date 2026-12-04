@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PageHeader from "./PageHeader";
+import {garmentLabel} from "@/lib/dress-styles";
 import Garment3D from "./Garment3D";
 import CatalogGarmentPreview from "./CatalogGarmentPreview";
 import { useShop } from "./ShopProvider";
@@ -86,7 +87,7 @@ export function Designs() {
               </div>
               <div className="design-body">
                 <h3>{d.name}</h3>
-                <p>{d.category}</p>
+                <p>{garmentLabel(d.category,d.studio_snapshot?.dressStyle)}</p>
                 <div className="design-meta">
                   <span>{currency(d.base_price)}</span>
                   <span>
@@ -129,7 +130,7 @@ function DesignPreview({ id, initialMode, onClose }: { id: string; initialMode:'
   return (
     <LiquidDialog open onClose={onClose} title={`${d.name} design preview`} className="design-dialog">
       <div className="dialog-top">
-        <strong>{d.category}</strong>
+        <strong>{garmentLabel(d.category,d.studio_snapshot?.dressStyle)}</strong>
         <Link className="btn btn-ghost" href={`/designs/studio?design=${encodeURIComponent(d.id)}`}>Use this Design</Link>
         <button className="btn btn-ghost" onClick={onClose} aria-label="Close preview">Close</button>
       </div>
@@ -145,6 +146,7 @@ function DesignPreview({ id, initialMode, onClose }: { id: string; initialMode:'
             modelPath={d.model_asset_path}
             atlasImage={d.studio_snapshot ? imageUrl(d.studio_snapshot.atlasUrl) : undefined}
             atlasVariants={d.studio_snapshot?.variantAtlases}
+            dressStyle={d.studio_snapshot?.dressStyle}
             category={d.category}
             sex={previewSex}
             onSexChange={setPreviewSex}
@@ -188,7 +190,7 @@ function DesignPreview({ id, initialMode, onClose }: { id: string; initialMode:'
           </div>
           <p className="editor">Final fit can be refined using your saved measurements or an in-shop fitting.</p>
           <div className="dialog-actions">
-            <Link className="btn btn-accent" href={`/orders/new?design=${d.id}&size=${chosen}${previewSex ? `&sex=${previewSex}` : ""}`}>
+            <Link className="btn btn-accent" href={`/orders/new?design=${d.id}&size=${chosen}${d.studio_snapshot?.dressStyle ? "&sex=female" : previewSex ? `&sex=${previewSex}` : ""}`}>
               Select {chosen} · Continue
             </Link>
           </div>

@@ -54,6 +54,8 @@
 .su-garment-settings label { display: flex; align-items: center; gap: 7px; color: #6b7e79; font-size: 12px; }
 .studio-app select, .studio-app input:not([type="checkbox"]):not([type="range"]):not([type="color"]), .studio-app textarea { min-height: 40px; border: 1px solid #ccd9d5; border-radius: 8px; padding: 8px 10px; background: #fff; color: #233d3a; max-width: 100%; }
 .su-garment-settings select { font-size: 13px; font-weight: 600; }
+.su-garment-settings .su-dress-style { display: grid; grid-template-columns: auto minmax(170px,1fr); gap: 2px 7px; }
+.su-dress-style small { grid-column: 2; font-size: 10px; }
 .su-announcements { flex-shrink: 0; background: #edf6f1; max-height: 82px; overflow: auto; }
 .su-announcements p { font-size: 12px; margin: 0; padding: 7px 24px; }
 .su-announcements p.field-error { background: #fff1ed; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -223,6 +225,11 @@
   .su-garment-settings { flex: 1; display: grid; grid-template-columns: 1.5fr 1fr .75fr; }
   .su-garment-settings label { min-width: 0; }
   .su-garment-settings select { width: 100%; min-width: 0; padding: 7px; font-size: 12px; min-height: 38px; }
+  .su-dress-settings { grid-template-columns: 1.3fr 1fr .8fr; gap: 7px; }
+  .su-dress-settings label, .su-garment-settings .su-dress-style { display: flex; flex-direction: column; align-items: stretch; gap: 2px; font-size: 11px; }
+  .su-dress-settings .su-dress-style { grid-column: 1 / -1; order: -1; }
+  .su-dress-settings select { max-width: none; }
+  .su-dress-style small { display: none; }
   .su-help-button { display: inline-flex !important; }
   .su-announcements { max-height: 62px; }
   .su-announcements p { padding: 6px 12px; font-size: 11px; }

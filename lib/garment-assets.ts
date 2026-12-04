@@ -1,3 +1,4 @@
+import {dressStyleFor} from "./dress-styles";
 const categorySlugs: Record<string, string> = {
   "Dress Shirt": "dress-shirt",
   Polo: "polo",
@@ -25,7 +26,8 @@ export function mannequinTemplatePath(sex: PreviewSex, size: string) {
   return `/assets/3d/v2/glb/mannequin_${sex}_${supportedSize}.glb`;
 }
 
-export function garmentTemplatePath(category: string | undefined, size: string, gender: PreviewSex = "male") {
+export function garmentTemplatePath(category: string | undefined, size: string, gender: PreviewSex = "male", dressStyle?: string) {
+  if(category==="Dress" && dressStyleFor(dressStyle)){if(gender!=="female" || !(previewSizes as readonly string[]).includes(size))return undefined;return `/assets/3d/dresses/glb/dress_${dressStyle}_female_${size}.glb`;}
   const slug = categorySlugs[category || ""];
   if (!slug || !["XS", "S", "M", "L", "XL", "XXL"].includes(size)) return undefined;
   const directory = ["Sleeveless Jersey", "Shorts"].includes(category || "") ? "additions" : "v2";

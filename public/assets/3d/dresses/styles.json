@@ -1,0 +1,536 @@
+[
+  {
+    "id": "sleeveless-basic",
+    "label": "Sleeveless Dress",
+    "garmentType": "Dress",
+    "subcategory": "dresses",
+    "styleVariant": "sleeveless-basic",
+    "sleeveVariant": "none",
+    "lengthVariant": "knee",
+    "necklineVariant": "round",
+    "compatibleSizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "uvTemplateId": "dress-sleeveless-basic",
+    "mannequinCompatibility": [
+      "female"
+    ],
+    "defaultMaterialProfile": {
+      "roughness": 0.88,
+      "metalness": 0,
+      "thicknessMm": 0.65,
+      "sheen": 0.22
+    },
+    "printableRegions": [
+      "front",
+      "back",
+      "collar"
+    ],
+    "construction": "darts",
+    "geometry": {
+      "hemFlare": 0.055,
+      "waistEase": 0.016,
+      "folds": 0
+    }
+  },
+  {
+    "id": "short-sleeve",
+    "label": "Short Sleeve Dress",
+    "garmentType": "Dress",
+    "subcategory": "dresses",
+    "styleVariant": "short-sleeve",
+    "sleeveVariant": "short",
+    "lengthVariant": "knee",
+    "necklineVariant": "round",
+    "compatibleSizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "uvTemplateId": "dress-short-sleeve",
+    "mannequinCompatibility": [
+      "female"
+    ],
+    "defaultMaterialProfile": {
+      "roughness": 0.88,
+      "metalness": 0,
+      "thicknessMm": 0.65,
+      "sheen": 0.22
+    },
+    "printableRegions": [
+      "front",
+      "back",
+      "collar",
+      "leftSleeve",
+      "rightSleeve",
+      "waistband"
+    ],
+    "construction": "waist-seam",
+    "geometry": {
+      "hemFlare": 0.085,
+      "waistEase": 0.023,
+      "folds": 0
+    }
+  },
+  {
+    "id": "long-sleeve",
+    "label": "Long Sleeve Dress",
+    "garmentType": "Dress",
+    "subcategory": "dresses",
+    "styleVariant": "long-sleeve",
+    "sleeveVariant": "long",
+    "lengthVariant": "midi",
+    "necklineVariant": "boat",
+    "compatibleSizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "uvTemplateId": "dress-long-sleeve",
+    "mannequinCompatibility": [
+      "female"
+    ],
+    "defaultMaterialProfile": {
+      "roughness": 0.88,
+      "metalness": 0,
+      "thicknessMm": 0.65,
+      "sheen": 0.22
+    },
+    "printableRegions": [
+      "front",
+      "back",
+      "collar",
+      "leftSleeve",
+      "rightSleeve",
+      "leftCuff",
+      "rightCuff"
+    ],
+    "construction": "cuffs",
+    "geometry": {
+      "hemFlare": 0.12,
+      "waistEase": 0.025,
+      "folds": 8
+    }
+  },
+  {
+    "id": "a-line",
+    "label": "A-Line Dress",
+    "garmentType": "Dress",
+    "subcategory": "dresses",
+    "styleVariant": "a-line",
+    "sleeveVariant": "none",
+    "lengthVariant": "knee",
+    "necklineVariant": "v",
+    "compatibleSizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "uvTemplateId": "dress-a-line",
+    "mannequinCompatibility": [
+      "female"
+    ],
+    "defaultMaterialProfile": {
+      "roughness": 0.88,
+      "metalness": 0,
+      "thicknessMm": 0.65,
+      "sheen": 0.22
+    },
+    "printableRegions": [
+      "front",
+      "back",
+      "collar"
+    ],
+    "construction": "princess-seams",
+    "geometry": {
+      "hemFlare": 0.19,
+      "waistEase": 0.027,
+      "folds": 6
+    }
+  },
+  {
+    "id": "fit-and-flare",
+    "label": "Fit-and-Flare Dress",
+    "garmentType": "Dress",
+    "subcategory": "dresses",
+    "styleVariant": "fit-and-flare",
+    "sleeveVariant": "short",
+    "lengthVariant": "knee",
+    "necklineVariant": "square",
+    "compatibleSizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "uvTemplateId": "dress-fit-and-flare",
+    "mannequinCompatibility": [
+      "female"
+    ],
+    "defaultMaterialProfile": {
+      "roughness": 0.88,
+      "metalness": 0,
+      "thicknessMm": 0.65,
+      "sheen": 0.22
+    },
+    "printableRegions": [
+      "front",
+      "back",
+      "collar",
+      "leftSleeve",
+      "rightSleeve",
+      "waistband"
+    ],
+    "construction": "waist-seam",
+    "geometry": {
+      "hemFlare": 0.31,
+      "waistEase": 0.012,
+      "folds": 16
+    }
+  },
+  {
+    "id": "shift",
+    "label": "Shift Dress",
+    "garmentType": "Dress",
+    "subcategory": "dresses",
+    "styleVariant": "shift",
+    "sleeveVariant": "short",
+    "lengthVariant": "above-knee",
+    "necklineVariant": "boat",
+    "compatibleSizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "uvTemplateId": "dress-shift",
+    "mannequinCompatibility": [
+      "female"
+    ],
+    "defaultMaterialProfile": {
+      "roughness": 0.88,
+      "metalness": 0,
+      "thicknessMm": 0.65,
+      "sheen": 0.22
+    },
+    "printableRegions": [
+      "front",
+      "back",
+      "collar",
+      "leftSleeve",
+      "rightSleeve"
+    ],
+    "construction": "pockets",
+    "geometry": {
+      "hemFlare": 0.035,
+      "waistEase": 0.085,
+      "folds": 0
+    }
+  },
+  {
+    "id": "sheath",
+    "label": "Sheath Dress",
+    "garmentType": "Dress",
+    "subcategory": "dresses",
+    "styleVariant": "sheath",
+    "sleeveVariant": "none",
+    "lengthVariant": "knee",
+    "necklineVariant": "square",
+    "compatibleSizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "uvTemplateId": "dress-sheath",
+    "mannequinCompatibility": [
+      "female"
+    ],
+    "defaultMaterialProfile": {
+      "roughness": 0.88,
+      "metalness": 0,
+      "thicknessMm": 0.65,
+      "sheen": 0.22
+    },
+    "printableRegions": [
+      "front",
+      "back",
+      "collar"
+    ],
+    "construction": "princess-seams",
+    "geometry": {
+      "hemFlare": 0.018,
+      "waistEase": 0.012,
+      "folds": 0
+    }
+  },
+  {
+    "id": "polo",
+    "label": "Polo Dress",
+    "garmentType": "Dress",
+    "subcategory": "dresses",
+    "styleVariant": "polo",
+    "sleeveVariant": "short",
+    "lengthVariant": "above-knee",
+    "necklineVariant": "polo",
+    "compatibleSizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "uvTemplateId": "dress-polo",
+    "mannequinCompatibility": [
+      "female"
+    ],
+    "defaultMaterialProfile": {
+      "roughness": 0.88,
+      "metalness": 0,
+      "thicknessMm": 0.65,
+      "sheen": 0.22
+    },
+    "printableRegions": [
+      "front",
+      "back",
+      "collar",
+      "leftSleeve",
+      "rightSleeve"
+    ],
+    "construction": "placket",
+    "geometry": {
+      "hemFlare": 0.05,
+      "waistEase": 0.035,
+      "folds": 0
+    }
+  },
+  {
+    "id": "shirt-dress",
+    "label": "Shirt Dress",
+    "garmentType": "Dress",
+    "subcategory": "dresses",
+    "styleVariant": "shirt-dress",
+    "sleeveVariant": "long",
+    "lengthVariant": "knee",
+    "necklineVariant": "collared",
+    "compatibleSizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "uvTemplateId": "dress-shirt-dress",
+    "mannequinCompatibility": [
+      "female"
+    ],
+    "defaultMaterialProfile": {
+      "roughness": 0.88,
+      "metalness": 0,
+      "thicknessMm": 0.65,
+      "sheen": 0.22
+    },
+    "printableRegions": [
+      "front",
+      "back",
+      "collar",
+      "leftSleeve",
+      "rightSleeve",
+      "leftCuff",
+      "rightCuff",
+      "waistband"
+    ],
+    "construction": "buttons-sash",
+    "geometry": {
+      "hemFlare": 0.15,
+      "waistEase": 0.045,
+      "folds": 10
+    }
+  },
+  {
+    "id": "empire-waist",
+    "label": "Empire Waist Dress",
+    "garmentType": "Dress",
+    "subcategory": "dresses",
+    "styleVariant": "empire-waist",
+    "sleeveVariant": "short",
+    "lengthVariant": "midi",
+    "necklineVariant": "round",
+    "compatibleSizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "uvTemplateId": "dress-empire-waist",
+    "mannequinCompatibility": [
+      "female"
+    ],
+    "defaultMaterialProfile": {
+      "roughness": 0.88,
+      "metalness": 0,
+      "thicknessMm": 0.65,
+      "sheen": 0.22
+    },
+    "printableRegions": [
+      "front",
+      "back",
+      "collar",
+      "leftSleeve",
+      "rightSleeve",
+      "waistband"
+    ],
+    "construction": "high-waist",
+    "geometry": {
+      "hemFlare": 0.26,
+      "waistEase": 0.035,
+      "folds": 20
+    }
+  },
+  {
+    "id": "maxi",
+    "label": "Maxi Dress",
+    "garmentType": "Dress",
+    "subcategory": "dresses",
+    "styleVariant": "maxi",
+    "sleeveVariant": "none",
+    "lengthVariant": "maxi",
+    "necklineVariant": "v",
+    "compatibleSizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "uvTemplateId": "dress-maxi",
+    "mannequinCompatibility": [
+      "female"
+    ],
+    "defaultMaterialProfile": {
+      "roughness": 0.88,
+      "metalness": 0,
+      "thicknessMm": 0.65,
+      "sheen": 0.22
+    },
+    "printableRegions": [
+      "front",
+      "back",
+      "collar",
+      "waistband"
+    ],
+    "construction": "waist-seam",
+    "geometry": {
+      "hemFlare": 0.23,
+      "waistEase": 0.022,
+      "folds": 12
+    }
+  },
+  {
+    "id": "midi",
+    "label": "Midi Dress",
+    "garmentType": "Dress",
+    "subcategory": "dresses",
+    "styleVariant": "midi",
+    "sleeveVariant": "short",
+    "lengthVariant": "midi",
+    "necklineVariant": "square",
+    "compatibleSizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "uvTemplateId": "dress-midi",
+    "mannequinCompatibility": [
+      "female"
+    ],
+    "defaultMaterialProfile": {
+      "roughness": 0.88,
+      "metalness": 0,
+      "thicknessMm": 0.65,
+      "sheen": 0.22
+    },
+    "printableRegions": [
+      "front",
+      "back",
+      "collar",
+      "leftSleeve",
+      "rightSleeve",
+      "waistband"
+    ],
+    "construction": "waist-seam",
+    "geometry": {
+      "hemFlare": 0.16,
+      "waistEase": 0.02,
+      "folds": 10
+    }
+  },
+  {
+    "id": "knee-length",
+    "label": "Knee-Length Dress",
+    "garmentType": "Dress",
+    "subcategory": "dresses",
+    "styleVariant": "knee-length",
+    "sleeveVariant": "none",
+    "lengthVariant": "knee",
+    "necklineVariant": "boat",
+    "compatibleSizes": [
+      "XS",
+      "S",
+      "M",
+      "L",
+      "XL",
+      "XXL"
+    ],
+    "uvTemplateId": "dress-knee-length",
+    "mannequinCompatibility": [
+      "female"
+    ],
+    "defaultMaterialProfile": {
+      "roughness": 0.88,
+      "metalness": 0,
+      "thicknessMm": 0.65,
+      "sheen": 0.22
+    },
+    "printableRegions": [
+      "front",
+      "back",
+      "collar",
+      "waistband"
+    ],
+    "construction": "sash",
+    "geometry": {
+      "hemFlare": 0.115,
+      "waistEase": 0.024,
+      "folds": 8
+    }
+  }
+]
