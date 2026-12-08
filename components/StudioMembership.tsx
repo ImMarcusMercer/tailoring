@@ -29,7 +29,7 @@ export default function StudioMembershipProvider({children}:{children:ReactNode}
  const openPlans=useCallback(()=>setOpen(true),[]);
  return <MembershipContext.Provider value={{membership,error,refresh,openPlans}}>{children}{!user.guest&&open&&<PlanDialog onClose={()=>setOpen(false)}/>}</MembershipContext.Provider>;
 }
-export function StudioMembershipSummary({compact=false,hideAction=false}:{compact?:boolean;hideAction?:boolean}){
+export function StudioMembershipSummary({compact=false,hideAction=false,hideWarning=false}:{compact?:boolean;hideAction?:boolean;hideWarning?:boolean}){
  const {user}=useShop(),{membership,error,refresh,openPlans}=useStudioMembership();
  if(user.role!=='customer'||user.guest)return null;
  if(error)return <section className="studio-capacity" role="alert"><p>{error}</p><button className="btn btn-ghost" onClick={()=>void refresh()}>Retry design slots</button></section>;
@@ -39,7 +39,7 @@ export function StudioMembershipSummary({compact=false,hideAction=false}:{compac
   <div className="studio-capacity-heading"><div><strong>{used} / {limit===null?'Unlimited':limit} saved designs</strong><span>{studioPlanNames[plan]}{membership.isDemo?' · Demo membership':''}</span></div>{!hideAction&&<button className="btn btn-ghost" onClick={openPlans}>{plan==='free'?'Upgrade slots':'Manage plan'}</button>}</div>
   {!compact&&<><p>Each saved garment uses one slot. Revisions and browser recovery use no extra slots. Catalog browsing stays free.</p>
    {limit!==null&&<div className="studio-slot-grid" aria-label={`${limit} available design slots`}>{Array.from({length:limit},(_,i)=><div key={i} className={`studio-slot ${i<used?'is-used':''}`}><b>Slot {i+1}</b><span>{i<used?'In use':'Available'}</span></div>)}</div>}
-   {limit!==null&&used>=limit&&<p className="studio-capacity-warning">{used>limit?'Your existing designs are kept.':'All your slots are in use.'} You can keep editing saved designs; upgrade to save another one.</p>}
+   {!hideWarning&&limit!==null&&used>=limit&&<p className="studio-capacity-warning">{used>limit?'Your existing designs are kept.':'All your slots are in use.'} You can keep editing saved designs; upgrade to save another one.</p>}
   </>}
  </section>;
 }
