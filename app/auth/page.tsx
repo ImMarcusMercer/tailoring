@@ -1,4 +1,5 @@
 "use client";
+import BrandLogo from "@/components/BrandLogo";
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useMemo, useState } from "react";
@@ -117,14 +118,14 @@ function AuthPageContent() {
   return (
     <main className="auth-shell">
       <section className="glass auth-card">
-        <div className="brand-mark">ST</div>
+        <BrandLogo />
         <h1>{mode === "login" ? "Welcome back" : mode === "signup" ? "Create account" : "Reset password"}</h1>
         <p className="muted">
           {mode === "signup"
-            ? "Create your Salapang Tailors customer account to place and track orders."
+            ? "Create your Quijada Tailors customer account to place and track orders."
             : mode === "reset"
               ? "Enter your email and we’ll send you a secure recovery link."
-              : "Sign in to your Salapang Tailors account."}
+              : "Sign in to your Quijada Tailors account."}
         </p>
 
         <form onSubmit={onSubmit} noValidate>

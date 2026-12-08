@@ -43,7 +43,7 @@ export function parseStudioModelGlb(buffer:ArrayBuffer):StudioTransfer{
  if(!json||typeof json!=='object'||!Array.isArray(json.scenes))throw new Error('No Studio design was found in this model.');
  for(const key of ['buffers','images'])if(Array.isArray(json[key])&&(json[key] as {uri?:unknown}[]).some(item=>item?.uri!==undefined))throw new Error('Only self-contained Studio GLB models are supported.');
  const scene=json.scenes[typeof json.scene==='number'?json.scene:0] as {extras?:{salapangStudio?:unknown}}|undefined;
- if(!scene?.extras?.salapangStudio)throw new Error('This GLB has no editable Studio design. Import a model exported from Salapang Studio.');
+ if(!scene?.extras?.salapangStudio)throw new Error('This GLB has no editable Studio design. Import a model exported from Quijada Studio.');
  return validateStudioTransfer(scene.extras.salapangStudio);
 }
-export function studioExportName(name:string){return (name.normalize('NFKC').replace(/[^\p{L}\p{N}_-]+/gu,'-').replace(/^-|-$/g,'').slice(0,80)||'salapang-design');}
+export function studioExportName(name:string){return (name.normalize('NFKC').replace(/[^\p{L}\p{N}_-]+/gu,'-').replace(/^-|-$/g,'').slice(0,80)||'quijada-design');}

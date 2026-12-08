@@ -77,7 +77,7 @@ export async function exportStudioReference(documents:StudioDocument[],notes:str
   documents.forEach((d,i)=>{ctx.fillStyle=d.baseColor;ctx.fillRect(60,1680+i*60,36,36);ctx.strokeStyle='#52636b';ctx.strokeRect(60,1680+i*60,36,36);ctx.fillStyle='#172c3a';wrap(ctx,`${d.name} | Base ${d.baseColor.toUpperCase()} | ${d.layers.filter(l=>l.visible).length} visible artwork layers`,115,1710+i*60,2800,36,1);});
   ctx.fillStyle='#52636b';ctx.font='26px "Noto Sans", Arial';wrap(ctx,notes?`Printing department notes: ${notes}`:'Review placement, wording, colors and garment selection against the approved shop specification.',60,1835,2850,32,5);
   ctx.fillStyle='#172c3a';ctx.font='bold 30px "Noto Sans", Arial';ctx.fillText('REFERENCE ONLY - NOT PRINT-READY ARTWORK',60,2020);
-  ctx.font='24px "Noto Sans", Arial';ctx.fillText(`Salapang Tailors | ${new Date().toLocaleString('en-PH',{timeZone:'Asia/Manila'})}`,60,2070);
+  ctx.font='24px "Noto Sans", Arial';ctx.fillText(`Quijada Tailors | ${new Date().toLocaleString('en-PH',{timeZone:'Asia/Manila'})}`,60,2070);
   progress?.('Encoding reference image...');return await studioCanvasBlob(sheet);
  }finally{renderer?.dispose();renderer?.forceContextLoss();built.dispose();sheet.width=sheet.height=0;}
 }

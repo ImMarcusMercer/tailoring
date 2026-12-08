@@ -25,5 +25,5 @@ export function readPreferences(raw: string | null): Preferences {
 }
 
 export function initials(name: string) {
-  return name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => Array.from(part)[0]).join("").toUpperCase() || "ST";
+  return name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map(part => Array.from(part)[0]).join("").toUpperCase() || "QT";
 }

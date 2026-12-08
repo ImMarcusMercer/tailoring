@@ -1,10 +1,10 @@
-# Salapang Tailors v1.3
+# Quijada Tailors v1.3
 
 For Windows testing without sign-in, see [local testing](docs/LOCAL_TESTING.md)
 and run `start.bat`. It migrates the standalone local SQL-test database and starts
 the existing browser-demo website; those data stores are separate.
 
-Salapang Tailors is a Next.js + Supabase tailoring-shop and inventory management system designed for deployment on Vercel. v1.3 adds stricter role-based access, editable account profiles, safer administrator-only custom-design creation, clearer design publishing, improved loading feedback, and consistent Liquid Glass-style floating dialogs without decorative gradients.
+Quijada Tailors is a Next.js + Supabase tailoring-shop and inventory management system designed for deployment on Vercel. v1.3 adds stricter role-based access, editable account profiles, safer administrator-only custom-design creation, clearer design publishing, improved loading feedback, and consistent Liquid Glass-style floating dialogs without decorative gradients.
 
 ## Main features
 
@@ -74,7 +74,7 @@ Use the current Supabase **publishable key** when available. The legacy anon key
 
 Never prefix a Supabase secret/service-role credential with `NEXT_PUBLIC_` and never commit a real secret to source control.
 
-The optional AI help assistant uses a server-only Google Gemini API key. It receives a fixed Salapang Tailors help policy plus an allowlisted read-only context: published product names, categories, prices and sizes, and the signed-in customer's own order summaries. It cannot access other customers' records or change shop data. Create a key in Google AI Studio, set `GEMINI_API_KEY` in local/Vercel server environment variables, and redeploy or restart the app. The key must never be exposed as `NEXT_PUBLIC_GEMINI_API_KEY`.
+The optional AI help assistant uses a server-only Google Gemini API key. It receives a fixed Quijada Tailors help policy plus an allowlisted read-only context: published product names, categories, prices and sizes, and the signed-in customer's own order summaries. It cannot access other customers' records or change shop data. Create a key in Google AI Studio, set `GEMINI_API_KEY` in local/Vercel server environment variables, and redeploy or restart the app. The key must never be exposed as `NEXT_PUBLIC_GEMINI_API_KEY`.
 
 ### Cloudflare Workers AI design drafts
 

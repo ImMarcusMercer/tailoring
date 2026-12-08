@@ -1,4 +1,4 @@
-# Salapang Design Studio implementation
+# Quijada Design Studio implementation
 
 The customer interface has since been reorganized into a garment-first guided
 studio. See [the UI revision report](DESIGN_STUDIO_UI_REVISION.md) for the current

@@ -6,7 +6,7 @@ async function advanced(page:Page){await page.getByRole('button',{name:'More des
 async function tool(page:Page,name:string){const button=page.getByRole('button',{name:name+' tool',exact:true});if(await button.getAttribute('aria-pressed')!=='true')await button.click();}
 async function review(page:Page){await page.locator('.su-header').getByRole('button',{name:'Review',exact:true}).click();}
 async function edit(page:Page){if(!(await page.locator('.su-inspector').isVisible()))await page.getByRole('button',{name:'Edit selected artwork',exact:true}).click();await page.locator('.su-inspector').getByRole('button',{name:'Edit',exact:true}).click();}
-test.beforeEach(async ({ page }) => { await page.goto('/designs/studio/editor'); await page.getByRole('button', { name: 'Start customizing', exact: true }).click(); await expect(page.getByRole('heading', { name: 'Salapang Design Studio', exact: true })).toHaveCount(1); });
+test.beforeEach(async ({ page }) => { await page.goto('/designs/studio/editor'); await page.getByRole('button', { name: 'Start customizing', exact: true }).click(); await expect(page.getByRole('heading', { name: 'Quijada Design Studio', exact: true })).toHaveCount(1); });
 
 test('rectangle, square, background masks, restore and keyboard cancellation preserve real pixels',async({page})=>{
     await page.getByLabel('Upload logo',{exact:true}).setInputFiles(fixtures+'/emblem.jpg');await page.getByRole('button',{name:'Crop / remove background',exact:true}).click();const crop=page.getByRole('dialog',{name:'Prepare logo'});

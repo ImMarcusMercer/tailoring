@@ -27,8 +27,8 @@ test('local Cloudflare opt-in preserves only the configured Cloudflare credentia
   assert.equal(enabled.NEXT_PUBLIC_SUPABASE_URL,'');assert.equal(enabled.SUPABASE_SECRET_KEY,'');assert.equal(enabled.GEMINI_API_KEY,'');assert.equal(enabled.NEXT_PUBLIC_ENABLE_DEMO_PAYMENTS,'false');
   assert.equal(localDemoEnvironment({...original,LOCAL_ENABLE_CLOUDFLARE_AI:'false'}).CLOUDFLARE_API_TOKEN,'');
 });
-test('a running isolated Salapang demo is reused, while other apps and hosted-connected servers are rejected',async()=>{
-  const response=(body='Salapang Tailors demo-owner',csp="connect-src 'self' blob:",status=200)=>async()=>new Response(body,{status,headers:{'Content-Security-Policy':csp}});
+test('a running isolated Quijada demo is reused, while other apps and hosted-connected servers are rejected',async()=>{
+  const response=(body='Quijada Tailors demo-owner',csp="connect-src 'self' blob:",status=200)=>async()=>new Response(body,{status,headers:{'Content-Security-Policy':csp}});
   assert.equal(await isRunningLocalDemo(response()),true);
   assert.equal(await isRunningLocalDemo(response('Another application')),false);
   assert.equal(await isRunningLocalDemo(response(undefined,"connect-src 'self' https://example.supabase.co")),false);

@@ -1,4 +1,4 @@
-# Salapang Tailors v1.3 features
+# Quijada Tailors v1.3 features
 
 ## Account and workspace settings
 

@@ -91,7 +91,7 @@ export function AccountSecurity({ user, section = "security" }: { user: CurrentU
       }
       const sb = createClient();
       if (!sb) throw new Error("Account security is temporarily unavailable. Please try again shortly.");
-      const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Salapang Tailors" });
+      const { data, error } = await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Quijada Tailors" });
       if (error) throw error;
       setEnrollment({ id: data.id, qr: data.totp.qr_code, secret: data.totp.secret });
     } catch (error) {

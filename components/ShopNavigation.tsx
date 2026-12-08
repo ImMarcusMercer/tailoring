@@ -113,7 +113,7 @@ export function ShopTopbar() {
         <div className="search-box">
           <input
             className="input"
-            aria-label="Search Salapang Tailors"
+            aria-label="Search Quijada Tailors"
             placeholder={isCustomerRole(user.role) ? "Search designs or my orders…" : "Search orders, customers, designs…"}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
