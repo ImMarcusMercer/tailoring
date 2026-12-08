@@ -30,7 +30,7 @@ export async function POST(request: Request) { const current = await studioAcces
         throw new Error("Confirm every missing panel before submitting.");
     const { data, error } = await current.sb.rpc("studio_save", { draft: input.id, expected_revision: input.revision, editor: input.document, atlas: input.atlasId, next_status: input.status, note: input.note });
     if (error)
-        return Response.json({ error: error.message }, { status: error.message.includes("Revision") ? 409 : 403 });
+        return Response.json({ error: error.message, ...(error.message.includes('DESIGN_SLOT_LIMIT')?{code:'DESIGN_SLOT_LIMIT'}:{}) }, { status: error.message.includes("Revision")||error.message.includes('DESIGN_SLOT_LIMIT') ? 409 : 403 });
     return Response.json({ draft: data });
 }
 catch (error) {

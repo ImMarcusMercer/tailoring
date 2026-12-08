@@ -29,6 +29,7 @@ supabase/.branches/
 /test-results/
 
 # Generated visual QA, screenshots, benchmarks and local source backups.
+/tmp/pdfs/
 # These fixtures are inputs to the browser regression tests, not test output.
 /artifacts/*
 !/artifacts/design-studio/

@@ -4,6 +4,9 @@ import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {readStudioTransfer,stageStudioImport} from '@/lib/studio-transfer-browser';
 import {Plus,Clock,FolderOpen,RefreshCw,Shirt} from 'lucide-react';
+import {StudioMembershipSummary,useStudioMembership} from './StudioMembership';
+import {hasStudioSlot} from '@/lib/studio-membership';
+import {studioSaveCapacity} from '@/lib/studio-membership-browser';
 import PageHeader from './PageHeader';
 import {useShop} from './ShopProvider';
 import {localDrafts,type StudioDraft} from '@/lib/studio-store';
@@ -11,6 +14,9 @@ import {localDrafts,type StudioDraft} from '@/lib/studio-store';
 type DesignSummary=Pick<StudioDraft,'id'|'owner_id'|'name'|'status'|'revision'|'updated_at'|'assigned_designer_id'|'assignment_notes'|'review_note'>&{category:string};
 export default function StudioHome(){
   const {user}=useShop();const router=useRouter(),importInput=useRef<HTMLInputElement>(null);
+  const {membership,openPlans}=useStudioMembership();
+  const locked=user.role==='customer'&&(!membership||!hasStudioSlot(membership));
+  const newDesign=(event:React.MouseEvent<HTMLAnchorElement>)=>{if(locked){event.preventDefault();openPlans();}};
   const [importing,setImporting]=useState(false),[importError,setImportError]=useState('');
   const [drafts,setDrafts]=useState<DesignSummary[]>([]),[recoveries,setRecoveries]=useState<StudioDraft[]>([]);
   const [tab,setTab]=useState<'recent'|'owned'|'assigned'|'review'>(user.role==='designer'?'assigned':'recent'),[search,setSearch]=useState(''),[loading,setLoading]=useState(true),[error,setError]=useState(''),[reload,setReload]=useState(0);
@@ -42,13 +48,14 @@ export default function StudioHome(){
     return tab==='recent'?matches.slice(0,12):matches;
   },[drafts,search,tab]);
   return <div className="studio-home">
-    <PageHeader title="Design Studio" subtitle="Start something new or pick up where you left off." action={<Link className="btn btn-primary" href="/designs/studio/editor?new=1"><Plus size={18}/>New design</Link>}/>
-    <input ref={importInput} className="su-visually-hidden" type="file" tabIndex={-1} aria-label="Import design model from Studio home" accept=".glb,.json" disabled={importing} onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file||importing)return;setImporting(true);setImportError('');try{const transfer=await readStudioTransfer(file),id=await stageStudioImport(user.id,transfer);router.push(`/designs/studio/editor?import=${id}`);}catch(error){setImportError(error instanceof Error?error.message:'Cannot import model.');setImporting(false);}}}/>
+    <PageHeader title="Design Studio" subtitle="Start something new or pick up where you left off." action={<Link className="btn btn-primary" href="/designs/studio/editor?new=1" onClick={newDesign}><Plus size={18}/>New design</Link>}/>
+    <input ref={importInput} className="su-visually-hidden" type="file" tabIndex={-1} aria-label="Import design model from Studio home" accept=".glb,.json" disabled={importing} onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file||importing)return;setImporting(true);setImportError('');try{await studioSaveCapacity(user);const transfer=await readStudioTransfer(file),id=await stageStudioImport(user.id,transfer);router.push(`/designs/studio/editor?import=${id}`);}catch(error){setImportError(error instanceof Error?error.message:'Cannot import model.');setImporting(false);}}}/>
     {importing&&<p role="status">Validating and opening the shared model...</p>}{importError&&<p role="alert">{importError}</p>}
+    <StudioMembershipSummary/>
     <div className="studio-home-start">
-      <Link className="glass card studio-home-new" href="/designs/studio/editor?new=1"><Plus size={28}/><h2>Create a new design</h2><p>Choose your clothing, add colors, artwork and text, and preview it in 3D.</p></Link>
+      <Link className="glass card studio-home-new" href="/designs/studio/editor?new=1" onClick={newDesign}><Plus size={28}/><h2>Create a new design</h2><p>Choose your clothing, add colors, artwork and text, and preview it in 3D.</p></Link>
       <Link className="glass card" href="/designs"><Shirt size={28}/><h2>Explore the catalog</h2><p>Find a published design and customize a private copy.</p></Link>
-      <button className="glass card studio-home-import" disabled={importing} onClick={()=>importInput.current?.click()}><FolderOpen size={28}/><h2>Import a design model</h2><p>Open a shared Studio GLB or editable JSON file as your own design.</p></button>
+      <button className="glass card studio-home-import" disabled={importing} onClick={()=>locked?openPlans():importInput.current?.click()}><FolderOpen size={28}/><h2>Import a design model</h2><p>Open a shared Studio GLB or editable JSON file as your own design.</p></button>
     </div>
     {recoveries.length>0 && <section className="studio-home-recovery" aria-label="Browser drafts"><h2>Continue on this device</h2><p className="muted">Unsaved work recovered in this browser. Account designs are listed below.</p><div className="studio-home-recovery-grid">{recoveries.map(d=>{
       const slot=d.id===`recovery-${user.id}`?'upper':d.id.endsWith('-outfit-shorts')?'Shorts':d.id.endsWith('-outfit-pants')?'Pants':d.id.startsWith(`recovery-${user.id}-archive-`)?d.id.slice(`recovery-${user.id}-`.length):null;
