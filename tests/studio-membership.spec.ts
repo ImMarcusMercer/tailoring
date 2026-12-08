@@ -17,7 +17,7 @@ test('free slots, upgrade discounts, demo activation/reset and mobile plans',asy
  const usage=page.getByRole('region',{name:'Design slot usage',exact:true});
  await expect(usage).toContainText('4 / 4 saved designs');
  await expect(usage.locator('.studio-slot:not(.is-locked)')).toHaveCount(4);
- await page.getByRole('link',{name:'New design',exact:true}).click();
+ await expect(page.getByRole('link',{name:'New design',exact:true})).toHaveCount(0);await expect(page.getByRole('button',{name:'More design slots',exact:true})).toHaveCount(0);await expect(usage.getByRole('button',{name:'Upgrade slots',exact:true})).toHaveCount(1);await page.getByRole('link',{name:/Create a new design/}).click();
  const dialog=page.getByRole('dialog',{name:'Design subscription plans',exact:true});await expect(dialog).toBeVisible();
  const ten=dialog.getByRole('article',{name:'Premium 10 plan',exact:true}),unlimited=dialog.getByRole('article',{name:'Premium Unlimited plan',exact:true}),permanent=dialog.getByRole('article',{name:'Permanent Unlimited plan',exact:true});
  await expect(ten.locator('.plan-discount')).toHaveText('15% OFF');await expect(ten.locator('s')).toContainText('299.00');await expect(ten.locator('.plan-price')).toContainText('254.15');
@@ -40,7 +40,7 @@ test('fifth save is blocked, existing revision remains editable, expired plan pr
  test.setTimeout(100000);await page.goto('/designs/studio');const ids=await seed(page,4);
  await page.goto('/designs/studio/editor?new=1');await page.getByLabel('Studio design name',{exact:true}).fill('Fifth should not save');await page.getByRole('button',{name:'Save draft',exact:true}).click();
  await expect(page.locator('.su-announcements [role=alert]')).toContainText('Design slot limit reached');
- await page.getByRole('button',{name:'View demo plans',exact:true}).click();await expect(page.getByRole('dialog',{name:'Design subscription plans'})).toBeVisible();await page.getByRole('button',{name:'Close',exact:true}).click();
+ await page.goto('/designs/studio');await page.getByRole('button',{name:'Upgrade slots',exact:true}).click();await expect(page.getByRole('dialog',{name:'Design subscription plans'})).toBeVisible();await page.getByRole('button',{name:'Close',exact:true}).click();
  await page.goto(`/designs/studio/editor?draft=${ids[0]}`);await page.getByLabel('Studio design name',{exact:true}).fill('Existing design updated');await page.getByRole('button',{name:'Save draft',exact:true}).click();await expect(page.getByLabel('Design save status')).toContainText('Saved');
  await page.evaluate(()=>localStorage.setItem('quijada-studio-demo-membership-v1:demo-customer',JSON.stringify({plan:'ten',cycle:'monthly',startedAt:'2020-01-01T00:00:00.000Z',expiresAt:'2020-02-01T00:00:00.000Z'})));
  await page.goto('/designs/studio');await expect(page.getByRole('region',{name:'Design slot usage'})).toContainText('4 / 4');await expect(page.getByRole('article')).toHaveCount(4);

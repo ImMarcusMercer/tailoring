@@ -73,11 +73,6 @@ export function Orders() {
       <PageHeader
         title="Orders"
         subtitle="Track orders, production stages and outstanding balances."
-        action={
-          <Link className="btn btn-primary" href="/designs">
-            New order
-          </Link>
-        }
       />
       <div className="filters">
         <input

@@ -1,4 +1,4 @@
-import {assistantSystemInstruction,assistantWorkflowContext} from "@/lib/assistant-guidance";
+import {assistantSystemInstruction,assistantWorkflowContext,assistantPlanAnswer} from "@/lib/assistant-guidance";
 import type {Role} from "@/lib/types";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
@@ -34,7 +34,7 @@ function jsonError(message: string, status: number) {
 }
 
 async function getAccess() {
-  if (isDemoMode()) return { authenticated: true, supabase: null, userId: "", role: "owner" as Role };
+  if (isDemoMode()) return { authenticated: true, supabase: null, userId: "", role: (process.env.DEMO_ACCOUNT_ROLE==='customer'?'customer':'owner') as Role };
   const supabase = await createClient();
   if (!supabase) return { authenticated: false, supabase: null, userId: "", role:null };
   const { data, error } = await supabase.auth.getClaims();
@@ -90,9 +90,6 @@ export async function POST(request: Request) {
   const access = await getAccess();
   if (!access.authenticated) return jsonError("Please sign in to use the assistant.", 401);
 
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) return jsonError("The assistant is not configured yet. Add GEMINI_API_KEY on the server.", 503);
-
   let body: unknown;
   try {
     body = JSON.parse((await boundedBody(request,65536)).toString());
@@ -122,6 +119,11 @@ export async function POST(request: Request) {
   if (messages[messages.length - 1]?.role !== "user") {
     return jsonError("The latest message must be from the user.", 400);
   }
+
+  const planAnswer=assistantPlanAnswer(messages[messages.length-1].content);
+  if(planAnswer)return Response.json({message:planAnswer});
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) return jsonError("The assistant is not configured yet. Add GEMINI_API_KEY on the server.", 503);
 
   let context: AssistantContext = { designs: [], own_orders: [] };
   if (access.supabase) {

@@ -122,7 +122,7 @@ function CatalogPoseDialog({design,onClose}:{design:ShopDesign;onClose:()=>void}
   return <LiquidDialog open onClose={onClose} title="Catalog model pose" className="catalog-pose-dialog">
     <div className="dialog-top"><h2>Catalog model pose</h2><button className="btn btn-ghost" onClick={onClose}>Close</button></div>
     <p>{design.name} ? Choose the pose customers see in the 3D catalog.</p>
-    <div className="preview-3d"><Garment3D fullBody pose={pose} onPoseChange={setPose} size="M" category={design.category} dressStyle={design.studio_snapshot?.dressStyle} frontImage={imageUrl(design.front_asset_path)} backImage={imageUrl(design.back_asset_path)} modelPath={design.model_asset_path} atlasImage={design.studio_snapshot ? imageUrl(design.studio_snapshot.atlasUrl) : undefined} atlasVariants={design.studio_snapshot?.variantAtlases}/></div>
+    <div className="preview-3d"><Garment3D fullBody pose={pose} size="M" category={design.category} dressStyle={design.studio_snapshot?.dressStyle} frontImage={imageUrl(design.front_asset_path)} backImage={imageUrl(design.back_asset_path)} modelPath={design.model_asset_path} atlasImage={design.studio_snapshot ? imageUrl(design.studio_snapshot.atlasUrl) : undefined} atlasVariants={design.studio_snapshot?.variantAtlases}/></div>
     <SaveForm button="Save catalog pose" onSave={async()=>{await execute({type:'design.pose',id:design.id,pose});onClose();}}>
       <label className="input-group">Catalog pose<select className="select" aria-label="Catalog pose" value={pose} disabled={Boolean(design.model_asset_path)} onChange={event=>setPose(event.target.value as ModelPose)}>{modelPoses.map(option=><option key={option} value={option}>{poseLabels[option]}</option>)}</select></label>
       <p className="muted">{design.model_asset_path ? 'Uploaded models keep their supplied pose.' : '2D cutouts and production artwork stay in the original neutral layout.'}</p>
@@ -321,7 +321,6 @@ export function DesignAdmin({ initialCustom = false }: { initialCustom?: boolean
             <h2>Saved designs</h2>
             <p className="muted">Only designs marked Published are visible to customers.</p>
           </div>
-          <button className="btn btn-primary" onClick={openNew}>Add design</button>
         </div>
         {!state.designs.length && <p>No designs have been created yet.</p>}
         <div className="admin-design-grid">
