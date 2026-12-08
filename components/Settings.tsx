@@ -10,10 +10,11 @@ import SignOutButton from './SignOutButton';
 import { isAdmin, label } from "@/lib/shop";
 import { initials } from "@/lib/account";
 import {accountRoles,type Role} from "@/lib/types";
+import {StudioMembershipSettings} from './StudioMembership';
 
-const sections = ["profile", "security", "preferences", "access", "records"] as const;
+const sections = ["profile", "security", "preferences", "membership", "access", "records"] as const;
 type Section = typeof sections[number];
-const sectionNames: Record<Section, string> = { profile: "My profile", security: "Security", preferences: "Preferences", access: "User access", records: "Records & exports" };
+const sectionNames: Record<Section, string> = { profile: "My profile", security: "Security", preferences: "Preferences", membership:"Design plans", access: "User access", records: "Records & exports" };
 function subscribe(notify: () => void) {
   window.addEventListener("hashchange", notify);
   return () => window.removeEventListener("hashchange", notify);
@@ -86,6 +87,7 @@ export function Settings() {
           {user.demo ? <section className="glass card editor"><h2>Account security</h2><p>Email changes, password updates, authenticator setup, and session sign-out are available when signed in with a connected Supabase account.</p><p className="muted">This demo does not change real account credentials.</p></section> : <AccountSecurity user={user} />}
         </>}
         {active === "preferences" && <PreferenceSettings />}
+        {active === "membership" && <StudioMembershipSettings/>}
         {active === "access" && user.role === "owner" && <>
           {!user.demo && <InviteUser onInvited={refresh} />}
           <section className="glass card editor"><h2>User access</h2><p>Manage other accounts. Your own role cannot be changed here.</p><p className="muted">Designers can edit assigned design work and generate artwork. Staff refunds require administrator approval.</p>

@@ -25,12 +25,14 @@ export async function getCurrentUser({allowGuest=false}:{allowGuest?:boolean}={}
       if(allowGuest)return guestUser();
       redirect('/auth');
     }
+    // Server-only local demonstration persona; never changes connected authorization.
+    const customerDemo=process.env.DEMO_ACCOUNT_ROLE==='customer';
     return {
-      id: "demo-owner",
-      name: "Shop Owner",
-      email: "owner@example.invalid",
+      id: customerDemo?"demo-customer":"demo-owner",
+      name: customerDemo?"Demo Customer":"Shop Owner",
+      email: customerDemo?"customer@example.invalid":"owner@example.invalid",
       phone: "",
-      role: "owner",
+      role: customerDemo?"customer":"owner",
       demo: true,
       aal: "aal2",
     };

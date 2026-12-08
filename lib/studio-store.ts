@@ -1,5 +1,6 @@
 import { studioDocumentSchema, type StudioDocument } from "./studio-document";
 import { studioImageBlob } from "./studio-images";
+import {StudioSlotLimitError} from './studio-membership';
 export type StudioDraft = {
     id: string;
     owner_id: string;
@@ -32,11 +33,32 @@ export async function localDraft(id:string){
         });
     }finally{db.close();}
 }
-export async function saveLocalDraft(draft: StudioDraft) { const db = await database(); try {
-    await new Promise<void>((resolve, reject) => { const tx = db.transaction("drafts", "readwrite"), store = tx.objectStore("drafts"), req = store.get(draft.id); req.onsuccess = () => { const previous = req.result as StudioDraft | undefined; if (previous && previous.revision !== draft.revision - 1) {
-        tx.abort();
-        return;
-    } store.put(draft); }; tx.oncomplete = () => resolve(); tx.onerror = () => reject(new Error("Could not save draft.")); tx.onabort = () => reject(new Error("Revision conflict. Reload the draft before saving.")); });
+export async function countLocalStudioDesigns(ownerId:string){
+    const db=await database();try{return await new Promise<number>((resolve,reject)=>{
+        let count=0;const request=db.transaction('drafts').objectStore('drafts').openCursor();
+        request.onerror=()=>reject(request.error);request.onsuccess=()=>{const cursor=request.result;if(!cursor){resolve(count);return;}if(!String(cursor.key).startsWith('recovery-')&&cursor.value.owner_id===ownerId)count++;cursor.continue();};
+    });}finally{db.close();}
+}
+export async function saveLocalDraft(draft: StudioDraft, capacity?:number|null) { const db = await database(); try {
+    await new Promise<void>((resolve, reject) => {
+        const tx=db.transaction('drafts','readwrite'),store=tx.objectStore('drafts'),req=store.get(draft.id);
+        let failure:Error=new Error('Revision conflict. Reload the draft before saving.');
+        req.onsuccess=()=>{
+            const previous=req.result as StudioDraft|undefined;
+            if(previous&&previous.revision!==draft.revision-1){tx.abort();return;}
+            if(!previous&&!draft.id.startsWith('recovery-')&&capacity!==undefined&&capacity!==null){
+                let used=0;const all=store.openCursor();all.onsuccess=()=>{
+                    const cursor=all.result;
+                    if(!cursor){store.put(draft);return;}
+                    if(!String(cursor.key).startsWith('recovery-')&&cursor.value.owner_id===draft.owner_id)used++;
+                    if(used>=capacity){failure=new StudioSlotLimitError();tx.abort();return;}
+                    cursor.continue();
+                };
+            }else store.put(draft);
+        };
+        tx.oncomplete=()=>resolve();tx.onerror=()=>reject(new Error('Could not save draft.'));tx.onabort=()=>reject(failure);
+    });
+    if(!draft.id.startsWith('recovery-'))window.dispatchEvent(new Event('quijada-studio-membership-changed'));
 }
 finally {
     db.close();

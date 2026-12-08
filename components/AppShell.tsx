@@ -6,6 +6,7 @@ import { AccountPreferences } from "./AccountSettings";
 import Assistant from "./Assistant";
 import Link from 'next/link';
 import {signInFor} from '@/lib/guest-access';
+import StudioMembershipProvider from './StudioMembership';
 
 export default async function AppShell({
   children,
@@ -15,6 +16,7 @@ export default async function AppShell({
   const user = await getCurrentUser({allowGuest:true});
   return (
     <ShopProvider user={user}>
+      <StudioMembershipProvider>
       <AccountPreferences>
       <div className="page-shell">
         <aside className="sidebar">
@@ -37,6 +39,7 @@ export default async function AppShell({
       </div>
       {!user.guest && <Assistant />}
       </AccountPreferences>
+      </StudioMembershipProvider>
     </ShopProvider>
   );
 }

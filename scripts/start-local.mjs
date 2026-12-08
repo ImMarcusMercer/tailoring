@@ -22,7 +22,7 @@ export async function isRunningLocalDemo(fetcher = fetch) {
     const connect=response.headers.get('content-security-policy')?.match(/(?:^|;)\s*connect-src\s+([^;]+)/)?.[1]?.trim().split(/\s+/);
     if(!connect?.includes("'self'")||connect.some(value=>!["'self'",'blob:'].includes(value)))return false;
     const html=await response.text();
-    return html.includes('Quijada Tailors')&&html.includes('demo-owner');
+    return html.includes('Quijada Tailors')&&(html.includes('demo-owner')||html.includes('demo-customer'));
   } catch {return false;}
 }
 
