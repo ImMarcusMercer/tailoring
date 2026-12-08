@@ -8,7 +8,7 @@ Double-click `start.bat`, or run it from the project directory:
 
 It checks Node/dependencies and port 3000, applies pending local SQL migrations,
 then starts Next.js on `http://127.0.0.1:3000/designs/studio`. Ctrl+C stops it.
-If this isolated Salapang demo already uses port 3000, the launcher reuses it and
+If this isolated Quijada demo already uses port 3000, the launcher reuses it and
 prints its URL. If another app or a hosted-connected server uses the port, stop
 that server first. Startup does not terminate unrelated processes. Use
 `start.bat migrate` separately if you need to migrate while the demo is running.

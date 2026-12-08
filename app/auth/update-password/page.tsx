@@ -1,4 +1,5 @@
 "use client";
+import BrandLogo from "@/components/BrandLogo";
 
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -44,7 +45,7 @@ export default function UpdatePasswordPage() {
   return (
     <main className="auth-shell">
       <section className="glass auth-card">
-        <div className="brand-mark">ST</div>
+        <BrandLogo />
         <h1>Set a new password</h1>
         <p>Choose a strong password you have not used for this account before.</p>
         <form onSubmit={submit}>

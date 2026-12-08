@@ -28,7 +28,7 @@ test("browser demo supports customer-to-order navigation", async ({ page }) => {
 test("browser demo opens the bounded AI help assistant", async ({ page }) => {
   await page.goto("/dashboard");
   await page.getByRole("button", { name: "AI help", exact: true }).click();
-  await expect(page.getByRole("region", { name: "Salapang Tailors AI help" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Quijada Tailors AI help" })).toBeVisible();
   await expect(page.getByText("Shop guidance only", { exact: true })).toBeVisible();
 });
 

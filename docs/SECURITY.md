@@ -1,4 +1,4 @@
-# Salapang Tailors v1.3 security model
+# Quijada Tailors v1.3 security model
 
 Authorization is enforced in layers: server route guards, PostgreSQL RLS, revoked direct operational writes, the `atelier_mutate(jsonb)` transactional RPC, Storage policies, and MFA requirements for sensitive administrator actions.
 

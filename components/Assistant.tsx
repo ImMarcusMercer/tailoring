@@ -69,9 +69,9 @@ export default function Assistant() {
         {open ? "Close help" : "AI help"}
       </button>
       {open && (
-        <section id="shop-assistant" className="assistant-panel glass" aria-label="Salapang Tailors AI help">
+        <section id="shop-assistant" className="assistant-panel glass" aria-label="Quijada Tailors AI help">
           <div className="assistant-header">
-            <div><strong>Salapang AI help</strong><span>Shop guidance only</span></div>
+            <div><strong>Quijada AI help</strong><span>Shop guidance only</span></div>
             <button className="btn btn-ghost icon-btn" onClick={() => setOpen(false)} aria-label="Close AI help">×</button>
           </div>
           <div className="assistant-messages" aria-live="polite">

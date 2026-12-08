@@ -4,7 +4,7 @@ import "./studio.css";
 import './guest.css';
 
 export const metadata: Metadata = {
-  title: "Salapang Tailors",
+  title: "Quijada Tailors",
   description: "Tailoring shop, ordering and inventory management",
 };
 

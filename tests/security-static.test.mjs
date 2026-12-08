@@ -110,10 +110,10 @@ test("auth redirects use a shared same-origin sanitizer", () => {
   }
 });
 
-test("brand is Salapang Tailors and old product name is removed from UI", () => {
+test("brand is Quijada Tailors and old product name is removed from UI", () => {
   const ui = allUiSource();
-  assert.match(ui, /Salapang Tailors/);
-  assert.doesNotMatch(ui, /AtelierOS/);
+  assert.match(ui, /Quijada Tailors/);
+  assert.doesNotMatch(ui, /AtelierOS|Salapang Tailors|Salapang Design Studio|Salapang AI help/);
 });
 
 test("UI source contains no decorative CSS gradients", () => {

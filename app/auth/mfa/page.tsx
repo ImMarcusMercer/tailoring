@@ -1,4 +1,5 @@
 "use client";
+import BrandLogo from "@/components/BrandLogo";
 
 import { FormEvent, Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -63,7 +64,7 @@ function MfaChallengePageContent() {
   return (
     <main className="auth-shell">
       <section className="glass auth-card">
-        <div className="brand-mark">ST</div>
+        <BrandLogo />
         <h1>Two-factor verification</h1>
         <p>Enter the current code from your authenticator app.</p>
         <form onSubmit={verify}>

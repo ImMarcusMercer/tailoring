@@ -22,6 +22,6 @@ test("preferences recover from invalid browser data", () => {
 
 test("avatar initials handle blank and Unicode names", () => {
   assert.equal(initials("  Maria   Santos  "), "MS");
-  assert.equal(initials(""), "ST");
+  assert.equal(initials(""), "QT");
   assert.equal(initials("李 明"), "李明");
 });

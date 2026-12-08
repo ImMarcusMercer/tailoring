@@ -51,7 +51,7 @@ export function Settings() {
   function downloadProfile() {
     setError(""); setMessage("");
     try {
-      downloadJSON("salapang-my-profile.json", { display_name: user.name, email: user.email, phone: user.phone, role: user.role });
+      downloadJSON("quijada-my-profile.json", { display_name: user.name, email: user.email, phone: user.phone, role: user.role });
       setMessage("Your profile download has started.");
     } catch { setError("Unable to download your profile. Please try again."); }
   }
@@ -105,7 +105,7 @@ export function Settings() {
         </>}
         {active === "records" && isAdmin(user.role) && <section className="glass card editor"><h2>Export shop records</h2><p>Download a JSON snapshot of the records available to your account.</p><p className="muted">This export excludes authentication credentials and uploaded files. It is a record export, not a complete database backup.</p><button className="btn btn-primary" onClick={() => {
           setMessage(""); setError("");
-          try { downloadJSON("salapang-tailors-records.json", state); setMessage("Your records download has started."); }
+          try { downloadJSON("quijada-tailors-records.json", state); setMessage("Your records download has started."); }
           catch { setError("Unable to export records. Please try again."); }
         }}>Export records</button></section>}
       </div>

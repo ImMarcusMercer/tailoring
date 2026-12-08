@@ -1,4 +1,5 @@
 import { getCurrentUser } from "@/lib/current-user";
+import BrandLogo from "./BrandLogo";
 import ShopProvider from "./ShopProvider";
 import { Navigation, ShopTopbar, SidebarAccount } from "./ShopNavigation";
 import { AccountPreferences } from "./AccountSettings";
@@ -18,9 +19,9 @@ export default async function AppShell({
       <div className="page-shell">
         <aside className="sidebar">
           <div className="brand">
-            <div className="brand-mark">ST</div>
+            <BrandLogo />
             <div className="brand-copy">
-              <strong>Salapang Tailors</strong>
+              <strong>Quijada Tailors</strong>
               <span>Tailoring & order management</span>
             </div>
           </div>

@@ -22,7 +22,7 @@ export async function isRunningLocalDemo(fetcher = fetch) {
     const connect=response.headers.get('content-security-policy')?.match(/(?:^|;)\s*connect-src\s+([^;]+)/)?.[1]?.trim().split(/\s+/);
     if(!connect?.includes("'self'")||connect.some(value=>!["'self'",'blob:'].includes(value)))return false;
     const html=await response.text();
-    return html.includes('Salapang Tailors')&&html.includes('demo-owner');
+    return html.includes('Quijada Tailors')&&html.includes('demo-owner');
   } catch {return false;}
 }
 
@@ -32,7 +32,7 @@ async function start() {
   try {await checkLocalPort();}
   catch(error) {
     if(await isRunningLocalDemo()) {
-      console.log('Salapang local demo is already running. Reusing the existing server.');
+      console.log('Quijada local demo is already running. Reusing the existing server.');
       console.log('Open http://127.0.0.1:3000/designs/studio');
       return;
     }

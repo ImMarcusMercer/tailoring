@@ -46,7 +46,7 @@ test("profile export contains only personal account fields", async ({ page }) =>
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download my profile" }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toBe("salapang-my-profile.json");
+  expect(file.suggestedFilename()).toBe("quijada-my-profile.json");
   const path = await file.path();
   expect(path).not.toBeNull();
   const profile = JSON.parse(await readFile(path!, "utf8"));
