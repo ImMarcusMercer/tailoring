@@ -34,9 +34,12 @@ const sectionRoles: Record<AppSection, readonly Role[]> = {
 };
 
 export function canAccess(role: Role, section: AppSection) {
-  return sectionRoles[section].includes(role);
+  // Operational sections retain customer scope; assigned artwork is authorized separately.
+  return sectionRoles[section].includes(role === "designer" ? "customer" : role);
 }
 
+export function canGenerateArtwork(role:Role){return ['designer','staff','admin','owner'].includes(role);}
+
 export function isCustomerRole(role: Role) {
-  return role === "customer";
+  return role === "customer" || role === "designer";
 }

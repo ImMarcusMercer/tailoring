@@ -9,7 +9,7 @@ import PageHeader from "./PageHeader";
 import SignOutButton from './SignOutButton';
 import { isAdmin, label } from "@/lib/shop";
 import { initials } from "@/lib/account";
-import type { Role } from "@/lib/types";
+import {accountRoles,type Role} from "@/lib/types";
 
 const sections = ["profile", "security", "preferences", "access", "records"] as const;
 type Section = typeof sections[number];
@@ -88,18 +88,18 @@ export function Settings() {
         {active === "preferences" && <PreferenceSettings />}
         {active === "access" && user.role === "owner" && <>
           {!user.demo && <InviteUser onInvited={refresh} />}
-          <section className="glass card editor"><h2>User access</h2><p>Manage other accounts. Your own role cannot be changed here.</p>
+          <section className="glass card editor"><h2>User access</h2><p>Manage other accounts. Your own role cannot be changed here.</p><p className="muted">Designers can edit assigned design work and generate artwork. Staff refunds require administrator approval.</p>
             {accessLocked && <p className="field-error">Verify your authenticator in <a href="#security">Security</a> before changing roles.</p>}
             <div className="form-grid">
               <label className="input-group"><span>Search users</span><input className="input" value={search} placeholder="Name or account ID" onChange={event => setSearch(event.target.value)} /></label>
-              <label className="input-group"><span>Filter by role</span><select className="select" value={roleFilter} onChange={event => setRoleFilter(event.target.value)}><option value="all">All roles</option>{["owner", "admin", "staff", "customer"].map(role => <option key={role} value={role}>{label(role)}</option>)}</select></label>
+              <label className="input-group"><span>Filter by role</span><select className="select" value={roleFilter} onChange={event => setRoleFilter(event.target.value)}><option value="all">All roles</option>{accountRoles.map(role => <option key={role} value={role}>{label(role)}</option>)}</select></label>
             </div>
             <p className="muted">{users.length} account{users.length === 1 ? "" : "s"} found</p>
             {users.map(profile => <div className="settings-user" key={profile.id}><SaveForm button="Update role" disabled={accessLocked} successMessage={`Access updated for ${profile.display_name || "this account"}.`} onSave={async form => {
               const role = value(form, "role") as Role;
               if (role === profile.role) throw new Error("This account already has the selected role.");
               await execute({ type: "profile.role", id: profile.id, role });
-            }}><h3>{profile.display_name || "Unnamed account"}</h3><p className="muted account-id">{profile.id}</p><Field label={`Role for ${profile.display_name || profile.id}`} name="role" value={profile.role}>{["owner", "admin", "staff", "customer"].map(role => <option key={role} value={role}>{label(role)}</option>)}</Field></SaveForm></div>)}
+            }}><h3>{profile.display_name || "Unnamed account"}</h3><p className="muted account-id">{profile.id}</p><Field label={`Role for ${profile.display_name || profile.id}`} name="role" value={profile.role}>{accountRoles.map(role => <option key={role} value={role}>{label(role)}</option>)}</Field></SaveForm></div>)}
             {!users.length && <p>No other accounts match your filters.</p>}
           </section>
         </>}

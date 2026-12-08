@@ -2,6 +2,7 @@ import {assistantSystemInstruction,assistantWorkflowContext} from "@/lib/assista
 import type {Role} from "@/lib/types";
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
+import {boundedBody,sameOrigin} from '@/lib/studio-server';
 
 export const runtime = "nodejs";
 
@@ -39,7 +40,7 @@ async function getAccess() {
   const { data, error } = await supabase.auth.getClaims();
   const userId = typeof data?.claims?.sub === "string" ? data.claims.sub : "";
   const {data:profile}=!error&&userId?await supabase.from("profiles").select("role").eq("id",userId).single():{data:null};
-  const role:Role|null=['customer','staff','admin','owner'].includes(profile?.role)?profile!.role as Role:null;
+  const role:Role|null=['customer','staff','designer','admin','owner'].includes(profile?.role)?profile!.role as Role:null;
   return { authenticated: !error && Boolean(userId), supabase, userId, role };
 }
 
@@ -85,6 +86,7 @@ async function getLiveContext(
 }
 
 export async function POST(request: Request) {
+  if(!sameOrigin(request))return jsonError('Origin denied.',403);
   const access = await getAccess();
   if (!access.authenticated) return jsonError("Please sign in to use the assistant.", 401);
 
@@ -93,7 +95,7 @@ export async function POST(request: Request) {
 
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse((await boundedBody(request,65536)).toString());
   } catch {
     return jsonError("Send a valid JSON request.", 400);
   }
@@ -131,10 +133,12 @@ export async function POST(request: Request) {
     }
   }
 
-  const response = await fetch(
+  let response:Response;
+  try{response = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
     {
       method: "POST",
+      signal:AbortSignal.timeout(30000),
       headers: {
         "Content-Type": "application/json",
         "x-goog-api-key": apiKey,
@@ -154,7 +158,7 @@ export async function POST(request: Request) {
         generationConfig: { temperature: 0.2, maxOutputTokens: 400 },
       }),
     },
-  );
+  );}catch{return jsonError('The assistant service timed out or could not be reached. Please retry.',502);}
 
   if (!response.ok) {
     if (response.status === 429) return jsonError("The assistant is busy. Please try again in a moment.", 429);

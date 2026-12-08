@@ -205,6 +205,7 @@ function AuthPageContent() {
           {mode !== "signup" && <button className="btn btn-ghost" onClick={() => switchMode("signup")}>Create account</button>}
           {mode !== "reset" && <button className="btn btn-ghost" onClick={() => switchMode("reset")}>Forgot password</button>}
         </div>
+        <p className="editor"><a className="btn btn-ghost" href="/guest">Continue as guest</a></p>
       </section>
     </main>
   );

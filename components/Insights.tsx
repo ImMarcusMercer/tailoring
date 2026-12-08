@@ -1,10 +1,12 @@
 "use client";
+import {isCustomerRole} from "@/lib/permissions";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PageHeader from "./PageHeader";
 import { useShop } from "./ShopProvider";
 import { balance, currency, isAdmin, isStaff, label, paid } from "@/lib/shop";
 import { exportCSV, Table } from "./ShopUI";
+import {shopDate} from '@/lib/shop-date';
 
 export function Dashboard() {
   const { state, user } = useShop();
@@ -24,7 +26,7 @@ export function Dashboard() {
     .filter((f) => f.status === "scheduled" && new Date(f.scheduled_at).getTime() >= now)
     .sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at));
 
-  if (user.role === "customer") {
+  if (isCustomerRole(user.role)) {
     return (
       <>
         <PageHeader
@@ -65,7 +67,7 @@ export function Dashboard() {
                 <Link className="mini-row" href={`/orders/${o.id}`} key={o.id}>
                   <div>
                     <b>{o.order_number}</b>
-                    <p>Ready / pickup {o.due_date} · {currency(o.total - paid(state, o.id))} balance</p>
+                    <p>{o.status==='cancelled'?'Cancelled':`Expected ready / pickup ${o.due_date}`} · {currency(o.status==='cancelled'?paid(state,o.id):o.total-paid(state,o.id))} {o.status==='cancelled'?'refund due':'balance'}</p>
                   </div>
                   <span className="badge">{label(o.status)}</span>
                 </Link>
@@ -173,9 +175,10 @@ export function Reports() {
   const { state, user } = useShop();
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
+  const invalidRange=Boolean(from && to && from>to);
   if (!isStaff(user.role)) return <p role="alert">Staff access required.</p>;
   const within = (date: string) =>
-    (!from || date.slice(0, 10) >= from) && (!to || date.slice(0, 10) <= to);
+    !invalidRange && (!from || shopDate(date) >= from) && (!to || shopDate(date) <= to);
   const orders = state.orders.filter((o) => within(o.created_at));
   const payments = state.payments.filter((p) => within(p.created_at));
   const revenue = payments.reduce(
@@ -210,6 +213,7 @@ export function Reports() {
       "Order value",
       "Lifetime paid",
       "Outstanding",
+      "Refund due on cancelled order",
     ],
     ...orders.map((o) => [
       o.order_number,
@@ -218,7 +222,8 @@ export function Reports() {
       o.status,
       o.total,
       paid(state, o.id),
-      o.total - paid(state, o.id),
+      o.status==='cancelled'?0:o.total-paid(state,o.id),
+      o.status==='cancelled'?paid(state,o.id):0,
     ]),
   ];
   return (
@@ -229,7 +234,8 @@ export function Reports() {
         action={
           <button
             className="btn btn-primary"
-            onClick={() => exportCSV("shop-report.csv", csv)}
+            disabled={invalidRange}
+            onClick={() => {if(!invalidRange)exportCSV("shop-report.csv", csv);}}
           >
             Export CSV
           </button>
@@ -257,6 +263,8 @@ export function Reports() {
           />
         </label>
       </div>
+      {invalidRange && <p role="alert">The start date must be on or before the end date.</p>}
+      <div hidden={invalidRange}>
       <div className="grid-3">
         {[
           ["Orders in period", orders.length],
@@ -314,6 +322,7 @@ export function Reports() {
           </tr>
         ))}
       </Table>
+      </div>
     </>
   );
 }

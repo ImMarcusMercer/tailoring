@@ -10,6 +10,11 @@ export type StudioDraft = {
     atlas_id?: string;
     atlasUrl?: string;
     review_note?: string;
+    assigned_designer_id?: string|null;
+    assignment_notes?: string;
+    assigned_by?: string|null;
+    assigned_at?: string|null;
+    importedOutfit?: StudioDocument;
     updated_at: string;
 };
 async function database() { return new Promise<IDBDatabase>((resolve, reject) => { const req = indexedDB.open("salapang-studio-v1", 1); req.onupgradeneeded = () => { req.result.createObjectStore("drafts", { keyPath: "id" }); }; req.onsuccess = () => resolve(req.result); req.onerror = () => reject(new Error("Draft storage unavailable.")); }); }
@@ -54,7 +59,7 @@ export async function uploadStudioAsset(url: string|Blob, kind = "source") { if 
     url: string;
     id: string;
 }; }
-export async function persistStudioDocument(doc:StudioDocument,onProgress?:(completed:number,total:number)=>void){
+export async function persistStudioDocument(doc:StudioDocument,onProgress?:(completed:number,total:number)=>void,copyRemoteSources=false){
     const copy=studioDocumentSchema.parse(structuredClone(doc));
     const inputs=[...new Set(copy.sources.flatMap(source=>[source.url,source.originalUrl]))];
     const cache=new Map<string,string>();let cursor=0,completed=0,failed=false;
@@ -62,7 +67,7 @@ export async function persistStudioDocument(doc:StudioDocument,onProgress?:(comp
     await Promise.all(Array.from({length:Math.min(3,inputs.length)},async()=>{
         while(cursor<inputs.length&&!failed){
             const input=inputs[cursor++];
-            try{cache.set(input,(await uploadStudioAsset(input)).url);onProgress?.(++completed,inputs.length);}
+            try{cache.set(input,(await uploadStudioAsset(copyRemoteSources&&input.startsWith('/api/studio/assets/')?await studioImageBlob(input):input)).url);onProgress?.(++completed,inputs.length);}
             catch(error){failed=true;throw error;}
         }
     }));

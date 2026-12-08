@@ -25,6 +25,7 @@ type FieldProps = {
   maxLength?: number;
   pattern?: string;
   autoComplete?: string;
+  disabled?: boolean;
 };
 
 export function LoadingSpinner({ label = "Loading" }: { label?: string }) {
@@ -52,6 +53,7 @@ export function Field({
     id,
     name,
     required,
+    disabled: props.disabled,
     "aria-invalid": error ? (true as const) : undefined,
     "aria-describedby": error ? errorId : undefined,
     onBlur: (e: FormEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>

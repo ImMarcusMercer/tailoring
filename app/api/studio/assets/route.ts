@@ -15,7 +15,8 @@ export async function POST(request: Request) {
         return Response.json({ error: "Private studio uploads require the server-only Supabase writer key." }, { status: 503 });
     active++;
     try {
-        const { count } = await current.sb.from("studio_assets").select("id", { count: "exact", head: true }).eq("owner_id", current.id).gte("created_at", new Date(Date.now() - 600000).toISOString());
+        const { count,error:quotaError } = await current.sb.from("studio_assets").select("id", { count: "exact", head: true }).eq("owner_id", current.id).gte("created_at", new Date(Date.now() - 600000).toISOString());
+        if(quotaError)return Response.json({error:'Upload quota could not be verified. Please retry.'},{status:503});
         if ((count || 0) >= 60)
             return Response.json({ error: "Upload limit reached. Retry in ten minutes." }, { status: 429 });
         const data = await boundedBody(request, 8388608);
@@ -25,8 +26,10 @@ export async function POST(request: Request) {
         if (error)
             throw new Error("Private upload failed. Check the studio migration.");
         const { error: insertError } = await writer.from("studio_assets").insert({ id, owner_id: current.id, path, kind, mime: "image/png", bytes: normalized.data.length, width: normalized.info.width, height: normalized.info.height });
-        if (insertError)
+        if (insertError){
+            await writer.storage.from('studio-private').remove([path]);
             throw new Error("Asset metadata could not be saved. Retry upload.");
+        }
         return Response.json({ id, url: `/api/studio/assets/${id}`, width: normalized.info.width, height: normalized.info.height });
     }
     catch (error) {

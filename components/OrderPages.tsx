@@ -8,6 +8,8 @@ import {garmentLabel} from "@/lib/dress-styles";
 import Garment3D from "./Garment3D";
 import { useShop } from "./ShopProvider";
 import { assetUrl } from "@/lib/assets";
+import {shopDate} from '@/lib/shop-date';
+import RefundWorkflow from './RefundWorkflow';
 import {
   Field,
   SaveForm,
@@ -20,6 +22,7 @@ import {
 import {
   currency,
   isStaff,
+  isAdmin,
   label,
   paid,
   sizes,
@@ -149,7 +152,7 @@ export function Orders() {
             </td>
             <td>
               {currency(o.total)}
-              <div>{currency(o.total - paid(state, o.id))} remaining</div>
+              <div>{currency(o.status==='cancelled'?paid(state,o.id):o.total-paid(state,o.id))} {o.status==='cancelled'?'refund due':'remaining'}</div>
             </td>
             <td>
               <span className="badge">{label(o.status)}</span>
@@ -201,7 +204,7 @@ export function Checkout({
     }
   }, [customDraftRaw]);
   const [defaultDue] = useState(() =>
-    new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10),
+    shopDate(Date.now() + 7 * 86400000),
   );
   const [requestId] = useState(() => crypto.randomUUID());
   function changeQuantity(raw: string) {
@@ -418,7 +421,7 @@ export function Checkout({
                 name="due_date"
                 type="date"
                 value={defaultDue}
-                min={new Date().toISOString().slice(0, 10)}
+                min={shopDate()}
               />
               <Field
                 key={customer}
@@ -545,11 +548,11 @@ export function OrderDetails({ id }: { id: string }) {
               <b>{currency(totalPaid)}</b>
             </div>
             <div className="mini-row">
-              <span>Outstanding</span>
-              <b>{currency(o.total - totalPaid)}</b>
+              <span>{o.status==='cancelled'?'Refund due':'Outstanding'}</span>
+              <b>{currency(o.status==='cancelled'?totalPaid:o.total-totalPaid)}</b>
             </div>
             <div className="mini-row">
-              <span>Ready to receive or collect</span>
+              <span>{o.status==='cancelled'?'Original ready / pickup date':'Expected ready / pickup date'}</span>
               <b>{formatOrderDate(o.due_date)}</b>
             </div>
             <div className="mini-row">
@@ -558,9 +561,10 @@ export function OrderDetails({ id }: { id: string }) {
             </div>
           </div>
           <p className="muted">
-            You can receive or collect this order on or after the ready date above. Staff will update the order status if the date changes.
+            {o.status==='cancelled'?'This order is cancelled and is not available for pickup.':o.status==='completed'?'This order is completed.':'Pickup is available once the shop marks this order ready. The date above is an estimate.'}
           </p>
           <p>{o.notes}</p>
+          {o.status==='cancelled' && totalPaid>0 && <p role="alert">This order is cancelled. {currency(totalPaid)} remains received and needs refund reconciliation. Cancellation does not transfer or refund money.</p>}
         </section>
       </div>
       {orderItems.length > 0 && (
@@ -627,6 +631,7 @@ export function OrderDetails({ id }: { id: string }) {
       {isStaff(user.role) && !["completed", "cancelled"].includes(o.status) && (
         <section className="glass card editor">
           <h2>Update production</h2>
+          <p className="muted">Production advances only while fully paid. Cancelling releases remaining stock reservations and scheduled fittings; record any money refunded separately.</p>
           <SaveForm button="Save order details" onSave={async f => execute({ type: "order.update", id: o.id, due_date: value(f,"due_date"), notes: value(f,"notes"), assigned_to: nullable(f,"assigned_to") })}>
             <div className="form-grid">
               <Field label="Ready / pickup date" name="due_date" type="date" value={o.due_date}/>
@@ -659,6 +664,7 @@ export function OrderDetails({ id }: { id: string }) {
       <h2>Payments</h2>
       <PaymentTable orderId={o.id} />
       {isStaff(user.role) && <PaymentForm orderId={o.id} />}
+      {isStaff(user.role) && <RefundWorkflow orderId={o.id}/>}
       <h2>Fittings</h2>
       {state.fittings
         .filter((f) => f.order_id === o.id)
@@ -722,6 +728,7 @@ function PaymentForm({ orderId }: { orderId?: string }) {
         Record only money already received or refunded. No money is transferred
         by this form.
       </p>
+      <p className="muted">Bank, wallet and card records need the verified transaction reference. Reusing a recorded reference is blocked.</p>
       <SaveForm
         key={version}
         button="Save payment record"
@@ -744,8 +751,8 @@ function PaymentForm({ orderId }: { orderId?: string }) {
             <option value="">Select order</option>
             {state.orders.map((o) => (
               <option key={o.id} value={o.id}>
-                {o.order_number} · Balance{" "}
-                {currency(o.total - paid(state, o.id))}
+                {o.order_number} · {o.status==='cancelled'?'Refund due':'Balance'}{" "}
+                {currency(o.status==='cancelled'?paid(state,o.id):o.total-paid(state,o.id))}
               </option>
             ))}
           </Field>
@@ -765,7 +772,7 @@ function PaymentForm({ orderId }: { orderId?: string }) {
           </Field>
           <Field label="Record type" name="status">
             <option value="paid">Payment received</option>
-            <option value="refunded">Refund issued</option>
+            {isAdmin(user.role) && <option value="refunded">Refund issued</option>}
             <option value="failed">Failed attempt</option>
           </Field>
           <Field label="Receipt / reference" name="reference" />
@@ -815,6 +822,7 @@ export function Payments() {
         </section>
       </div>
       {show && <PaymentForm />}
+      {isStaff(user.role) && <RefundWorkflow/>}
       <div className="editor">
         <PaymentTable />
       </div>

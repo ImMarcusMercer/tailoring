@@ -3,13 +3,15 @@ import ShopProvider from "./ShopProvider";
 import { Navigation, ShopTopbar, SidebarAccount } from "./ShopNavigation";
 import { AccountPreferences } from "./AccountSettings";
 import Assistant from "./Assistant";
+import Link from 'next/link';
+import {signInFor} from '@/lib/guest-access';
 
 export default async function AppShell({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const user = await getCurrentUser();
+  const user = await getCurrentUser({allowGuest:true});
   return (
     <ShopProvider user={user}>
       <AccountPreferences>
@@ -29,10 +31,10 @@ export default async function AppShell({
         </aside>
         <main className="main">
           <ShopTopbar />
-          <div className="content">{children}</div>
+          <div className="content">{user.guest&&<section className="glass card guest-banner"><div><strong>Explore as a guest</strong><p>Browse published designs, prices and 3D previews. Sign in to customize, save designs, place orders or write reviews.</p></div><Link className="btn btn-accent" href={signInFor('/designs/studio')}>Sign in to customize</Link></section>}{children}</div>
         </main>
       </div>
-      <Assistant />
+      {!user.guest && <Assistant />}
       </AccountPreferences>
     </ShopProvider>
   );

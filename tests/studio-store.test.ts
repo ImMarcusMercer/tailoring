@@ -20,3 +20,17 @@ test('private source uploads are bounded, deduplicated and preserve the editable
   for(const source of saved.sources){assert.match(source.url,/^\/api\/studio\/assets\//);assert.equal(source.originalUrl,source.url);}
   assert.equal(doc.sources[0].url,urls[0]);
 });
+
+test('duplicating authorized remote artwork creates owned copies; revoked reads fail before saving',async context=>{
+ const doc=createStudioDocument(),original=`/api/studio/assets/${crypto.randomUUID()}`;
+ doc.sources=[{id:crypto.randomUUID(),name:'Assigned original',url:original,originalUrl:original,width:1,height:1,provenance:'uploaded'}];
+ let reads=0,writes=0;
+ context.mock.method(globalThis,'fetch',async(input:unknown,options?:RequestInit)=>{
+  if(input===original){reads++;return new Response(new Blob(['raster'],{type:'image/png'}));}
+  writes++;assert.ok(options?.body instanceof Blob);const id=crypto.randomUUID();return Response.json({id,url:`/api/studio/assets/${id}`});
+ });
+ const saved=await persistStudioDocument(doc,undefined,true);assert.equal(reads,1);assert.equal(writes,1);assert.notEqual(saved.sources[0].url,original);assert.equal(saved.sources[0].url,saved.sources[0].originalUrl);
+ context.mock.restoreAll();
+ context.mock.method(globalThis,'fetch',async()=>new Response('Denied',{status:403}));
+ await assert.rejects(persistStudioDocument(doc,undefined,true));
+});

@@ -25,7 +25,7 @@ export default function StudioAIGenerator({doc,panel,panels,disabled,allowed,onB
   }
   return <div className="su-ai-generator">
     <p>Create flat artwork, then preview it before adding it to your clothing.</p>
-    {!allowed&&<p className="su-note">AI generation is available to staff, administrators and the shop owner.</p>}
+    {!allowed&&<p className="su-note">AI generation is available to designers, staff, administrators and the shop owner.</p>}
     <label>Generate<select aria-label="AI artwork type" value={kind} disabled={disabled||busy} onChange={e=>setKind(e.target.value as GeneratedArtwork['kind'])}><option value="fabric-pattern">Repeating fabric pattern</option><option value="panel-artwork">Artwork for one part</option></select></label>
     {kind==='panel-artwork'&&<label>Clothing part<select aria-label="AI clothing part" value={target} disabled={disabled||busy} onChange={e=>setPart(e.target.value as PanelName)}>{panels.map(p=><option key={p} value={p}>{partNames[p]}</option>)}</select></label>}
     <label>Describe your artwork<textarea aria-label="AI artwork description" maxLength={1200} rows={4} value={prompt} disabled={disabled||busy} onChange={e=>setPrompt(e.target.value)} placeholder="Floral pattern with red and yellow accents"/></label>

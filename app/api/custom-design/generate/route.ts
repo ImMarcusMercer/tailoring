@@ -4,6 +4,7 @@ import { compileCustomDesignPrompt, customDesignGenerationSchema, customDesignNe
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import type { Role } from "@/lib/types";
+import {boundedBody,sameOrigin} from '@/lib/studio-server';
 
 export const runtime = "nodejs";
 
@@ -11,7 +12,7 @@ const requestSchema = customDesignGenerationSchema.extend({
   seed: z.number().int().min(1).max(9999999999).optional(),
 });
 
-const allowedRoles: Role[] = ["owner", "admin", "staff"];
+const allowedRoles: Role[] = ["owner", "admin", "staff", "designer"];
 
 function errorResponse(message: string, status: number) {
   return Response.json({ error: message }, { status });
@@ -33,7 +34,8 @@ function modelPath(model: string) {
 }
 
 export async function POST(request: Request) {
-  if (!(await getStaffAccess())) return errorResponse("Only staff, admin, or owner accounts can generate design drafts.", 403);
+  if (!(await getStaffAccess())) return errorResponse("Designer, staff, admin or owner access is required to generate artwork.", 403);
+  if(!sameOrigin(request))return errorResponse('Origin denied.',403);
 
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
   const apiToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
@@ -42,7 +44,7 @@ export async function POST(request: Request) {
 
   let raw: unknown;
   try {
-    raw = await request.json();
+    raw = JSON.parse((await boundedBody(request,16384)).toString());
   } catch {
     return errorResponse("Send a valid JSON request.", 400);
   }
@@ -53,14 +55,16 @@ export async function POST(request: Request) {
   let input;
   try{input=cloudflareImageInput(model,prompt,parsed.data.outputMode==='fabric-pattern'?`${customDesignNegativePrompt}, garment, clothing mockup, sewing pattern, fabric folds, perspective, baked lighting, shadows`:customDesignNegativePrompt,parsed.data.seed);}
   catch(error){return errorResponse(error instanceof Error?error.message:'Invalid generation request.',400);}
-  const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${modelPath(model)}`, {
+  let response:Response;
+  try{response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${modelPath(model)}`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${apiToken}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify(input),
-  });
+    signal:AbortSignal.timeout(60000),
+  });}catch{return errorResponse('The image service timed out or could not be reached. Please retry.',502);}
 
   if (!response.ok) {
     if (response.status === 429) return errorResponse("Cloudflare Workers AI is busy. Try again shortly.", 429);

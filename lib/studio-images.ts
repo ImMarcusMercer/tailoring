@@ -25,7 +25,9 @@ export async function readStudioFile(file: File) {
         canvas.width = image.width;
         canvas.height = image.height;
         canvas.getContext("2d")!.drawImage(image, 0, 0);
-        return { url: canvas.toDataURL("image/png"), width: image.width, height: image.height };
+        const normalized={ url: canvas.toDataURL("image/png"), width: image.width, height: image.height };
+        canvas.width=canvas.height=0;
+        return normalized;
     }
     finally {
         URL.revokeObjectURL(url);

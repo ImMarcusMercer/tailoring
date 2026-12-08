@@ -1,19 +1,12 @@
-import { z } from "zod";
+import {designRequestSchema as requestSchema,sameBrief,type DesignBrief} from '@/lib/design-request';
+import {boundedBody,sameOrigin} from '@/lib/studio-server';
 import { isDemoMode } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
 import type { Role } from "@/lib/types";
 
 export const runtime = "nodejs";
 
-const roles: Role[] = ["owner", "admin", "staff", "customer"];
-const requestSchema = z.object({
-  name: z.string().trim().min(2).max(120),
-  category: z.string().trim().min(2).max(80),
-  description: z.string().trim().min(5).max(1200),
-  colors: z.string().trim().max(300).default(""),
-  fabric: z.string().trim().max(120).default(""),
-  details: z.string().trim().max(1200).default(""),
-});
+const roles: Role[] = ["owner", "admin", "staff", "designer", "customer"];
 
 function errorResponse(message: string, status: number) {
   return Response.json({ error: message }, { status });
@@ -48,17 +41,28 @@ export async function GET() {
 export async function POST(request: Request) {
   const current = await access();
   if (!current) return errorResponse("Please sign in before submitting a design request.", 401);
+  if(!sameOrigin(request))return errorResponse('Origin denied.',403);
   let body: unknown;
-  try { body = await request.json(); } catch { return errorResponse("Send a valid JSON request.", 400); }
+  try { body = JSON.parse((await boundedBody(request,16384)).toString()); } catch { return errorResponse("Send a valid JSON request within the upload limit.", 400); }
   const parsed = requestSchema.safeParse(body);
   if (!parsed.success) return errorResponse(parsed.error.issues[0]?.message || "Complete the design request first.", 400);
-  if (!current.supabase) return Response.json({ request: { ...parsed.data, status: "submitted" } }, { status: 201 });
+  if (!current.supabase) return errorResponse('Local demo requests must be saved in this browser. No database request was created.',503);
+
+  const id=parsed.data.id||crypto.randomUUID();
+  const existing=await current.supabase.from('custom_design_requests').select('*').eq('id',id).eq('requester_id',current.userId).maybeSingle();
+  if(existing.error)return errorResponse('We could not verify this request. Please retry.',502);
+  if(existing.data)return sameBrief(existing.data as DesignBrief,parsed.data)?Response.json({request:existing.data}):errorResponse('Request ID already used for a different brief. Reload saved requests before submitting again.',409);
 
   const { data, error } = await current.supabase
     .from("custom_design_requests")
-    .insert({ requester_id: current.userId, ...parsed.data })
+    .insert({ ...parsed.data,id,requester_id: current.userId })
     .select("id, name, category, description, colors, fabric, details, status, created_at")
     .single();
-  if (error) return errorResponse("We could not save the design request. Apply the custom-design request migration first.", 502);
+  if(error?.code==='23505'){
+    const saved=await current.supabase.from('custom_design_requests').select('*').eq('id',id).eq('requester_id',current.userId).maybeSingle();
+    if(saved.data && sameBrief(saved.data as DesignBrief,parsed.data))return Response.json({request:saved.data});
+    return errorResponse('Request ID already used. Reload saved requests before submitting again.',409);
+  }
+  if (error) return errorResponse("We could not save the design request. Check the request migration and retry.", 502);
   return Response.json({ request: data }, { status: 201 });
 }

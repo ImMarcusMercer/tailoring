@@ -1768,3 +1768,535 @@ grant execute on function public.studio_publish(uuid,integer,numeric,text,text) 
 
 
 commit;
+
+-- Guest catalog and reserved designer role.
+-- Guest reads are limited to published catalog fields and published render assets.
+-- Designer is registered with customer-level access pending role-boundary approval.
+begin;
+alter type public.user_role add value if not exists 'designer';
+
+create or replace function private.current_role() returns public.user_role
+language sql stable security definer set search_path='' as $$
+ select coalesce((select case when p.role::text='designer' then 'customer'::public.user_role else p.role end
+ from public.profiles p where p.id=(select auth.uid())),'customer'::public.user_role);
+$$;
+revoke all on function private.current_role() from public,anon,authenticated;
+grant execute on function private.current_role() to authenticated;
+
+-- The transactional mutation RPC reads profiles directly. Normalize the pending
+-- role there too, preserving all existing ownership/payment/MFA/history rules.
+do $migration$
+declare original text; updated text;
+begin
+ select pg_get_functiondef('public.atelier_mutate(jsonb)'::regprocedure) into original;
+ updated:=replace(original,
+ $old$select role into actor_role from public.profiles where id=actor;$old$,
+ $new$select case when role::text='designer' then 'customer'::public.user_role else role end into actor_role from public.profiles where id=actor;$new$);
+ if updated=original and position($check$when role::text='designer' then 'customer'$check$ in original)=0 then
+  raise exception 'Unrecognized mutation RPC; apply the existing business migrations first';
+ end if;
+ if updated<>original then execute updated; end if;
+end $migration$;
+
+create or replace function public.catalog_asset_visible(bucket text, object_path text) returns boolean
+language sql stable security definer set search_path='' as $$
+ select bucket in ('design-assets','custom-artwork','garment-models','studio-private')
+ and object_path is not null and object_path<>'' and position('..' in object_path)=0
+ and (
+  exists(select 1 from public.designs d where d.is_published and (
+   (bucket in ('design-assets','custom-artwork') and (
+    d.front_asset_path='asset://'||bucket||'/'||object_path or d.back_asset_path='asset://'||bucket||'/'||object_path
+    or (bucket='design-assets' and (d.front_asset_path=object_path or d.back_asset_path=object_path))))
+   or (bucket='garment-models' and (d.model_asset_path='asset://garment-models/'||object_path or d.model_asset_path=object_path))
+  ))
+  or (bucket='studio-private' and exists(
+   select 1 from public.studio_assets a join public.designs d on d.is_published
+   where a.path=object_path and a.kind='atlas' and (
+    d.front_asset_path='/api/studio/assets/'||a.id::text or d.back_asset_path='/api/studio/assets/'||a.id::text
+    or d.studio_snapshot->>'atlasUrl'='/api/studio/assets/'||a.id::text
+    or exists(select 1 from jsonb_each_text(case when jsonb_typeof(d.studio_snapshot->'variantAtlases')='object' then d.studio_snapshot->'variantAtlases' else '{}'::jsonb end) v
+      where v.value='/api/studio/assets/'||a.id::text)
+   )
+  ))
+ );
+$$;
+revoke all on function public.catalog_asset_visible(text,text) from public;
+grant execute on function public.catalog_asset_visible(text,text) to anon,authenticated;
+
+create or replace function public.guest_studio_asset(asset uuid) returns jsonb
+language sql stable security definer set search_path='' as $$
+ select jsonb_build_object('path',a.path) from public.studio_assets a
+ where a.id=asset and a.kind='atlas' and public.catalog_asset_visible('studio-private',a.path);
+$$;
+revoke all on function public.guest_studio_asset(uuid) from public;
+grant execute on function public.guest_studio_asset(uuid) to anon,authenticated;
+
+-- No public table SELECT grants. The RPC intentionally omits account/owner IDs,
+-- private drafts, request IDs, originals, source documents and reviewer identity.
+create or replace function public.guest_catalog() returns jsonb
+language sql stable security definer set search_path='' as $$
+ select jsonb_build_object(
+ 'designs',coalesce((select jsonb_agg(jsonb_build_object(
+   'id',d.id,'name',d.name,'category',d.category,'description',d.description,
+   'base_price',d.base_price,'fabric',d.fabric,'available_sizes',d.available_sizes,
+   'front_asset_path',d.front_asset_path,'back_asset_path',d.back_asset_path,'model_asset_path',d.model_asset_path,
+   'is_published',true,'studio_snapshot',case when d.studio_snapshot is null then null else
+     jsonb_strip_nulls(jsonb_build_object('draftId','','revision',d.studio_snapshot->'revision',
+      'templateVersion',d.studio_snapshot->>'templateVersion','category',d.studio_snapshot->>'category',
+      'dressStyle',d.studio_snapshot->>'dressStyle','atlasUrl',d.studio_snapshot->>'atlasUrl',
+      'variantAtlases',d.studio_snapshot->'variantAtlases')) end
+ ) order by d.name) from public.designs d where d.is_published),'[]'::jsonb),
+ 'reviews',coalesce((select jsonb_agg(jsonb_build_object('id',r.id,'design_id',r.design_id,'rating',r.rating,'comment',r.comment))
+ from public.design_reviews r join public.designs d on d.id=r.design_id where r.is_visible and d.is_published),'[]'::jsonb)
+ );
+$$;
+revoke all on function public.guest_catalog() from public;
+grant execute on function public.guest_catalog() to anon,authenticated;
+
+grant usage on schema storage to anon;
+alter table storage.objects enable row level security;
+grant select on storage.objects to anon;
+drop policy if exists guest_published_catalog_assets on storage.objects;
+create policy guest_published_catalog_assets on storage.objects for select to anon
+ using(public.catalog_asset_visible(bucket_id,name));
+-- Existing authenticated policies, mutation grants, MFA and private buckets stay intact.
+commit;
+
+-- Transaction flow audit remediation.
+-- Forward-only workflow fixes. Existing orders, receipts and ledger rows are retained.
+begin;
+
+-- A customer may submit a brief, never its review decision or generated outputs.
+revoke insert on public.custom_design_requests from authenticated;
+grant insert(id,requester_id,name,category,description,colors,fabric,details)
+ on public.custom_design_requests to authenticated;
+drop policy if exists "custom requests submit" on public.custom_design_requests;
+create policy "custom requests submit" on public.custom_design_requests for insert to authenticated
+ with check(requester_id=(select auth.uid()) and status='submitted'
+  and generated_image_path is null and model_asset_path is null and rejection_reason is null);
+
+-- Successful new transactional requests retain their original intent. The row and
+-- business write commit/roll back together under the existing transaction lock.
+create table if not exists private.transaction_requests(
+ operation text not null,
+ request_id uuid not null,
+ actor_id uuid not null,
+ payload jsonb not null,
+ created_at timestamptz not null default now(),
+ primary key(operation,request_id)
+);
+revoke all on private.transaction_requests from public,anon,authenticated;
+
+create or replace function private.guard_transaction(command jsonb,actor uuid,actor_role public.user_role,rid uuid)
+ returns boolean language plpgsql security definer set search_path='' as $$
+declare
+ op text:=command->>'type'; d jsonb:=command->'data';
+ saved private.transaction_requests; receipt public.payments; movement public.inventory_transactions;
+ existing public.orders; customer_row public.customers; inventory_row public.inventory_items;
+ oid uuid; item uuid; amount numeric; returned numeric; consumed numeric; received numeric;
+begin
+ if jsonb_typeof(command) is distinct from 'object' or octet_length(command::text)>1048576 then
+  raise exception 'Invalid transaction request';
+ end if;
+ if length(coalesce(command->>'notes',''))>2000 then raise exception 'Transaction notes are too long'; end if;
+ if op in ('order.create','payment.record','stock.record') then
+  select * into saved from private.transaction_requests r where r.operation=op and r.request_id=rid;
+  if found then
+   if saved.actor_id<>actor or saved.payload<>command then raise exception 'Request ID already used for a different request; retry the original request or use a new ID'; end if;
+   return true;
+  end if;
+  -- Old records predate the request journal. Compare their persisted intent
+  -- instead of silently treating a changed payload as a successful retry.
+  if op='payment.record' then
+   select * into receipt from public.payments where request_id=rid;
+   if found then
+    if receipt.received_by is distinct from actor or not command @> jsonb_build_object(
+     'order_id',receipt.order_id,'amount',receipt.amount,'method',receipt.method,
+     'status',receipt.status,'reference',coalesce(receipt.reference,''),'provider',receipt.provider)
+    then raise exception 'Request ID already used for a different payment'; end if;
+    return true;
+   end if;
+  elsif op='stock.record' then
+   select * into movement from public.inventory_transactions where request_id=rid;
+   if found then
+    if movement.created_by is distinct from actor or not command @> jsonb_build_object(
+     'inventory_item_id',movement.inventory_item_id,'order_id',movement.order_id,
+     'transaction_type',movement.transaction_type,'quantity',movement.quantity,
+     'unit_cost',movement.unit_cost,'notes',coalesce(movement.notes,''))
+    then raise exception 'Request ID already used for a different stock movement'; end if;
+    return true;
+   end if;
+  else
+   select * into existing from public.orders where id=rid;
+   if found then
+    if actor_role='customer' and not exists(select 1 from public.customers where id=existing.customer_id and auth_user_id=actor) then raise exception 'Order belongs to another customer'; end if;
+    if existing.created_by is distinct from actor or existing.due_date::text is distinct from command->>'due_date'
+     or coalesce(existing.notes,'') is distinct from coalesce(command->>'notes','')
+     or existing.preferred_payment_method is distinct from command->>'method'
+     or (nullif(command->>'customer_id','') is not null and existing.customer_id<>(command->>'customer_id')::uuid)
+     or not exists(select 1 from public.order_items i where i.order_id=rid
+      and i.design_id is not distinct from nullif(command->>'design_id','')::uuid
+      and i.quantity=(command->>'quantity')::numeric and i.selected_size=command->>'size'
+      and i.jersey_details is not distinct from command->'jersey_details'
+      and i.measurement_profile_id is not distinct from nullif(command->>'measurement_profile_id','')::uuid)
+    then raise exception 'Request ID already used for a different order'; end if;
+    return true;
+   end if;
+  end if;
+ end if;
+
+ if op='customer.save' then
+  select * into customer_row from public.customers where id=rid;
+  if found and customer_row.auth_user_id is distinct from nullif(d->>'auth_user_id','')::uuid
+   and not (actor_role in ('admin','owner') and coalesce(auth.jwt()->>'aal','')='aal2')
+  then raise exception 'Changing an existing customer account link requires administrator MFA'; end if;
+ elsif op in ('order.create','order.update') then
+  if coalesce(command->>'due_date','') !~ '^\d{4}-\d{2}-\d{2}$' or
+   (command->>'due_date')::date < (now() at time zone 'Asia/Manila')::date
+  then raise exception 'Due date must be a valid shop calendar date today or later'; end if;
+  if op='order.create' and not coalesce(command->>'method' in ('shop','bank','ewallet','card'),false) then raise exception 'Invalid payment method'; end if;
+ elsif op='order.status' then
+  if command->>'status'<>'cancelled' then
+   select * into existing from public.orders where id=rid;
+   select coalesce(sum(case when status in ('paid','deposit') then payments.amount when status='refunded' then -payments.amount else 0 end),0)
+    into received from public.payments where order_id=rid;
+   if existing.id is not null and received<existing.total then raise exception 'Record the outstanding payment first'; end if;
+  end if;
+ elsif op='payment.record' then
+  if command->>'provider' is distinct from 'manual' then raise exception 'Only verified manual receipts can be recorded from this form'; end if;
+  if command->>'method'<>'shop' and command->>'status' in ('paid','refunded') and trim(coalesce(command->>'reference',''))='' then raise exception 'Enter the verified digital payment or refund reference'; end if;
+  if command->>'status' in ('paid','refunded') and trim(coalesce(command->>'reference',''))<>'' and exists(
+   select 1 from public.payments p where p.status=command->>'status' and p.method=command->>'method'
+    and lower(trim(p.reference))=lower(trim(command->>'reference')))
+  then raise exception 'Payment reference already recorded for this method and transaction type'; end if;
+ elsif op='inventory.save' then
+  select * into inventory_row from public.inventory_items where id=rid;
+  if found then
+   if inventory_row.unit is distinct from d->>'unit' and exists(select 1 from public.inventory_transactions where inventory_item_id=rid)
+    then raise exception 'Cannot change the unit of an item with ledger history; create a new item'; end if;
+   if coalesce((d->>'is_active')::boolean,true)=false and (select coalesce(sum(case when transaction_type='reserve' then quantity when transaction_type in ('release','consume') then -quantity else 0 end),0) from public.inventory_transactions where inventory_item_id=rid)>0
+    then raise exception 'Release or consume reserved stock before deactivating the item'; end if;
+  end if;
+ elsif op='stock.record' then
+  oid:=nullif(command->>'order_id','')::uuid;item:=(command->>'inventory_item_id')::uuid;
+  if command->>'transaction_type'='return' then
+   if oid is null or not exists(select 1 from public.orders where id=oid) then raise exception 'Choose the order whose consumed stock is being returned'; end if;
+   select coalesce(sum(case when transaction_type='consume' then quantity else 0 end),0),
+    coalesce(sum(case when transaction_type='return' then quantity else 0 end),0)
+    into consumed,returned from public.inventory_transactions where inventory_item_id=item and order_id=oid;
+   if not coalesce((command->>'quantity')::numeric<=consumed-returned,false) then raise exception 'Return exceeds consumed stock remaining for this order'; end if;
+  end if;
+ elsif op='fitting.save' then
+  if exists(select 1 from public.fittings where id=rid and order_id is distinct from (d->>'order_id')::uuid)
+   then raise exception 'A fitting cannot be moved to another order; create a new fitting'; end if;
+ end if;
+
+ if op in ('inventory.save','design.save') then
+  amount:=(d->>(case op when 'inventory.save' then 'default_cost' else 'base_price' end))::numeric;
+  if amount is distinct from round(amount,2) then raise exception 'Money amounts support at most two decimal places'; end if;
+ elsif op='stock.record' then
+  amount:=(command->>'unit_cost')::numeric;
+  if amount is null or amount is distinct from round(amount,2) then raise exception 'Unit cost requires a money amount with at most two decimal places'; end if;
+ end if;
+ if op in ('order.create','payment.record','stock.record') then
+  insert into private.transaction_requests(operation,request_id,actor_id,payload) values(op,rid,actor,command);
+ end if;
+ return false;
+end $$;
+revoke all on function private.guard_transaction(jsonb,uuid,public.user_role,uuid) from public,anon,authenticated;
+
+-- Preserve the latest RPC (including garment/guest migrations), inserting a
+-- fail-closed preflight rather than replacing it with an older business version.
+do $migration$
+declare definition text; updated text;
+begin
+ select pg_get_functiondef('public.atelier_mutate(jsonb)'::regprocedure) into definition;
+ definition:=replace(definition,E'\r\n',E'\n');
+ if position('private.guard_transaction(command,actor,actor_role,rid)' in definition)=0 then
+  updated:=replace(definition,'  case op',E'  if private.guard_transaction(command,actor,actor_role,rid) then return jsonb_build_object(''id'',rid); end if;\n  case op');
+  if updated=definition then raise exception 'Unrecognized transactional RPC; apply previous migrations first'; end if;
+  definition:=updated;
+ end if;
+ -- Read permissions after taking the shared transaction lock, so a queued
+ -- operation cannot reuse the role it had before an earlier demotion committed.
+ definition:=replace(definition,E'  -- Serializes conflicting balance checks and writes, including retry requests.\n  perform pg_advisory_xact_lock(728314901);','');
+ definition:=replace(definition,E'  perform pg_advisory_xact_lock(728314901);\n','');
+ definition:=replace(definition,E'  select case when role::text=''designer''',E'  perform pg_advisory_xact_lock(728314901);\n  select case when role::text=''designer''');
+ definition:=replace(definition,'p.role=''customer''','p.role::text in (''customer'',''designer'')');
+ definition:=replace(definition,'where id=item_id and is_active','where id=item_id and (is_active or command->>''transaction_type'' in (''release'',''return''))');
+ definition:=replace(definition,'< current_date','< (now() at time zone ''Asia/Manila'')::date');
+ execute definition;
+end $migration$;
+
+-- Direct RPC callers must also supply real optimistic-lock revision tokens.
+do $migration$
+declare signature text; definition text; updated text;
+begin
+ foreach signature in array array['public.studio_save(uuid,integer,jsonb,uuid,text,text)','public.studio_variant_atlases(uuid,integer,jsonb)','public.studio_publish(uuid,integer,numeric,text,text)'] loop
+  select pg_get_functiondef(signature::regprocedure) into definition;
+  definition:=replace(definition,E'\r\n',E'\n');
+  if position('expected_revision is null or expected_revision<0' in definition)=0 then
+   updated:=replace(definition,E'begin\n',E'begin\n if expected_revision is null or expected_revision<0 then raise exception ''Revision token required''; end if;\n');
+   if updated=definition then raise exception 'Unrecognized Studio RPC: %',signature; end if;
+   execute updated;
+  end if;
+ end loop;
+end $migration$;
+commit;
+
+-- Canonical receipt reference keys.
+-- Canonical receipt keys prevent whitespace/full-width formatting from bypassing
+-- the duplicate check. Existing receipt text stays unchanged for audit purposes.
+begin;
+create or replace function private.payment_reference_key(value text) returns text
+ language sql immutable set search_path='' as $$
+ select lower(regexp_replace(normalize(coalesce(value,''),NFKC),'[[:space:]]','','g'));
+$$;
+revoke all on function private.payment_reference_key(text) from public,anon,authenticated;
+do $migration$
+declare definition text; updated text;
+begin
+ select pg_get_functiondef('private.guard_transaction(jsonb,uuid,public.user_role,uuid)'::regprocedure) into definition;
+ if position('private.payment_reference_key' in definition)>0 then return; end if;
+ updated:=replace(definition,'lower(trim(p.reference))=lower(trim(command->>''reference''))','private.payment_reference_key(p.reference)=private.payment_reference_key(command->>''reference'')');
+ if updated=definition then raise exception 'Apply transaction flow hardening before receipt reference keys'; end if;
+ updated:=replace(updated,'trim(coalesce(command->>''reference'',''''))','private.payment_reference_key(command->>''reference'')');
+ execute updated;
+end $migration$;
+commit;
+
+-- Atomic Studio publication.
+-- Publication prepares and commits the exact fitted outputs in one transaction.
+begin;
+do $migration$
+declare definition text; updated text;
+begin
+ select pg_get_functiondef('public.studio_publish(uuid,integer,numeric,text,text)'::regprocedure) into definition;
+ if position('Invalid publication metadata' in definition)=0 then
+  definition:=replace(definition,E'\r\n',E'\n');
+  updated:=replace(definition,E'begin\n',E'begin\n if not coalesce(price between 0.01 and 10000000 and price=round(price,2),false) or length(trim(coalesce(fabric_name,''''))) not between 2 and 120 or length(trim(coalesce(description_text,''''))) not between 10 and 2000 then raise exception ''Invalid publication metadata''; end if;\n');
+  if updated=definition then raise exception 'Unrecognized Studio publisher'; end if;
+  execute updated;
+ end if;
+end $migration$;
+
+create or replace function public.studio_publish_prepared(draft uuid,expected_revision integer,price numeric,fabric_name text,description_text text,outputs jsonb)
+ returns uuid language plpgsql security invoker set search_path='' as $$
+begin
+ -- Both existing functions enforce reviewer role, MFA, revision and ownership.
+ -- The draft row lock remains held across both calls until this RPC commits.
+ perform public.studio_variant_atlases(draft,expected_revision,outputs);
+ return public.studio_publish(draft,expected_revision,price,trim(fabric_name),trim(description_text));
+end $$;
+revoke all on function public.studio_publish_prepared(uuid,integer,numeric,text,text,jsonb) from public,anon;
+grant execute on function public.studio_publish_prepared(uuid,integer,numeric,text,text,jsonb) to authenticated;
+commit;
+
+-- Approved role boundaries.
+-- Approved role boundaries: assigned design work and reviewed staff refunds.
+begin;
+alter table public.studio_drafts add column if not exists assigned_designer_id uuid references public.profiles(id);
+alter table public.studio_drafts add column if not exists assignment_notes text not null default '';
+alter table public.studio_drafts add column if not exists assigned_by uuid references public.profiles(id);
+alter table public.studio_drafts add column if not exists assigned_at timestamptz;
+create index if not exists studio_drafts_assignee on public.studio_drafts(assigned_designer_id,updated_at desc);
+
+-- Keep the conservative customer normalization for operational RLS and mutations.
+-- Designer permissions are explicit, assignment-scoped additions, not staff access.
+create or replace function private.is_assigned_designer(draft uuid) returns boolean
+language sql stable security definer set search_path='' as $$
+ select exists(select 1 from public.studio_drafts d join public.profiles p on p.id=d.assigned_designer_id
+  where d.id=draft and p.id=auth.uid() and p.role::text='designer');
+$$;
+revoke all on function private.is_assigned_designer(uuid) from public,anon;
+grant execute on function private.is_assigned_designer(uuid) to authenticated;
+
+create or replace function private.can_read_assigned_studio_asset(asset uuid) returns boolean
+language sql stable security definer set search_path='' as $$
+ select exists(select 1 from public.studio_drafts d where private.is_assigned_designer(d.id) and
+  (d.atlas_id=asset or exists(select 1 from jsonb_array_elements(d.document->'sources') s where
+    s->>'url'='/api/studio/assets/'||asset::text or s->>'originalUrl'='/api/studio/assets/'||asset::text)
+   or exists(select 1 from public.studio_revisions r where r.draft_id=d.id and
+    (r.atlas_id=asset or exists(select 1 from jsonb_array_elements(r.document->'sources') s where
+     s->>'url'='/api/studio/assets/'||asset::text or s->>'originalUrl'='/api/studio/assets/'||asset::text)))));
+$$;
+revoke all on function private.can_read_assigned_studio_asset(uuid) from public,anon;
+grant execute on function private.can_read_assigned_studio_asset(uuid) to authenticated;
+create or replace function private.can_read_owned_studio_asset(asset uuid) returns boolean
+language sql stable security definer set search_path='' as $$
+ select exists(select 1 from public.studio_drafts d where d.owner_id=auth.uid() and
+  (d.atlas_id=asset or exists(select 1 from jsonb_array_elements(d.document->'sources') s where s->>'url'='/api/studio/assets/'||asset::text or s->>'originalUrl'='/api/studio/assets/'||asset::text)
+   or exists(select 1 from public.studio_revisions r where r.draft_id=d.id and (r.atlas_id=asset or exists(select 1 from jsonb_array_elements(r.document->'sources') s where s->>'url'='/api/studio/assets/'||asset::text or s->>'originalUrl'='/api/studio/assets/'||asset::text)))));
+$$;
+revoke all on function private.can_read_owned_studio_asset(uuid) from public,anon;
+grant execute on function private.can_read_owned_studio_asset(uuid) to authenticated;
+drop policy if exists studio_owned_job_asset_read on public.studio_assets;
+create policy studio_owned_job_asset_read on public.studio_assets for select to authenticated using(private.can_read_owned_studio_asset(id));
+create or replace function private.can_reuse_studio_source(draft uuid,asset uuid) returns boolean
+language sql stable security definer set search_path='' as $$
+ select exists(select 1 from public.studio_drafts d where d.id=draft
+  and (d.owner_id=auth.uid() or private.is_assigned_designer(d.id) or (private.current_role() in ('admin','owner') and coalesce(auth.jwt()->>'aal','')='aal2'))
+  and (exists(select 1 from jsonb_array_elements(d.document->'sources') s where s->>'url'='/api/studio/assets/'||asset::text or s->>'originalUrl'='/api/studio/assets/'||asset::text)
+   or exists(select 1 from public.studio_revisions r cross join lateral jsonb_array_elements(r.document->'sources') s where r.draft_id=d.id and (s->>'url'='/api/studio/assets/'||asset::text or s->>'originalUrl'='/api/studio/assets/'||asset::text))));
+$$;
+revoke all on function private.can_reuse_studio_source(uuid,uuid) from public,anon;
+grant execute on function private.can_reuse_studio_source(uuid,uuid) to authenticated;
+drop policy if exists studio_assigned_draft_read on public.studio_drafts;
+create policy studio_assigned_draft_read on public.studio_drafts for select to authenticated using(private.is_assigned_designer(id));
+drop policy if exists studio_assigned_asset_read on public.studio_assets;
+create policy studio_assigned_asset_read on public.studio_assets for select to authenticated using(private.can_read_assigned_studio_asset(id));
+drop policy if exists studio_assigned_revision_read on public.studio_revisions;
+create policy studio_assigned_revision_read on public.studio_revisions for select to authenticated using(private.is_assigned_designer(draft_id));
+drop policy if exists studio_assigned_request_read on public.custom_design_requests;
+create policy studio_assigned_request_read on public.custom_design_requests for select to authenticated
+ using(exists(select 1 from public.studio_drafts d where d.request_id=custom_design_requests.id and private.is_assigned_designer(d.id)));
+
+create or replace function public.studio_assign(draft uuid,designer uuid,specification text default '') returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare old_row public.studio_drafts; result public.studio_drafts;
+begin
+ perform pg_advisory_xact_lock(728314901);
+ if auth.uid() is null or not coalesce(private.current_role() in ('admin','owner'),false) or coalesce(auth.jwt()->>'aal','')<>'aal2' then raise exception 'Administrator MFA required'; end if;
+ if length(coalesce(specification,''))>2000 then raise exception 'Assignment notes are too long'; end if;
+ select * into old_row from public.studio_drafts where id=draft for update;
+ if not found then raise exception 'Draft not found'; end if;
+ if old_row.status='published' then raise exception 'Published designs are immutable'; end if;
+ if designer is not null and not exists(select 1 from public.profiles where id=designer and role::text='designer') then raise exception 'Choose a designer account'; end if;
+ update public.studio_drafts set assigned_designer_id=designer,assignment_notes=coalesce(specification,''),assigned_by=auth.uid(),assigned_at=now() where id=draft returning * into result;
+ insert into public.audit_logs(actor_id,action,entity_table,entity_id,old_data,new_data)
+ values(auth.uid(),'studio.assign','studio_drafts',draft::text,jsonb_build_object('designer',old_row.assigned_designer_id,'specification',old_row.assignment_notes),jsonb_build_object('designer',designer,'specification',specification));
+ return to_jsonb(result);
+end $$;
+revoke all on function public.studio_assign(uuid,uuid,text) from public,anon;
+grant execute on function public.studio_assign(uuid,uuid,text) to authenticated;
+
+do $migration$
+declare definition text; updated text;
+begin
+ select pg_get_functiondef('public.studio_save(uuid,integer,jsonb,uuid,text,text)'::regprocedure) into definition;
+ if position('private.is_assigned_designer(draft)' in definition)=0 then
+  updated:=replace(definition,'current_row.owner_id<>actor and not privileged then','current_row.owner_id<>actor and not privileged and not private.is_assigned_designer(draft) then');
+  if updated=definition then raise exception 'Unrecognized Studio save function'; end if;
+  definition:=updated;
+  definition:=replace(definition,'if not privileged and current_row.status in (''submitted'',''approved'') then','if not privileged and current_row.status in (''submitted'',''approved'') and not (private.is_assigned_designer(draft) and next_status in (''draft'',''submitted'')) then');
+  definition:=replace(definition,'(privileged and a.owner_id=current_row.owner_id)))','(privileged and a.owner_id=current_row.owner_id) or private.can_reuse_studio_source(draft,asset_uuid)))');
+  definition:=replace(definition,'r.requester_id=actor or privileged or role_name=''staff''','r.requester_id=actor or privileged or role_name=''staff'' or (private.is_assigned_designer(draft) and r.id=current_row.request_id)');
+  definition:=replace(definition,' insert into public.studio_drafts(id,owner_id,name,document,revision,status,atlas_id,review_note)',
+   E' if not privileged then note:=case when next_status in (''draft'',''submitted'') then '''' else coalesce(current_row.review_note,'''') end; end if;\n insert into public.studio_drafts(id,owner_id,name,document,revision,status,atlas_id,review_note)');
+  execute definition;
+ end if;
+end $migration$;
+
+-- Serialize assignment/revocation and role changes with saves and publication.
+do $migration$
+declare signature text; definition text; extra text;
+begin
+ foreach signature in array array['public.studio_save(uuid,integer,jsonb,uuid,text,text)','public.studio_variant_atlases(uuid,integer,jsonb)','public.studio_publish(uuid,integer,numeric,text,text)'] loop
+  select pg_get_functiondef(signature::regprocedure) into definition;
+  if position('-- Approved role authorization lock' in definition)=0 then
+   definition:=replace(definition,E'\r\n',E'\n');
+   extra:=case when signature like 'public.studio_save(%' then E' role_name:=private.current_role();\n' else '' end;
+   definition:=replace(definition,E'begin\n',E'begin\n -- Approved role authorization lock\n perform pg_advisory_xact_lock(728314901);\n'||extra);
+   execute definition;
+  end if;
+ end loop;
+end $migration$;
+
+create table if not exists public.refund_requests(
+ id uuid primary key,
+ order_id uuid not null references public.orders(id),
+ requested_by uuid not null references public.profiles(id),
+ amount numeric(12,2) not null check(amount>0 and amount<=10000000),
+ method text not null check(method in ('shop','bank','ewallet','card')),
+ reason text not null check(length(trim(reason)) between 5 and 2000),
+ status text not null default 'pending' check(status in ('pending','approved','rejected','recorded')),
+ reviewed_by uuid references public.profiles(id),review_note text not null default '',reviewed_at timestamptz,
+ payment_id uuid unique references public.payments(id),
+ created_at timestamptz not null default now()
+);
+alter table public.refund_requests enable row level security;
+revoke all on public.refund_requests from public,anon,authenticated;
+grant select on public.refund_requests to authenticated;
+drop policy if exists refund_requests_read on public.refund_requests;
+create policy refund_requests_read on public.refund_requests for select to authenticated
+ using(private.current_role() in ('admin','owner') or (private.current_role()='staff' and requested_by=auth.uid()));
+create index if not exists refund_requests_order_status on public.refund_requests(order_id,status);
+drop trigger if exists refund_requests_audit on public.refund_requests;
+create trigger refund_requests_audit after insert or update or delete on public.refund_requests for each row execute function public.log_audit();
+
+create or replace function private.refund_command(command jsonb,actor uuid,rid uuid) returns jsonb
+language plpgsql security definer set search_path='' as $$
+declare role_name public.user_role:=private.current_role(); row public.refund_requests; received numeric; allocated numeric; oid uuid;
+begin
+ if role_name not in ('owner','admin','staff') then raise exception 'Staff access required'; end if;
+ if command->>'type'='refund.request' then
+  select * into row from public.refund_requests where id=rid;
+  if found then
+   if row.requested_by<>actor or row.order_id is distinct from (command->>'order_id')::uuid or row.amount is distinct from (command->>'amount')::numeric or row.method is distinct from command->>'method' or row.reason is distinct from trim(command->>'reason') then raise exception 'Request ID already used for a different refund'; end if;
+   return to_jsonb(row);
+  end if;
+  oid:=(command->>'order_id')::uuid;
+  if not exists(select 1 from public.orders where id=oid) then raise exception 'Order not found'; end if;
+  if not coalesce((command->>'amount')::numeric between 0.01 and 10000000 and (command->>'amount')::numeric=round((command->>'amount')::numeric,2),false) or not coalesce(command->>'method' in ('shop','bank','ewallet','card'),false) or length(trim(coalesce(command->>'reason',''))) not between 5 and 2000 then raise exception 'Invalid refund request'; end if;
+  select coalesce(sum(case when status in ('paid','deposit') then amount when status='refunded' then -amount else 0 end),0) into received from public.payments where order_id=oid;
+  select coalesce(sum(amount),0) into allocated from public.refund_requests where order_id=oid and status='approved';
+  if (command->>'amount')::numeric>received-allocated then raise exception 'Refund exceeds unallocated received payments'; end if;
+  insert into public.refund_requests(id,order_id,requested_by,amount,method,reason) values(rid,oid,actor,(command->>'amount')::numeric,command->>'method',trim(command->>'reason')) returning * into row;
+ elsif command->>'type'='refund.review' then
+  if role_name not in ('admin','owner') or coalesce(auth.jwt()->>'aal','')<>'aal2' then raise exception 'Administrator MFA required'; end if;
+  if not coalesce(command->>'decision' in ('approved','rejected'),false) or length(coalesce(command->>'note',''))>2000 then raise exception 'Invalid refund decision'; end if;
+  select * into row from public.refund_requests where id=rid for update;
+  if not found then raise exception 'Refund request not found'; end if;
+  if row.status=command->>'decision' and row.review_note=coalesce(command->>'note','') then return to_jsonb(row); end if;
+  if row.status<>'pending' and not (row.status='approved' and command->>'decision'='rejected' and length(trim(coalesce(command->>'note','')))>=5) then raise exception 'Only pending refunds can be reviewed; revoking approval needs a reason'; end if;
+  if command->>'decision'='approved' then
+   select coalesce(sum(case when status in ('paid','deposit') then amount when status='refunded' then -amount else 0 end),0) into received from public.payments where order_id=row.order_id;
+   select coalesce(sum(amount),0) into allocated from public.refund_requests where order_id=row.order_id and status='approved';
+   if row.amount>received-allocated then raise exception 'Refund exceeds unallocated received payments'; end if;
+  end if;
+  update public.refund_requests set status=command->>'decision',reviewed_by=actor,review_note=coalesce(command->>'note',''),reviewed_at=now() where id=rid returning * into row;
+ else raise exception 'Invalid refund operation'; end if;
+ return to_jsonb(row);
+end $$;
+revoke all on function private.refund_command(jsonb,uuid,uuid) from public,anon,authenticated;
+
+create or replace function private.check_refund_record(command jsonb,actor uuid) returns void
+language plpgsql security definer set search_path='' as $$
+declare approval public.refund_requests; role_name public.user_role:=private.current_role(); received numeric; allocated numeric;
+begin
+ if command->>'status'<>'refunded' then return; end if;
+ if role_name in ('admin','owner') and coalesce(auth.jwt()->>'aal','')<>'aal2' then raise exception 'Administrator MFA required for refunds'; end if;
+ if role_name='staff' and nullif(command->>'refund_request_id','') is null then raise exception 'Administrator approval required before recording a staff refund'; end if;
+ if nullif(command->>'refund_request_id','') is not null then
+  select * into approval from public.refund_requests where id=(command->>'refund_request_id')::uuid for update;
+  if not found or approval.status<>'approved' or approval.reviewed_by is null
+   or approval.order_id is distinct from (command->>'order_id')::uuid or approval.amount is distinct from (command->>'amount')::numeric or approval.method is distinct from command->>'method'
+   or (role_name='staff' and approval.requested_by<>actor)
+  then raise exception 'A matching unused approved refund request is required'; end if;
+ else
+  select coalesce(sum(case when status in ('paid','deposit') then amount when status='refunded' then -amount else 0 end),0) into received from public.payments where order_id=(command->>'order_id')::uuid;
+  select coalesce(sum(amount),0) into allocated from public.refund_requests where order_id=(command->>'order_id')::uuid and status='approved';
+  if allocated>0 and (command->>'amount')::numeric>received-allocated then raise exception 'Received money is allocated to approved refunds; record or revoke those approvals first'; end if;
+ end if;
+end $$;
+revoke all on function private.check_refund_record(jsonb,uuid) from public,anon,authenticated;
+
+do $migration$
+declare definition text; updated text;
+begin
+ select pg_get_functiondef('private.guard_transaction(jsonb,uuid,public.user_role,uuid)'::regprocedure) into definition;
+ if position('private.check_refund_record(command,actor)' in definition)=0 then
+  updated:=replace(definition,'elsif op=''payment.record'' then',E'elsif op=''payment.record'' then\n  perform private.check_refund_record(command,actor);');
+  if updated=definition then raise exception 'Apply transaction hardening first'; end if;
+  execute updated;
+ end if;
+ select pg_get_functiondef('public.atelier_mutate(jsonb)'::regprocedure) into definition;
+ if position('private.refund_command(command,actor,rid)' in definition)=0 then
+  updated:=replace(definition,'else raise exception ''Unknown operation.'';',E'when ''refund.request'', ''refund.review'' then return private.refund_command(command,actor,rid);\n  else raise exception ''Unknown operation.'';');
+  if updated=definition then raise exception 'Unrecognized transactional function'; end if;
+  definition:=updated;
+  definition:=replace(definition,'values(o.id,amount,method,command->>''reference'',payment_status,''manual'',actor,rid);',E'values(o.id,amount,method,command->>''reference'',payment_status,''manual'',actor,rid);\n    if payment_status=''refunded'' and nullif(command->>''refund_request_id'','''') is not null then update public.refund_requests set status=''recorded'',payment_id=(select id from public.payments where request_id=rid) where id=(command->>''refund_request_id'')::uuid; end if;');
+  execute definition;
+ end if;
+end $migration$;
+commit;

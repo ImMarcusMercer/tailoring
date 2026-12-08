@@ -1,6 +1,8 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabasePublicKey, getSupabaseUrl, isDemoMode } from "./config";
+import {guestCookie,isPublicBrowsePath} from '../guest-access';
+import {safeNextPath} from '../safe-redirect';
 
 function copyCookies(from: NextResponse, to: NextResponse) {
   from.cookies.getAll().forEach((cookie) => to.cookies.set(cookie));
@@ -8,20 +10,24 @@ function copyCookies(from: NextResponse, to: NextResponse) {
 }
 
 export async function updateSession(request: NextRequest) {
-  if (isDemoMode()) return NextResponse.next({ request });
+  const path=request.nextUrl.pathname;
+  const isPublicRoute=isPublicBrowsePath(path);
+  const loginResponse=()=>{
+    if(path.startsWith('/api/'))return NextResponse.json({error:'Sign in required.'},{status:401});
+    const login=request.nextUrl.clone();login.pathname='/auth';login.search='';login.searchParams.set('next',`${path}${request.nextUrl.search}`);
+    return NextResponse.redirect(login);
+  };
+  if (isDemoMode()) {
+    if(request.cookies.get(guestCookie)?.value==='1'&&!isPublicRoute)return loginResponse();
+    return NextResponse.next({ request });
+  }
 
   const url = getSupabaseUrl();
   const key = getSupabasePublicKey();
-  const path = request.nextUrl.pathname;
-  const isAuthRoute = path.startsWith("/auth");
-  const isPublicRoute = isAuthRoute || path === "/forbidden";
 
   if (!url || !key) {
     if (isPublicRoute) return NextResponse.next({ request });
-    const login = request.nextUrl.clone();
-    login.pathname = "/auth";
-    login.searchParams.set("error", "Sign-in service is temporarily unavailable");
-    return NextResponse.redirect(login);
+    return loginResponse();
   }
 
   let response = NextResponse.next({ request });
@@ -46,16 +52,13 @@ export async function updateSession(request: NextRequest) {
   const signedIn = Boolean(claims?.sub);
 
   if (!signedIn && !isPublicRoute) {
-    const login = request.nextUrl.clone();
-    login.pathname = "/auth";
-    login.searchParams.set("next", `${path}${request.nextUrl.search}`);
-    return copyCookies(response, NextResponse.redirect(login));
+    return copyCookies(response, loginResponse());
   }
 
   if (signedIn && path === "/auth") {
     const dashboard = request.nextUrl.clone();
-    dashboard.pathname = "/dashboard";
-    dashboard.search = "";
+    const target=new URL(safeNextPath(request.nextUrl.searchParams.get('next')),request.url);
+    dashboard.pathname=target.pathname;dashboard.search=target.search;
     return copyCookies(response, NextResponse.redirect(dashboard));
   }
 
