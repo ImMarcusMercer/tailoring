@@ -33,6 +33,17 @@ export async function localDraft(id:string){
         });
     }finally{db.close();}
 }
+export async function clearStudioRecoveries(ownerId:string){
+    const db=await database();try{return await new Promise<number>((resolve,reject)=>{
+        const tx=db.transaction('drafts','readwrite'),request=tx.objectStore('drafts').openCursor();let removed=0;
+        request.onerror=()=>reject(request.error);
+        request.onsuccess=()=>{const cursor=request.result;if(!cursor)return;const id=String(cursor.key),prefix=`recovery-${ownerId}`;
+            if((id===prefix||id.startsWith(`${prefix}-`))&&cursor.value.owner_id===ownerId){cursor.delete();removed++;}
+            cursor.continue();
+        };
+        tx.oncomplete=()=>resolve(removed);tx.onerror=()=>reject(new Error('Could not clear browser recovery drafts.'));tx.onabort=()=>reject(new Error('Could not clear browser recovery drafts.'));
+    });}finally{db.close();}
+}
 export async function countLocalStudioDesigns(ownerId:string){
     const db=await database();try{return await new Promise<number>((resolve,reject)=>{
         let count=0;const request=db.transaction('drafts').objectStore('drafts').openCursor();
