@@ -1,5 +1,11 @@
 # Shop logo
 
+Current app asset: `public/branding/quids-logo-transparent-v1.webp`, with downloadable PNG `public/branding/quids-logo-transparent-v1.png`. The dark background is removed from inside and outside the ring. Browser/Apple icons are transparent derivatives. The earlier opaque enhanced master is retained.
+
+Validated transparent alpha in the PNG, WebP and both icon sizes (all corner alpha values zero). Visually checked at sidebar and auth logo sizes against the light app background; preview saved to `artifacts/branding/transparent-logo.png`. The localhost server was left stopped.
+
+Transparency edit used the built-in imagegen tool, not the CLI. Source was `quids-logo-enhanced-v1.png`; selected output is `C:/Users/USER/.codex/generated_images/01a231af-ba81-7242-80b6-86a194c08a3e/exec-6a06b5d8-a7f5-41d1-acd1-b60693e48ded.png`. Final refinement prompt: “Refine ONLY the alpha cutout of this exact logo. Preserve all foreground pixels/design, lettering, QUIDS Sportsware spelling, ring, colors, arrangement and square framing. Clean the leftover scattered red/yellow/blue background speckles and noisy matte edges in the empty space inside/outside the ring and around text. Empty spaces must be fully transparent. Neon ring glow should be subtle smooth semitransparent feathering close to the ring, not a large noisy halo. Retain the black quarter of the central CMYK mark and black outlines. No redesign or additional elements; no checkerboard drawn into the image. Genuine transparent PNG.”
+
 The supplied QUIDS Print Shop / Sportsware artwork is used for app branding. Its existing wording is retained; the application name remains Quijada Tailors.
 
 Enhanced master: `public/branding/quids-logo-enhanced-v1.png` (1254 × 1254). The lossless WebP is used by the shared BrandLogo component. The browser and Apple icons are uncropped 256px and 180px derivatives. No logo is added to customer garment artwork.
