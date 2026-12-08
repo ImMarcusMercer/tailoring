@@ -9,6 +9,7 @@ import {
 import {accountRoles,type Role} from "./types";
 import {shopDate,validCalendarDate} from './shop-date';
 import {paymentReferenceKey} from './payment-reference';
+import {modelPoses} from './model-pose-options';
 
 export const statuses = [
   "confirmed",
@@ -72,6 +73,7 @@ export const inventorySchema = z.object({
   is_active: z.boolean().default(true),
 });
 export const designSchema = z.object({
+  catalog_pose: z.enum(modelPoses).optional(),
   id,
   name: text,
   category: text,
@@ -124,6 +126,7 @@ const commandUnion = z.discriminatedUnion("type", [
   z.object({ type: z.literal("supplier.save"), data: supplierSchema }),
   z.object({ type: z.literal("inventory.save"), data: inventorySchema }),
   z.object({ type: z.literal("design.save"), data: designSchema }),
+  z.object({ type: z.literal("design.pose"), id, pose: z.enum(modelPoses) }),
   z.object({ type: z.literal("fitting.save"), data: fittingSchema }),
   z.object({
     type: z.literal("delete"),
@@ -552,7 +555,7 @@ export function applyCommand(
     return o;
   };
   if (
-    ["supplier.save", "inventory.save", "design.save", "profile.role", "review.moderate", "refund.review"].includes(
+    ["supplier.save", "inventory.save", "design.save", "design.pose", "profile.role", "review.moderate", "refund.review"].includes(
       c.type,
     )
   )
@@ -641,8 +644,15 @@ export function applyCommand(
       upsert(s.inventory_items, c.data);
       break;
     case "design.save":
-      upsert(s.designs, c.data);
+      upsert(s.designs, { ...c.data, catalog_pose: s.designs.find(d => d.id === c.data.id)?.catalog_pose || c.data.catalog_pose || 'neutral' });
       break;
+    case "design.pose": {
+      const design = s.designs.find(d => d.id === c.id);
+      assert(design, 'Design not found.');
+      assert(!design.model_asset_path || c.pose === 'neutral', 'Uploaded models keep their supplied pose.');
+      design.catalog_pose = c.pose;
+      break;
+    }
     case "fitting.save":
       assert(!s.fittings.some(row=>row.id===c.data.id && row.order_id!==c.data.order_id),'A fitting cannot be moved to another order; create a new fitting.');
       assert(c.data.status!=='scheduled' || new Date(c.data.scheduled_at).getTime()>Date.now(),'Scheduled fitting must be in the future.');

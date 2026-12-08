@@ -10,6 +10,7 @@ import SignOutButton from "./SignOutButton";
 import {designStudioEnabled} from "@/lib/studio-flags";
 import {isCustomerRole} from '@/lib/permissions';
 import {signInFor} from '@/lib/guest-access';
+import NotificationCenter from "./NotificationCenter";
 import {shopDate} from '@/lib/shop-date';
 
 type NavItem = { name: string; href: string; section: AppSection };
@@ -73,7 +74,6 @@ export function Navigation({ onNavigate }: { onNavigate?: () => void }) {
 export function ShopTopbar() {
   const { state, user } = useShop();
   const [search, setSearch] = useState("");
-  const [show, setShow] = useState(false);
   const [menu, setMenu] = useState(false);
   if(user.guest)return <header className="topbar guest-topbar"><Link className="btn btn-ghost" href="/designs">Browse designs</Link><span>Guest viewing</span><Link className="btn btn-primary" href={signInFor('/designs')}>Sign in</Link></header>;
 
@@ -138,15 +138,10 @@ export function ShopTopbar() {
         </div>
         <div className="topbar-actions">
           <Link className="btn btn-ghost account-shortcut" href="/settings" aria-label="My account">My account</Link>
-          <button
-            className="btn btn-ghost"
-            aria-label="Notifications"
-            aria-expanded={show}
-            aria-controls="notifications"
-            onClick={() => setShow(!show)}
-          >
-            Alerts ({low.length + due.length})
-          </button>
+          <NotificationCenter account={`${user.demo ? 'demo' : 'live'}:${user.id}:${user.role}`} items={[
+            ...due.map(o => ({ id: `order:${o.id}:${o.due_date}`, title: `${o.order_number} is ${o.due_date < shopDate() ? 'overdue' : 'due today'}`, detail: `Due ${o.due_date}. Open the order to review its progress.`, category: 'Order', href: `/orders/${o.id}` })),
+            ...low.map(i => ({ id: `stock:${i.id}:${i.reorder_level}`, title: `Low stock: ${i.name}`, detail: `${balance(state, i.id).available} ${i.unit} available. Reorder level: ${i.reorder_level} ${i.unit}.`, category: 'Inventory', href: '/inventory' })),
+          ]} />
           <Link className="btn btn-primary" href="/designs">
             Place order
           </Link>
@@ -162,25 +157,7 @@ export function ShopTopbar() {
         </div>
       )}
 
-      {show && (
-        <section id="notifications" className="glass card alert-panel floating-glass" aria-live="polite">
-          <div className="dialog-top">
-            <h2>Notifications</h2>
-            <button className="btn btn-ghost" onClick={() => setShow(false)}>Close</button>
-          </div>
-          {!low.length && !due.length && <p>You’re up to date.</p>}
-          {low.map((i) => (
-            <p key={i.id}>
-              <Link href="/inventory">Low stock: {i.name}</Link>
-            </p>
-          ))}
-          {due.map((o) => (
-            <p key={o.id}>
-              <Link href={`/orders/${o.id}`}>{o.order_number} is due {o.due_date}</Link>
-            </p>
-          ))}
-        </section>
-      )}
+
     </>
   );
 }
