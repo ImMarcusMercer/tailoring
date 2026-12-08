@@ -1,4 +1,5 @@
 "use client";
+import { modelPoses, poseLabels, type ModelPose } from '@/lib/model-pose-options';
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -115,10 +116,25 @@ export function Designs() {
   );
 }
 
+function CatalogPoseDialog({design,onClose}:{design:ShopDesign;onClose:()=>void}) {
+  const { execute } = useShop();
+  const [pose,setPose] = useState<ModelPose>(design.model_asset_path ? 'neutral' : design.catalog_pose || 'neutral');
+  return <LiquidDialog open onClose={onClose} title="Catalog model pose" className="catalog-pose-dialog">
+    <div className="dialog-top"><h2>Catalog model pose</h2><button className="btn btn-ghost" onClick={onClose}>Close</button></div>
+    <p>{design.name} ? Choose the pose customers see in the 3D catalog.</p>
+    <div className="preview-3d"><Garment3D fullBody pose={pose} onPoseChange={setPose} size="M" category={design.category} dressStyle={design.studio_snapshot?.dressStyle} frontImage={imageUrl(design.front_asset_path)} backImage={imageUrl(design.back_asset_path)} modelPath={design.model_asset_path} atlasImage={design.studio_snapshot ? imageUrl(design.studio_snapshot.atlasUrl) : undefined} atlasVariants={design.studio_snapshot?.variantAtlases}/></div>
+    <SaveForm button="Save catalog pose" onSave={async()=>{await execute({type:'design.pose',id:design.id,pose});onClose();}}>
+      <label className="input-group">Catalog pose<select className="select" aria-label="Catalog pose" value={pose} disabled={Boolean(design.model_asset_path)} onChange={event=>setPose(event.target.value as ModelPose)}>{modelPoses.map(option=><option key={option} value={option}>{poseLabels[option]}</option>)}</select></label>
+      <p className="muted">{design.model_asset_path ? 'Uploaded models keep their supplied pose.' : '2D cutouts and production artwork stay in the original neutral layout.'}</p>
+    </SaveForm>
+  </LiquidDialog>;
+}
+
 function DesignPreview({ id, initialMode, onClose }: { id: string; initialMode:'2d'|'3d'; onClose: () => void }) {
   const { state, user, execute } = useShop();
   const [size, setSize] = useState("M");
   const [previewMode,setPreviewMode]=useState(initialMode);
+  const [previewPose,setPreviewPose]=useState<ModelPose>(state.designs.find(design=>design.id===id)?.catalog_pose || 'neutral');
   const [previewSex, setPreviewSex] = useState<PreviewSex>();
   const d = state.designs.find((design) => design.id === id);
   if (!d) return null;
@@ -139,6 +155,8 @@ function DesignPreview({ id, initialMode, onClose }: { id: string; initialMode:'
       <div className="reference-layout">
         <section className="model-pane" aria-label={`${d.name} garment preview`}>
           <Garment3D
+            pose={previewPose}
+            onPoseChange={setPreviewPose}
             previewMode={previewMode}
             onPreviewModeChange={setPreviewMode}
             size={chosen}
@@ -254,6 +272,7 @@ export function DesignAdmin({ initialCustom = false }: { initialCustom?: boolean
   const [editorOpen, setEditorOpen] = useState(false);
   const [customOpen, setCustomOpen] = useState(initialCustom);
   const [notice, setNotice] = useState("");
+  const [poseDesign, setPoseDesign] = useState<ShopDesign | null>(null);
 
   if (!isAdmin(user.role)) return <p role="alert">You do not have permission to manage designs.</p>;
 
@@ -315,6 +334,7 @@ export function DesignAdmin({ initialCustom = false }: { initialCustom?: boolean
               </div>
               <div className="kpi-row">
                 {d.is_published && <Link className="btn btn-ghost" href="/designs">View</Link>}
+                <button className="btn btn-ghost" onClick={() => setPoseDesign(d)}>Catalog pose</button>
                 <button className="btn btn-ghost" onClick={() => openEdit(d)}>Edit</button>
               </div>
             </article>
@@ -344,6 +364,7 @@ export function DesignAdmin({ initialCustom = false }: { initialCustom?: boolean
         })}
       </section>
 
+      {poseDesign && <CatalogPoseDialog key={poseDesign.id} design={poseDesign} onClose={() => setPoseDesign(null)} />}
       <CatalogDesignDialog
         key={edit?.id || (editorOpen ? "new-open" : "new-closed")}
         open={editorOpen}

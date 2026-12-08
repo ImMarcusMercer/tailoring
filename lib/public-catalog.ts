@@ -9,6 +9,7 @@ export function publicDesign(design:ShopDesign){
     base_price:design.base_price,fabric:design.fabric,available_sizes:design.available_sizes,
     front_asset_path:design.front_asset_path,back_asset_path:design.back_asset_path,
     model_asset_path:design.model_asset_path,is_published:true,
+    catalog_pose:design.catalog_pose,
     studio_snapshot:snapshot?{draftId:'',revision:snapshot.revision,templateVersion:snapshot.templateVersion,
       category:snapshot.category,dressStyle:snapshot.dressStyle,atlasUrl:snapshot.atlasUrl,variantAtlases:snapshot.variantAtlases}:null,
   });
