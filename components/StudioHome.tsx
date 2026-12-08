@@ -48,7 +48,7 @@ export default function StudioHome(){
     return tab==='recent'?matches.slice(0,12):matches;
   },[drafts,search,tab]);
   return <div className="studio-home">
-    <PageHeader title="Design Studio" subtitle="Start something new or pick up where you left off." action={<Link className="btn btn-primary" href="/designs/studio/editor?new=1" onClick={newDesign}><Plus size={18}/>New design</Link>}/>
+    <PageHeader title="Design Studio" subtitle="Start something new or pick up where you left off."/>
     <input ref={importInput} className="su-visually-hidden" type="file" tabIndex={-1} aria-label="Import design model from Studio home" accept=".glb,.json" disabled={importing} onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file||importing)return;setImporting(true);setImportError('');try{await studioSaveCapacity(user);const transfer=await readStudioTransfer(file),id=await stageStudioImport(user.id,transfer);router.push(`/designs/studio/editor?import=${id}`);}catch(error){setImportError(error instanceof Error?error.message:'Cannot import model.');setImporting(false);}}}/>
     {importing&&<p role="status">Validating and opening the shared model...</p>}{importError&&<p role="alert">{importError}</p>}
     <StudioMembershipSummary/>

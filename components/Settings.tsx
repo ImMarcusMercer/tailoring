@@ -6,7 +6,6 @@ import { AccountSecurity, InviteUser } from "./AccountSecurity";
 import { PreferenceSettings, ProfileSettings } from "./AccountSettings";
 import { Field, SaveForm, value } from "./ShopUI";
 import PageHeader from "./PageHeader";
-import SignOutButton from './SignOutButton';
 import { isAdmin, label } from "@/lib/shop";
 import { initials } from "@/lib/account";
 import {accountRoles,type Role} from "@/lib/types";
@@ -77,7 +76,7 @@ export function Settings() {
           <ProfileSettings />
           {!user.demo && <AccountSecurity user={user} section="email" />}
           <section className="glass card editor"><h2>Your profile data</h2><p className="muted">Download a copy of your account name, email, phone number, and role.</p><button className="btn btn-ghost" onClick={downloadProfile}>Download my profile</button></section>
-          <section className="glass card editor" aria-label="Sign out of this device"><h2>Sign out</h2><p className="muted">Sign out of your account on this device.</p><SignOutButton disabled={user.demo}/>{user.demo&&<p className="muted">Sign out is available when signed in with a connected account. This demo has no active sign-in session.</p>}</section>
+          {user.demo&&<section className="glass card editor" aria-label="Demo sign-in status"><h2>Demo account</h2><p className="muted">This demo has no active sign-in session to end. Connected accounts can sign out from the account menu.</p></section>}
         </>}
         {active === "security" && <>
           {!user.demo && isAdmin(user.role) && user.aal !== "aal2" && <section className="glass card security-notice" role="alert">

@@ -38,16 +38,15 @@ export function StudioMembershipSummary({compact=false}:{compact?:boolean}){
  return <section className={`studio-capacity ${compact?'is-compact':''}`} aria-label="Design slot usage">
   <div className="studio-capacity-heading"><div><strong>{used} / {limit===null?'Unlimited':limit} saved designs</strong><span>{studioPlanNames[plan]}{membership.isDemo?' · Demo membership':''}</span></div><button className="btn btn-ghost" onClick={openPlans}>{plan==='free'?'Upgrade slots':'Manage plan'}</button></div>
   {!compact&&<><p>Each saved garment uses one slot. Revisions and browser recovery use no extra slots. Catalog browsing stays free.</p>
-   {limit!==null&&<div className="studio-slot-grid" aria-label={`${limit} available design slots`}>{Array.from({length:limit},(_,i)=><div key={i} className={`studio-slot ${i<used?'is-used':''}`}><b>Slot {i+1}</b><span>{i<used?'In use':'Available'}</span></div>)}<button className="studio-slot is-locked" onClick={openPlans}><b>More design slots</b><span>Premium demo plans</span></button></div>}
+   {limit!==null&&<div className="studio-slot-grid" aria-label={`${limit} available design slots`}>{Array.from({length:limit},(_,i)=><div key={i} className={`studio-slot ${i<used?'is-used':''}`}><b>Slot {i+1}</b><span>{i<used?'In use':'Available'}</span></div>)}</div>}
    {limit!==null&&used>=limit&&<p className="studio-capacity-warning">{used>limit?'Your existing designs are kept.':'All your slots are in use.'} You can keep editing saved designs; upgrade to save another one.</p>}
   </>}
  </section>;
 }
 export function StudioMembershipSettings(){
- const {user}=useShop(),{openPlans,membership}=useStudioMembership();
+ const {user}=useShop(),{membership}=useStudioMembership();
  return <section className="glass card editor"><h2>Design plans</h2><p>Free customer accounts include four saved design slots. Premium plans add capacity; they do not change order, review or publication permissions.</p><p><b>Demo only. No payment is processed.</b> No card information is collected and nothing renews or charges automatically.</p>
   {user.role==='customer'?<><StudioMembershipSummary/>{membership?.expiresAt&&<p>Demo access ends {new Date(membership.expiresAt).toLocaleDateString()}. Existing designs remain available after expiry.</p>}</>:<p>Your {user.role} role has unlimited work slots. Customer subscriptions are not required for shop roles.</p>}
-  <button className="btn btn-primary" onClick={openPlans}>View demo plans</button>
  </section>;
 }
 function PlanDialog({onClose}:{onClose:()=>void}){

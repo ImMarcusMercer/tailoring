@@ -38,11 +38,10 @@ test("preferences persist, apply, and reset on mobile", async ({ page }) => {
 
 test("profile export contains only personal account fields", async ({ page }) => {
   await page.goto("/settings");
-  const signOut=page.getByRole('region',{name:'Sign out of this device'}).getByRole('button',{name:'Sign out',exact:true});
-  await expect(signOut).toBeVisible();
-  await expect(signOut).toBeDisabled(); // Demo accounts do not have an auth session.
+  await expect(page.getByRole('region',{name:'Demo sign-in status'})).toContainText('no active sign-in session');
+  await expect(page.getByRole('region',{name:'Demo sign-in status'}).getByRole('button')).toHaveCount(0);
   await page.setViewportSize({width:390,height:844});
-  await expect(signOut).toBeVisible();
+  await expect(page.getByRole('region',{name:'Demo sign-in status'})).toBeVisible();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download my profile" }).click();
   const file = await download;
