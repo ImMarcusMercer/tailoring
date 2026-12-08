@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import PageHeader from "./PageHeader";
 import {garmentLabel} from "@/lib/dress-styles";
+import {signInFor} from '@/lib/guest-access';
 import Garment3D from "./Garment3D";
 import CatalogGarmentPreview from "./CatalogGarmentPreview";
 import { useShop } from "./ShopProvider";
@@ -40,7 +41,7 @@ export function Designs() {
         subtitle="Browse available styles, inspect them from every angle, choose your size, and place an order."
         action={
           <div className="kpi-row">
-            <Link className="btn btn-ghost" href="/designs/studio">Design Studio</Link>
+            <Link className="btn btn-ghost" href={user.guest?signInFor('/designs/studio'):'/designs/studio'}>{user.guest?'Sign in to design':'Design Studio'}</Link>
             {isAdmin(user.role) ? (
               <>
                 <Link className="btn btn-primary" href="/designs/studio">
@@ -131,7 +132,7 @@ function DesignPreview({ id, initialMode, onClose }: { id: string; initialMode:'
     <LiquidDialog open onClose={onClose} title={`${d.name} design preview`} className="design-dialog">
       <div className="dialog-top">
         <strong>{garmentLabel(d.category,d.studio_snapshot?.dressStyle)}</strong>
-        <Link className="btn btn-ghost" href={`/designs/studio?design=${encodeURIComponent(d.id)}`}>Use this Design</Link>
+        <Link className="btn btn-ghost" href={user.guest?signInFor(`/designs/studio?design=${encodeURIComponent(d.id)}`):`/designs/studio?design=${encodeURIComponent(d.id)}`}>{user.guest?'Sign in to use this design':'Use this Design'}</Link>
         <button className="btn btn-ghost" onClick={onClose} aria-label="Close preview">Close</button>
       </div>
 
@@ -190,8 +191,8 @@ function DesignPreview({ id, initialMode, onClose }: { id: string; initialMode:'
           </div>
           <p className="editor">Final fit can be refined using your saved measurements or an in-shop fitting.</p>
           <div className="dialog-actions">
-            <Link className="btn btn-accent" href={`/orders/new?design=${d.id}&size=${chosen}${d.studio_snapshot?.dressStyle ? "&sex=female" : previewSex ? `&sex=${previewSex}` : ""}`}>
-              Select {chosen} · Continue
+            <Link className="btn btn-accent" href={user.guest?signInFor(`/orders/new?design=${d.id}&size=${chosen}${d.studio_snapshot?.dressStyle?'&sex=female':previewSex?`&sex=${previewSex}`:''}`):`/orders/new?design=${d.id}&size=${chosen}${d.studio_snapshot?.dressStyle ? "&sex=female" : previewSex ? `&sex=${previewSex}` : ""}`}>
+              {user.guest?'Sign in to order':`Select ${chosen} · Continue`}
             </Link>
           </div>
         </section>
@@ -221,6 +222,7 @@ function DesignPreview({ id, initialMode, onClose }: { id: string; initialMode:'
           </div>
 
           <div className="editor">
+            {user.guest?<p><Link className="btn btn-ghost" href={signInFor('/designs')}>Sign in to write a review</Link></p>:
             <SaveForm
               button={mine ? "Update review" : "Post review"}
               onSave={async (form) => execute({
@@ -237,7 +239,7 @@ function DesignPreview({ id, initialMode, onClose }: { id: string; initialMode:'
                 </Field>
                 <Field label="Comment" name="comment" type="textarea" value={mine?.comment} />
               </div>
-            </SaveForm>
+            </SaveForm>}
           </div>
         </section>
       </div>

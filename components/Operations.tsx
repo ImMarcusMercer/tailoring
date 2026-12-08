@@ -1,4 +1,5 @@
 "use client";
+import {isCustomerRole} from "@/lib/permissions";
 import { useState } from "react";
 import Link from "next/link";
 import PageHeader from "./PageHeader";
@@ -62,7 +63,7 @@ export function Customers() {
                   phone: value(f, "phone"),
                   email: value(f, "email"),
                   address: value(f, "address"),
-                  auth_user_id: nullable(f, "auth_user_id"),
+                  auth_user_id: edit && !isAdmin(user.role) ? edit.auth_user_id : nullable(f, "auth_user_id"),
                 },
               })
             }
@@ -91,11 +92,12 @@ export function Customers() {
                 label="Linked account"
                 name="auth_user_id"
                 value={edit?.auth_user_id || ""}
+                disabled={Boolean(edit) && !isAdmin(user.role)}
                 required={false}
               >
                 <option value="">No linked account</option>
                 {state.profiles
-                  .filter((p) => p.role === "customer")
+                  .filter((p) => isCustomerRole(p.role))
                   .map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.display_name || p.id}
@@ -575,10 +577,9 @@ export function Inventory() {
               <Field label="Inventory item" name="inventory_item_id">
                 <option value="">Select item</option>
                 {state.inventory_items
-                  .filter((i) => i.is_active)
                   .map((i) => (
                     <option key={i.id} value={i.id}>
-                      {i.name} ({i.unit})
+                      {i.name} ({i.unit}){!i.is_active?' · inactive: release/return only':''}
                     </option>
                   ))}
               </Field>
@@ -598,16 +599,15 @@ export function Inventory() {
                 ))}
               </Field>
               <Field
-                label="Order (required for reserve/release/consume)"
+                label="Order (required for reserve/release/consume/return)"
                 name="order_id"
                 required={false}
               >
                 <option value="">No order</option>
                 {state.orders
-                  .filter((o) => !["completed", "cancelled"].includes(o.status))
                   .map((o) => (
                     <option key={o.id} value={o.id}>
-                      {o.order_number}
+                      {o.order_number} · {label(o.status)}
                     </option>
                   ))}
               </Field>

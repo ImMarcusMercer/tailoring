@@ -292,6 +292,7 @@ export function InviteUser({ onInvited }: { onInvited: () => Promise<boolean> })
           <Field label="Email" name="email" type="email" maxLength={254} />
           <Field label="Role" name="role" value="staff">
             <option value="staff">Staff / tailor</option>
+            <option value="designer">Designer (assigned artwork)</option>
             <option value="admin">Administrator</option>
             <option value="customer">Customer</option>
           </Field>

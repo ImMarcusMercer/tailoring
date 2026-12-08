@@ -170,7 +170,7 @@ test("Supabase migration: transactional operations, balances, RLS and role permi
       1,
     );
     await assert.rejects(
-      run({ ...payment, id: crypto.randomUUID(), amount: 1 }),
+      run({ ...payment, id: crypto.randomUUID(), amount: 1, reference:'UNIQUE-OVERPAY-RECEIPT' }),
       /exceeds/,
     );
     await assert.rejects(

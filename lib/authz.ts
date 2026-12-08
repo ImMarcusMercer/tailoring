@@ -4,15 +4,16 @@ import { getCurrentUser, type CurrentUser } from "./current-user";
 import { canAccess, type AppSection } from "./permissions";
 import type { Role } from "./types";
 
-const rank: Record<Role, number> = {
-  customer: 0,
-  staff: 1,
-  admin: 2,
-  owner: 3,
+const inheritedRoles: Record<Role, readonly Role[]> = {
+  customer: ['customer'],
+  designer: ['customer','designer'],
+  staff: ['customer','staff'],
+  admin: ['customer','staff','designer','admin'],
+  owner: ['customer','staff','designer','admin','owner'],
 };
 
 export function hasAtLeastRole(role: Role, required: Role) {
-  return rank[role] >= rank[required];
+  return inheritedRoles[role].includes(required);
 }
 
 export async function requireRole(required: Role): Promise<CurrentUser> {

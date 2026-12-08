@@ -1,3 +1,3 @@
 import { Designs } from "@/components/DesignPages";
-import { requireSection } from "@/lib/authz";
-export default async function Page() { await requireSection("designs"); return <Designs />; }
+import {getCurrentUser} from '@/lib/current-user';
+export default async function Page() { await getCurrentUser({allowGuest:true}); return <Designs />; }

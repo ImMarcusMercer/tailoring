@@ -6,10 +6,18 @@ export async function GET(request: Request) {
     const current=await studioAccess();
     if(!current)return Response.json({error:'Sign in required.'},{status:401});
     const params=new URL(request.url).searchParams,library=params.get('library')==='1';
+    const scope=params.get('scope')||'owned';
+    if(library && !['owned','assigned','review'].includes(scope))return Response.json({error:'Invalid library scope.'},{status:400});
+    if(scope==='review' && !['admin','owner'].includes(current.role))return Response.json({error:'Administrator access required.'},{status:403});
     const offset=z.coerce.number().int().min(0).max(1000000).safeParse(params.get('offset') || 0);
     if(!offset.success)return Response.json({error:'Invalid page offset.'},{status:400});
-    let query=current.sb.from('studio_drafts').select(library?'id,owner_id,revision,name,status,updated_at,category:document->>category':'*').order('updated_at',{ascending:false}).limit(100);
-    if(library)query=query.eq('owner_id',current.id).order('id',{ascending:true}).range(offset.data,offset.data+99);
+    let query=current.sb.from('studio_drafts').select(library?'id,owner_id,revision,name,status,updated_at,assigned_designer_id,assignment_notes,review_note,category:document->>category':'*').order('updated_at',{ascending:false}).limit(100);
+    if(library){
+      if(scope==='assigned')query=query.eq('assigned_designer_id',current.id);
+      else if(scope==='owned')query=query.eq('owner_id',current.id);
+      else query=query.in('status',['draft','submitted','approved','rejected']);
+      query=query.order('id',{ascending:true}).range(offset.data,offset.data+99);
+    }
     const id=params.get('id');if(id)query=query.eq('id',id);
     const {data,error}=await query;
     return error?Response.json({error:'Apply the design studio migration before loading drafts.'},{status:503}):Response.json({drafts:data,nextOffset:library&&data.length===100?offset.data+100:null});

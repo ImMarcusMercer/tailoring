@@ -8,11 +8,15 @@ import { balance, isAdmin, isStaff } from "@/lib/shop";
 import { canAccess, type AppSection } from "@/lib/permissions";
 import SignOutButton from "./SignOutButton";
 import {designStudioEnabled} from "@/lib/studio-flags";
+import {isCustomerRole} from '@/lib/permissions';
+import {signInFor} from '@/lib/guest-access';
+import {shopDate} from '@/lib/shop-date';
 
 type NavItem = { name: string; href: string; section: AppSection };
 
 export function SidebarAccount() {
   const { user } = useShop();
+  if(user.guest)return <Link className="role-pill account-link" href={signInFor('/designs')}><b>Browsing as guest</b><span>Sign in for more access</span></Link>;
   return <Link className="role-pill account-link" href="/settings" aria-label="Manage my account"><b>{user.name}</b><span>{user.role[0].toUpperCase()}{user.role.slice(1)} account</span></Link>;
 }
 
@@ -46,7 +50,7 @@ const customerLinks: NavItem[] = [
 export function Navigation({ onNavigate }: { onNavigate?: () => void }) {
   const { user } = useShop();
   const path = usePathname();
-  const links = user.role === "customer" ? customerLinks : staffLinks;
+  const links = user.guest?customerLinks.filter(link=>link.href==='/designs'):isCustomerRole(user.role) ? customerLinks : staffLinks;
 
   return (
     <nav className="nav" aria-label="Main navigation">
@@ -71,6 +75,7 @@ export function ShopTopbar() {
   const [search, setSearch] = useState("");
   const [show, setShow] = useState(false);
   const [menu, setMenu] = useState(false);
+  if(user.guest)return <header className="topbar guest-topbar"><Link className="btn btn-ghost" href="/designs">Browse designs</Link><span>Guest viewing</span><Link className="btn btn-primary" href={signInFor('/designs')}>Sign in</Link></header>;
 
   const low = isStaff(user.role)
     ? state.inventory_items.filter(
@@ -80,7 +85,7 @@ export function ShopTopbar() {
   const due = state.orders.filter(
     (o) =>
       !["completed", "cancelled"].includes(o.status) &&
-      o.due_date <= new Date().toISOString().slice(0, 10),
+      o.due_date <= shopDate(),
   );
 
   const searchableCustomers = isStaff(user.role) ? state.customers : [];
@@ -109,7 +114,7 @@ export function ShopTopbar() {
           <input
             className="input"
             aria-label="Search Salapang Tailors"
-            placeholder={user.role === "customer" ? "Search designs or my orders…" : "Search orders, customers, designs…"}
+            placeholder={isCustomerRole(user.role) ? "Search designs or my orders…" : "Search orders, customers, designs…"}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

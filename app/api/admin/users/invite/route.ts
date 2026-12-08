@@ -7,7 +7,7 @@ import { getConfiguredAppUrl } from "@/lib/supabase/config";
 const schema = z.object({
   email: z.string().trim().email().max(254),
   display_name: z.string().trim().min(2).max(120),
-  role: z.enum(["admin", "staff", "customer"]),
+  role: z.enum(["admin", "staff", "designer", "customer"]),
 });
 
 function originAllowed(request: Request) {

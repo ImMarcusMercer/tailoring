@@ -1,4 +1,5 @@
-export type Role = "owner" | "admin" | "staff" | "customer";
+export const accountRoles = ["customer", "staff", "designer", "admin", "owner"] as const;
+export type Role = typeof accountRoles[number];
 
 export type Design = {
   id: string;

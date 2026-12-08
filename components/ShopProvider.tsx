@@ -1,5 +1,6 @@
 "use client";
 import {decodeDemoState,encodeDemoState} from "@/lib/demo-storage";
+import {publicCatalogState} from '@/lib/public-catalog';
 
 import {
   createContext,
@@ -62,7 +63,11 @@ export default function ShopProvider({
   const refresh = useCallback(async () => {
     setError("");
     try {
-      if (user.demo) {
+      if(user.guest){
+        const response=await fetch('/api/catalog',{cache:'no-store'});const data=await response.json();
+        if(!response.ok)throw new Error(data.error||'Could not load the catalog.');
+        publish(publicCatalogState(data));
+      } else if (user.demo) {
         const raw = localStorage.getItem(storageKey);
         const next = raw ? decodeDemoState<ShopState>(raw) : seedState();
         if (!tables.every((table) => Array.isArray(next[table])))
@@ -86,6 +91,7 @@ export default function ShopProvider({
                 "inventory_items",
                 "inventory_transactions",
                 "audit_logs",
+                "refund_requests",
               ].includes(table)
             )
               return;
@@ -113,7 +119,7 @@ export default function ShopProvider({
       setError(e instanceof Error ? e.message : "Unable to load shop data.");
       return false;
     }
-  }, [publish, user.demo, user.role]);
+  }, [publish, user.demo, user.role,user.guest]);
   useEffect(() => {
     // Hydrate from browser storage / Supabase after mount; neither is available during SSR.
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -127,6 +133,7 @@ export default function ShopProvider({
     return () => { window.removeEventListener("storage", sync); window.removeEventListener("focus", resume); };
   }, [refresh, user.demo]);
   async function execute(input: Command) {
+    if(user.guest)throw new Error('Sign in to continue. Guests can only browse published designs.');
     if (pending.current)
       throw new Error("Please wait for the current save to finish.");
     const result = commandSchema.safeParse(input);
@@ -173,6 +180,7 @@ export default function ShopProvider({
     }
   }
   async function updateProfile(input: ProfileInput) {
+    if(user.guest)throw new Error('Sign in to update your profile.');
     const result = profileSchema.safeParse(input);
     if (!result.success) throw new Error(result.error.issues.map(issue => issue.message).join(" "));
     if (pending.current) throw new Error("Please wait for the current save to finish.");

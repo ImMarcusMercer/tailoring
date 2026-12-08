@@ -6,6 +6,10 @@ import {useShop} from './ShopProvider';
 import {createStudioDocument,type StudioDocument} from '@/lib/studio-document';
 import {studioTutorialKey} from '@/lib/studio-tutorial';
 import {composeStudio} from '@/lib/studio-compositor';
+import {useRouter} from 'next/navigation';
+import {localDraft,saveStudioRecovery} from '@/lib/studio-store';
+import {archiveStudioRecoveries} from '@/lib/studio-transfer-browser';
+import {validateStudioTransfer,studioTransferFormat,type StudioTransfer} from '@/lib/studio-transfer';
 
 type Slot='upper'|'Shorts'|'Pants';
 type Lower='none'|'Shorts'|'Pants';
@@ -29,8 +33,11 @@ function useOutfitAtlas(doc:StudioDocument|undefined){
 /** One active editor, three retained sessions, and one combined 3D scene.
  * Drafts/publication remain individual garments under the existing business RPCs.
  */
-export default function DesignStudio({openDraftId}:{openDraftId?:string}){
+export default function DesignStudio({openDraftId,importId}:{openDraftId?:string;importId?:string}){
   const {user}=useShop();
+  const router=useRouter();
+  const [generation,setGeneration]=useState(0),[importReady,setImportReady]=useState(!importId),[importError,setImportError]=useState('');
+  const importJob=useRef<Promise<void>|null>(null);
   const [tutorialOpen,setTutorialOpen]=useState(false);
   const tutorialHandled=useRef(false),tutorialKey=studioTutorialKey(user.id);
   useEffect(()=>{
@@ -48,6 +55,29 @@ export default function DesignStudio({openDraftId}:{openDraftId?:string}){
     upper:{doc:createStudioDocument()},Shorts:{doc:initialLower('Shorts')},Pants:{doc:initialLower('Pants')}
   }));
   const preferenceKey=`salapang-studio-outfit-${user.id}`;
+  const importTransfer=useCallback(async(input:StudioTransfer)=>{
+    const transfer=validateStudioTransfer(input),[main,lower]=transfer.documents;
+    await archiveStudioRecoveries(user.id);
+    const shorts=lower?.category==='Shorts'?lower:initialLower('Shorts'),pants=lower?.category==='Pants'?lower:initialLower('Pants');
+    await saveStudioRecovery(`recovery-${user.id}`,user.id,main);
+    await saveStudioRecovery(`recovery-${user.id}-outfit-shorts`,user.id,shorts);
+    await saveStudioRecovery(`recovery-${user.id}-outfit-pants`,user.id,pants);
+    const session=(doc:StudioDocument)=>({doc,savedDocument:createStudioDocument(doc.category),draft:null,resumed:true,view:'3d' as const});
+    setSessions({upper:session(main),Shorts:session(shorts),Pants:session(pants)});setActive('upper');setLower(lower?.category==='Shorts'?'Shorts':lower?.category==='Pants'?'Pants':'none');setGeneration(n=>n+1);
+    try{localStorage.setItem(preferenceKey,lower?.category||'none');}catch{}
+    setImportReady(true);router.replace('/designs/studio/editor');
+  },[user.id,preferenceKey,router]);
+  useEffect(()=>{
+    if(!importId)return;let alive=true;
+    importJob.current||=(async()=>{
+      if(!/^[0-9a-f-]{36}$/i.test(importId))throw new Error('Invalid imported model.');
+      const saved=await localDraft(`recovery-${user.id}-archive-${importId}`);
+      if(!saved||saved.owner_id!==user.id)throw new Error('The imported model is unavailable in this browser. Import the file again from Studio home.');
+      await importTransfer(validateStudioTransfer({format:studioTransferFormat,version:1,documents:[saved.document,...(saved.importedOutfit?[saved.importedOutfit]:[])]}));
+    })();
+    void importJob.current.then(()=>{if(alive)setImportReady(true);}).catch(e=>{if(alive)setImportError(e.message);});
+    return()=>{alive=false;};
+  },[importId,user.id,importTransfer]);
   useEffect(()=>{
     const timer=setTimeout(()=>{
       try{const stored=localStorage.getItem(preferenceKey);if(stored==='Shorts'||stored==='Pants')setLower(stored);}catch{}
@@ -65,8 +95,9 @@ export default function DesignStudio({openDraftId}:{openDraftId?:string}){
     if(active!=='upper')setActive(next==='none'?'upper':next);
   },[active,preferenceKey]);
   const initialSession=active==='upper'?sessions.upper:{...sessions[active],doc:{...sessions[active].doc,sex:upper.sex,size:upper.size}};
-  const outfit:OutfitPreview={upper,upperAtlas:active==='upper'?sessions.upper.atlas:upperPreview.canvas,lower:selectedLower,lowerAtlas:lowerPreview.canvas,editingLower:active!=='upper',onLowerChange:chooseLower,previewError:upperPreview.error||lowerPreview.error};
-  return <StudioEditor openDraftId={active==='upper'?openDraftId:undefined} tutorialOpen={tutorialOpen} onTutorialRequested={()=>setTutorialOpen(true)} onTutorialClose={closeTutorial} key={active} initialSession={initialSession} recoverySuffix={active==='upper'?'':`-outfit-${active.toLowerCase()}`} onSession={updateSession} outfit={outfit}
+  const outfit:OutfitPreview={upper,lowerDocument,upperAtlas:active==='upper'?sessions.upper.atlas:upperPreview.canvas,lower:selectedLower,lowerAtlas:lowerPreview.canvas,editingLower:active!=='upper',onLowerChange:chooseLower,previewError:upperPreview.error||lowerPreview.error};
+  if(!importReady)return <section className="glass card"><p role={importError?'alert':'status'}>{importError||'Opening imported model...'}</p>{importError&&<a href="/designs/studio">Back to Studio home</a>}</section>;
+  return <StudioEditor onImportTransfer={importTransfer} openDraftId={active==='upper'&&generation===0?openDraftId:undefined} tutorialOpen={tutorialOpen} onTutorialRequested={()=>setTutorialOpen(true)} onTutorialClose={closeTutorial} key={`${active}-${generation}`} initialSession={initialSession} recoverySuffix={active==='upper'?'':`-outfit-${active.toLowerCase()}`} onSession={updateSession} outfit={outfit}
     outfitControls={busy=>canCombine&&selectedLower!=='none'?<div className="su-outfit-bar" role="group" aria-label="Outfit editing">
       <strong>Editing</strong>
       <button disabled={busy} aria-pressed={active==='upper'} onClick={()=>setActive('upper')}>Edit upper</button>

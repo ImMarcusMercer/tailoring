@@ -144,8 +144,8 @@ test("supplier and stock ledger reject over-reservation and persist purchases", 
     .selectOption({ label: "Regression fabric (m)" });
   await page.getByLabel("Movement", { exact: true }).selectOption("reserve");
   await page
-    .getByLabel("Order (required for reserve/release/consume)")
-    .selectOption({ label: "ORD-2026-0018" });
+    .getByLabel("Order (required for reserve/release/consume/return)")
+    .selectOption("ORD-2026-0018");
   await page.getByLabel("Quantity", { exact: true }).fill("11");
   await page.getByLabel("Reason / reference").fill("Reservation");
   await page.getByRole("button", { name: "Save movement" }).click();

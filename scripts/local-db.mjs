@@ -52,7 +52,7 @@ function binary(name) {
   throw new Error(`Install PostgreSQL client tools (${name}) or add them to PATH.`);
 }
 
-function connection() {
+export function openLocalDatabase() {
   const { loadEnvConfig } = require('@next/env');
   loadEnvConfig(root, true, { info() {}, error() {} });
   const config = parseLocalDatabaseUrl(process.env.LOCAL_DATABASE_URL || '');
@@ -72,6 +72,8 @@ function connection() {
   if (!['127.0.0.1','::1'].includes(info.address)) throw new Error('The PostgreSQL server address is not loopback. Refusing migration.');
   return { config, env, psql, execute, query, info, clean };
 }
+
+const connection=openLocalDatabase;
 
 function plan(db) {
   const applied = db.info.history ? db.query('select id,sha256 from local_dev.schema_migrations') : [];

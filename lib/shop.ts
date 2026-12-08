@@ -6,7 +6,9 @@ import {
   inventory as sampleInventory,
   suppliers as sampleSuppliers,
 } from "./demo-data";
-import type { Role } from "./types";
+import {accountRoles,type Role} from "./types";
+import {shopDate,validCalendarDate} from './shop-date';
+import {paymentReferenceKey} from './payment-reference';
 
 export const statuses = [
   "confirmed",
@@ -26,6 +28,7 @@ const id = z.string().min(1);
 const text = z.string().trim().min(2).max(200);
 const notes = z.string().trim().max(2000).default("");
 const money = z.coerce.number().finite().min(0).max(10000000).multipleOf(0.01);
+const calendarDate=z.string().refine(validCalendarDate,'Enter a valid calendar date.');
 export const customerSchema = z.object({
   id,
   full_name: text,
@@ -143,7 +146,7 @@ const commandUnion = z.discriminatedUnion("type", [
     quantity: z.coerce.number().int().min(1).max(100),
     jersey_details: z.array(jerseyDetailSchema).max(100).optional(),
     measurement_profile_id: z.string().nullable(),
-    due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    due_date: calendarDate,
     notes,
     custom: customSchema.nullable(),
     method: z.enum(["shop", "bank", "ewallet", "card"]),
@@ -155,7 +158,7 @@ const commandUnion = z.discriminatedUnion("type", [
     status: z.enum(statuses),
     notes,
   }),
-  z.object({ type: z.literal("order.update"), id, due_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), notes, assigned_to: z.string().nullable() }),
+  z.object({ type: z.literal("order.update"), id, due_date: calendarDate, notes, assigned_to: z.string().nullable() }),
   z.object({
     type: z.literal("payment.record"),
     id,
@@ -165,7 +168,10 @@ const commandUnion = z.discriminatedUnion("type", [
     reference: z.string().max(200),
     status: z.enum(["paid", "failed", "refunded"]),
     provider: z.enum(["manual", "demo"]),
+    refund_request_id: z.string().nullable().optional(),
   }),
+  z.object({type:z.literal('refund.request'),id,order_id:id,amount:money.positive(),method:z.enum(['shop','bank','ewallet','card']),reason:z.string().trim().min(5).max(2000)}),
+  z.object({type:z.literal('refund.review'),id,decision:z.enum(['approved','rejected']),note:z.string().max(2000).default('')}),
   z.object({
     type: z.literal("stock.record"),
     id,
@@ -180,7 +186,7 @@ const commandUnion = z.discriminatedUnion("type", [
       "adjustment_out",
       "return",
     ]),
-    quantity: z.coerce.number().finite().positive().max(1000000),
+    quantity: z.coerce.number().finite().positive().max(1000000).multipleOf(0.001),
     unit_cost: money,
     notes,
   }),
@@ -199,7 +205,7 @@ const commandUnion = z.discriminatedUnion("type", [
   z.object({
     type: z.literal("profile.role"),
     id,
-    role: z.enum(["owner", "admin", "staff", "customer"]),
+    role: z.enum(accountRoles),
   }),
 ]);
 export const commandSchema = commandUnion.superRefine((command, ctx) => {
@@ -294,6 +300,7 @@ export type Audit = {
   old_data: unknown;
   created_at: string;
 };
+export type RefundRequest={id:string;order_id:string;requested_by:string;amount:number;method:'shop'|'bank'|'ewallet'|'card';reason:string;status:'pending'|'approved'|'rejected'|'recorded';reviewed_by?:string|null;review_note:string;reviewed_at?:string|null;payment_id?:string|null;created_at:string};
 export type ShopState = {
   customers: Customer[];
   measurement_profiles: Measurement[];
@@ -304,11 +311,13 @@ export type ShopState = {
   orders: ShopOrder[];
   order_items: OrderItem[];
   payments: Payment[];
+  refund_requests?: RefundRequest[];
   inventory_transactions: Stock[];
   order_status_history: History[];
   design_reviews: Review[];
   profiles: Profile[];
   audit_logs: Audit[];
+  transaction_requests?: Record<string,{actor_id:string;command:Command}>;
 };
 export const tables = [
   "customers",
@@ -320,6 +329,7 @@ export const tables = [
   "orders",
   "order_items",
   "payments",
+  "refund_requests",
   "inventory_transactions",
   "order_status_history",
   "design_reviews",
@@ -336,13 +346,14 @@ export const emptyState = (): ShopState => ({
   orders: [],
   order_items: [],
   payments: [],
+  refund_requests: [],
   inventory_transactions: [],
   order_status_history: [],
   design_reviews: [],
   profiles: [],
   audit_logs: [],
 });
-export const isStaff = (role: Role) => role !== "customer";
+export const isStaff = (role: Role) => ["staff","admin","owner"].includes(role);
 export const isAdmin = (role: Role) => role === "owner" || role === "admin";
 export const currency = (value: number) =>
   new Intl.NumberFormat("en-PH", { style: "currency", currency: "PHP" }).format(
@@ -541,7 +552,7 @@ export function applyCommand(
     return o;
   };
   if (
-    ["supplier.save", "inventory.save", "design.save", "profile.role", "review.moderate"].includes(
+    ["supplier.save", "inventory.save", "design.save", "profile.role", "review.moderate", "refund.review"].includes(
       c.type,
     )
   )
@@ -556,13 +567,45 @@ export function applyCommand(
       "order.update",
       "payment.record",
       "stock.record",
+      "refund.request",
     ].includes(c.type)
   )
     assert(staff, "Staff access required.");
+  const transactional=['order.create','payment.record','stock.record'].includes(c.type);
+  const requestKey=`${c.type}:${'id' in c?c.id:''}`;
+  if(transactional){
+    const saved=s.transaction_requests?.[requestKey];
+    if(saved){
+      assert(saved.actor_id===actor.id && JSON.stringify(saved.command)===JSON.stringify(c),'Request ID already used for a different request; retry the original request or use a new ID.');
+      return previous;
+    }
+    const sameFields=(row:object,keys:string[])=>keys.every(key=>(row as Record<string,unknown>)[key]===(c as Record<string,unknown>)[key]);
+    if(c.type==='payment.record'){
+      const existing=s.payments.find(p=>p.id===c.id);
+      if(existing){assert(sameFields(existing,['order_id','amount','method','reference','status','provider']),'Request ID already used for a different payment.');return previous;}
+    }else if(c.type==='stock.record'){
+      const existing=s.inventory_transactions.find(t=>t.id===c.id);
+      if(existing){assert(sameFields(existing,['inventory_item_id','order_id','transaction_type','quantity','unit_cost','notes']),'Request ID already used for a different stock movement.');return previous;}
+    }else if(c.type==='order.create'){
+      const existing=s.orders.find(o=>o.id===c.id);
+      if(existing){
+        assert(staff || s.customers.some(row=>row.id===existing.customer_id && row.auth_user_id===actor.id),'Order belongs to another customer.');
+        const item=s.order_items.find(i=>i.order_id===c.id);
+        assert(item && (!c.customer_id || existing.customer_id===c.customer_id) && existing.due_date===c.due_date && existing.notes===c.notes && existing.preferred_payment_method===c.method && item.design_id===c.design_id && item.quantity===c.quantity && item.selected_size===c.size && item.measurement_profile_id===c.measurement_profile_id && JSON.stringify(item.jersey_details)===JSON.stringify(c.jersey_details),'Request ID already used for a different order.');
+        return previous;
+      }
+    }
+  }
   switch (c.type) {
-    case "customer.save":
+    case "customer.save": {
+      const existing=s.customers.find(row=>row.id===c.data.id);
+      assert(!existing || existing.auth_user_id===c.data.auth_user_id || admin,
+        'Changing an existing customer account link requires administrator MFA.');
+      assert(!c.data.auth_user_id || s.profiles.some(p=>p.id===c.data.auth_user_id && ['customer','designer'].includes(p.role)), 'Only customer or designer accounts can be linked to customer records.');
+      assert(!c.data.auth_user_id || !s.customers.some(row=>row.id!==c.data.id && row.auth_user_id===c.data.auth_user_id),'Account is already linked to a customer.');
       upsert(s.customers, c.data);
       break;
+    }
     case "measurement.save":
       assert(
         s.customers.some((x) => x.id === c.data.customer_id),
@@ -581,6 +624,9 @@ export function applyCommand(
       upsert(s.suppliers, c.data);
       break;
     case "inventory.save":
+      const previousItem=s.inventory_items.find(row=>row.id===c.data.id);
+      assert(!previousItem || previousItem.unit===c.data.unit || !s.inventory_transactions.some(row=>row.inventory_item_id===c.data.id),'Cannot change the unit of an item with ledger history; create a new item.');
+      assert(c.data.is_active || balance(s,c.data.id).reserved<=0,'Release or consume reserved stock before deactivating the item.');
       assert(
         !s.inventory_items.some(
           (x) => x.sku === c.data.sku && x.id !== c.data.id,
@@ -598,6 +644,8 @@ export function applyCommand(
       upsert(s.designs, c.data);
       break;
     case "fitting.save":
+      assert(!s.fittings.some(row=>row.id===c.data.id && row.order_id!==c.data.order_id),'A fitting cannot be moved to another order; create a new fitting.');
+      assert(c.data.status!=='scheduled' || new Date(c.data.scheduled_at).getTime()>Date.now(),'Scheduled fitting must be in the future.');
       assert(
         !["cancelled", "completed"].includes(
           orderFor(c.data.order_id).status,
@@ -641,7 +689,7 @@ export function applyCommand(
       if (s.orders.some((o) => o.id === c.id)) return previous;
       if (c.custom) assert(admin, "Custom design orders are currently available to administrators only.");
       assert(
-        c.due_date >= now.slice(0, 10),
+        c.due_date >= shopDate(now),
         "Requested due date is in the past.",
       );
       const design = s.designs.find(
@@ -749,7 +797,7 @@ export function applyCommand(
     case "order.update": {
       const o = orderFor(c.id);
       assert(!["completed", "cancelled"].includes(o.status), "Closed orders cannot be edited.");
-      assert(c.due_date >= now.slice(0, 10), "Due date cannot be in the past.");
+      assert(c.due_date >= shopDate(now), "Due date cannot be in the past.");
       assert(!c.assigned_to || s.profiles.some(p => p.id === c.assigned_to && isStaff(p.role)), "Choose a staff account.");
       o.due_date = c.due_date; o.notes = c.notes; o.assigned_to = c.assigned_to;
       break;
@@ -765,7 +813,7 @@ export function applyCommand(
           statuses.indexOf(c.status) === statuses.indexOf(o.status) + 1,
         "Move to the next production stage.",
       );
-      if (["payment_received", "completed"].includes(c.status))
+      if (c.status !== 'cancelled')
         assert(
           paid(s, o.id) >= o.total,
           "Record the outstanding payment first.",
@@ -804,8 +852,22 @@ export function applyCommand(
     }
     case "payment.record": {
       if (s.payments.some((p) => p.id === c.id)) return previous;
+      assert(c.provider==='manual' || actor.id==='demo-owner','Only verified manual receipts can be recorded from this form.');
+      assert(c.method==='shop' || c.status==='failed' || paymentReferenceKey(c.reference).length>0,'Enter the verified digital payment or refund reference.');
+      assert(c.status==='failed' || !paymentReferenceKey(c.reference) || !s.payments.some(p=>p.status===c.status && p.method===c.method && paymentReferenceKey(p.reference||'')===paymentReferenceKey(c.reference)),'Payment reference already recorded for this method and transaction type.');
       const o = orderFor(c.order_id),
         received = paid(s, o.id);
+      let approval:RefundRequest|undefined;
+      if(c.status==='refunded'){
+        assert(actor.role!=='staff' || c.refund_request_id,'Administrator approval required before recording a staff refund.');
+        if(c.refund_request_id){
+          approval=s.refund_requests?.find(r=>r.id===c.refund_request_id);
+          assert(approval && approval.status==='approved' && approval.reviewed_by && approval.order_id===c.order_id && approval.amount===c.amount && approval.method===c.method && (actor.role!=='staff'||approval.requested_by===actor.id),'A matching unused approved refund request is required.');
+        }else{
+          const allocated=(s.refund_requests||[]).filter(r=>r.order_id===c.order_id && r.status==='approved').reduce((sum,r)=>sum+Number(r.amount),0);
+          assert(allocated===0 || c.amount<=Math.round((received-allocated)*100)/100,'Received money is allocated to approved refunds; record or revoke those approvals first.');
+        }
+      }
       assert(
         c.status === "refunded" || o.status !== "cancelled",
         "Cannot collect payment on a cancelled order.",
@@ -821,17 +883,42 @@ export function applyCommand(
           : "Payment exceeds outstanding balance.",
       );
       s.payments.push({ ...c, created_at: now });
+      if(approval){approval.status='recorded';approval.payment_id=c.id;}
       break;
+    }
+    case 'refund.request': {
+      orderFor(c.order_id);s.refund_requests||=[];
+      const existing=s.refund_requests.find(r=>r.id===c.id);
+      if(existing){assert(existing.requested_by===actor.id && existing.order_id===c.order_id && existing.amount===c.amount && existing.method===c.method && existing.reason===c.reason,'Request ID already used for a different refund.');return previous;}
+      const allocated=s.refund_requests.filter(r=>r.order_id===c.order_id&&r.status==='approved').reduce((sum,r)=>sum+Number(r.amount),0);
+      assert(c.amount<=Math.round((paid(s,c.order_id)-allocated)*100)/100,'Refund exceeds unallocated received payments.');
+      s.refund_requests.push({...c,requested_by:actor.id,status:'pending',review_note:'',created_at:now});break;
+    }
+    case 'refund.review': {
+      const request=s.refund_requests?.find(r=>r.id===c.id);assert(request,'Refund request not found.');
+      if(request.status===c.decision&&request.review_note===c.note)return previous;
+      assert(request.status==='pending'||(request.status==='approved'&&c.decision==='rejected'&&c.note.trim().length>=5),'Only pending refunds can be reviewed; revoking approval needs a reason.');
+      if(c.decision==='approved'){
+        const allocated=(s.refund_requests||[]).filter(r=>r.order_id===request.order_id&&r.status==='approved').reduce((sum,r)=>sum+Number(r.amount),0);
+        assert(request.amount<=Math.round((paid(s,request.order_id)-allocated)*100)/100,'Refund exceeds unallocated received payments.');
+      }
+      request.status=c.decision;request.reviewed_by=actor.id;request.review_note=c.note;request.reviewed_at=now;break;
     }
     case "stock.record": {
       if (s.inventory_transactions.some((t) => t.id === c.id)) return previous;
       assert(
         s.inventory_items.some(
-          (i) => i.id === c.inventory_item_id && i.is_active,
+          (i) => i.id === c.inventory_item_id && (i.is_active || ['release','return'].includes(c.transaction_type)),
         ),
         "Select an active inventory item.",
       );
       const b = balance(s, c.inventory_item_id);
+      if(c.order_id)orderFor(c.order_id);
+      if(c.transaction_type==='return'){
+        assert(c.order_id,'Choose the order whose consumed stock is being returned.');
+        const remaining=s.inventory_transactions.filter(t=>t.inventory_item_id===c.inventory_item_id && t.order_id===c.order_id).reduce((sum,t)=>sum+(t.transaction_type==='consume'?Number(t.quantity):t.transaction_type==='return'?-Number(t.quantity):0),0);
+        assert(c.quantity<=Math.round(remaining*1000)/1000,'Return exceeds consumed stock remaining for this order.');
+      }
       if (["reserve", "release", "consume"].includes(c.transaction_type)) {
         assert(c.order_id, "Choose an order for this movement.");
         assert(
@@ -862,13 +949,14 @@ export function applyCommand(
       const existing = s.design_reviews.find(
         (r) => r.design_id === c.design_id && r.author_id === actor.id,
       );
+      assert(!s.design_reviews.some(row=>row.id===c.id && (row.author_id!==actor.id || row.design_id!==c.design_id)),'Review ID belongs to another review.');
       upsert(s.design_reviews, {
         id: existing?.id || c.id,
         design_id: c.design_id,
         author_id: actor.id,
         rating: c.rating,
         comment: c.comment,
-        is_visible: true,
+        is_visible: existing?.is_visible ?? true,
       });
       break;
     }
@@ -888,6 +976,7 @@ export function applyCommand(
       p.role = c.role;
       break;
   }
+  if(transactional)s.transaction_requests={...s.transaction_requests,[requestKey]:{actor_id:actor.id,command:c}};
   s.audit_logs.unshift({
     id: uuid(),
     actor_id: actor.id,

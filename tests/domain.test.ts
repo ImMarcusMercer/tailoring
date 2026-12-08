@@ -117,7 +117,7 @@ test("payments cannot overpay or over-refund; workflow requires payment", () => 
     () =>
       applyCommand(
         s,
-        { ...payment, id: crypto.randomUUID(), amount: 1 },
+        { ...payment, id: crypto.randomUUID(), amount: 1, reference:'UNIQUE-OVERPAY-RECEIPT' },
         actor,
       ),
     /exceeds/,
