@@ -3,7 +3,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {readStudioTransfer,stageStudioImport} from '@/lib/studio-transfer-browser';
-import {Plus,Clock,FolderOpen,RefreshCw,Shirt} from 'lucide-react';
+import {Plus,Clock,FolderOpen,RefreshCw,Shirt,TriangleAlert} from 'lucide-react';
 import {StudioMembershipSummary,useStudioMembership} from './StudioMembership';
 import {hasStudioSlot} from '@/lib/studio-membership';
 import {studioSaveCapacity} from '@/lib/studio-membership-browser';
@@ -16,10 +16,12 @@ export default function StudioHome(){
   const {user}=useShop();const router=useRouter(),importInput=useRef<HTMLInputElement>(null);
   const {membership,openPlans}=useStudioMembership();
   const locked=user.role==='customer'&&(!membership||!hasStudioSlot(membership));
+  const atCapacity=user.role==='customer'&&membership!==null&&!hasStudioSlot(membership);
   const newDesign=(event:React.MouseEvent<HTMLAnchorElement>)=>{if(locked){event.preventDefault();openPlans();}};
   const [importing,setImporting]=useState(false),[importError,setImportError]=useState(''),[clearingRecoveries,setClearingRecoveries]=useState(false),[recoveryClearError,setRecoveryClearError]=useState('');
   const [drafts,setDrafts]=useState<DesignSummary[]>([]),[recoveries,setRecoveries]=useState<StudioDraft[]>([]);
   const [tab,setTab]=useState<'recent'|'owned'|'assigned'|'review'>(user.role==='designer'?'assigned':'recent'),[search,setSearch]=useState(''),[loading,setLoading]=useState(true),[error,setError]=useState(''),[reload,setReload]=useState(0);
+  const showAddSlotsCard=user.role==='customer'&&!user.guest&&(tab==='owned'||atCapacity);
   useEffect(()=>{
     let cancelled=false;
     const read=async()=>{
@@ -71,10 +73,10 @@ export default function StudioHome(){
     })}</div></section>}
     <section aria-label="Your saved designs">
       <div className="studio-home-toolbar"><div role="group" aria-label="Design library filter"><button className={`btn ${tab==='recent'?'btn-accent':'btn-ghost'}`} aria-pressed={tab==='recent'} onClick={()=>setTab('recent')}><Clock size={17}/>Recent</button><button className={`btn ${tab==='owned'?'btn-accent':'btn-ghost'}`} aria-pressed={tab==='owned'} onClick={()=>setTab('owned')}><FolderOpen size={17}/>My designs</button>{user.role==='designer' && <button className={`btn ${tab==='assigned'?'btn-accent':'btn-ghost'}`} aria-pressed={tab==='assigned'} onClick={()=>setTab('assigned')}>Assigned work</button>}{['admin','owner'].includes(user.role) && <button className={`btn ${tab==='review'?'btn-accent':'btn-ghost'}`} aria-pressed={tab==='review'} onClick={()=>setTab('review')}>Shop design work</button>}</div><input className="input" aria-label="Search my designs" placeholder="Search your designs" value={search} onChange={e=>setSearch(e.target.value)}/><button className="btn btn-ghost" onClick={()=>setReload(n=>n+1)} aria-label="Refresh design library"><RefreshCw size={17}/></button></div>
-      {tab==='owned'&&user.role==='customer'&&!user.guest&&<StudioMembershipSummary hideAction/>}
+      {tab==='owned'&&user.role==='customer'&&!user.guest&&<StudioMembershipSummary hideAction hideWarning/>}
       {loading?<p role="status">Loading your designs…</p>:error?<p role="alert">{error}</p>:<>
         {!rows.length&&<div className="glass card empty-state"><h2>{search?'No matching designs':'Your next idea starts here'}</h2><p>{search?'Try another name or clothing type.':'Create a design and save a draft to find it here.'}</p></div>}
-        <div className="studio-home-designs">{rows.map(d=><article key={d.id} className="glass card studio-home-design"><div className="studio-home-design-icon"><Shirt size={40}/><span>{d.category}</span></div><h2>{d.name}</h2><span className="muted">{d.status} · Revision {d.revision}</span>{d.assignment_notes && <p>Specifications: {d.assignment_notes}</p>}{d.review_note && <p>Shop review: {d.review_note}</p>}<time dateTime={d.updated_at}>{new Date(d.updated_at).toLocaleString()}</time><Link className="btn btn-accent" href={`/designs/studio/editor?draft=${encodeURIComponent(d.id)}`}>Open design</Link></article>)}{tab==='owned'&&user.role==='customer'&&!user.guest&&<button className="glass card studio-home-design studio-home-add-slots" type="button" onClick={openPlans}><div className="studio-home-design-icon"><Plus size={40}/><span>Design capacity</span></div><h2>Add More Slots</h2><span className="muted">View plans and save more designs</span></button>}</div>
+        <div className="studio-home-designs">{rows.map(d=><article key={d.id} className="glass card studio-home-design"><div className="studio-home-design-icon"><Shirt size={40}/><span>{d.category}</span></div><h2>{d.name}</h2><span className="muted">{d.status} · Revision {d.revision}</span>{d.assignment_notes && <p>Specifications: {d.assignment_notes}</p>}{d.review_note && <p>Shop review: {d.review_note}</p>}<time dateTime={d.updated_at}>{new Date(d.updated_at).toLocaleString()}</time><Link className="btn btn-accent" href={`/designs/studio/editor?draft=${encodeURIComponent(d.id)}`}>Open design</Link></article>)}{showAddSlotsCard&&<button className={`glass card studio-home-design studio-home-add-slots${atCapacity?' is-full':''}`} type="button" onClick={openPlans} aria-label={atCapacity?'All design slots are full. Add more slots':'Add more design slots'}><div className="studio-home-design-icon">{atCapacity?<TriangleAlert size={40}/>:<Plus size={40}/>}<span>{atCapacity?'Slots full':'Design capacity'}</span></div><h2>{atCapacity?'All slots used':'Add More Slots'}</h2><span className={atCapacity?'studio-home-slot-warning':'muted'}>{atCapacity?`All ${membership?.limit} slots are in use. Choose a plan to save more designs.`:'View plans and save more designs'}</span></button>}</div>
       </>}
     </section>
   </div>;
